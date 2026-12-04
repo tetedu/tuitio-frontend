@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { api } from "./api";
+import { api, parseTimeoutMs, DEFAULT_TIMEOUT_MS } from "./api";
 
 /** Installs a fetch stub that resolves with `body` and returns the spy. */
 function mockFetch(body: unknown, init: { ok?: boolean; status?: number } = {}) {
@@ -34,6 +34,24 @@ describe("request handling", () => {
     const stats = { institutions_total: 3, grants_active: 2 };
     mockFetch(stats);
     await expect(api.stats()).resolves.toEqual(stats);
+  });
+
+  it("bounds the server render with an abort signal so a cold backend cannot hang it", async () => {
+    // A server-side fetch with no timeout blocks the render until the hosting
+    // platform kills it with a 504. The signal lets it fail fast into the
+    // caller's `.catch()` fallback instead.
+    const spy = mockFetch({});
+    await api.stats();
+    expect(spy.mock.calls[0][1].signal).toBeInstanceOf(AbortSignal);
+  });
+
+  it("does not attach a timeout signal in the browser", async () => {
+    // In the browser the call is same-origin through the proxy, which carries
+    // its own timeout; a client-side abort here would only break polling.
+    vi.stubGlobal("window", {});
+    const spy = mockFetch({});
+    await api.stats();
+    expect(spy.mock.calls[0][1].signal).toBeUndefined();
   });
 
   it("asks for a fresh response rather than a cached one", async () => {
@@ -122,6 +140,26 @@ describe("base URL selection", () => {
     const spy = mockFetch({});
     await api.stats();
     expect(requestedPath(spy)).toBe("/api/stats");
+  });
+});
+
+describe("timeout parsing", () => {
+  it("defaults when the value is unset, empty or whitespace", () => {
+    expect(parseTimeoutMs(undefined)).toBe(DEFAULT_TIMEOUT_MS);
+    expect(parseTimeoutMs("")).toBe(DEFAULT_TIMEOUT_MS);
+    expect(parseTimeoutMs("   ")).toBe(DEFAULT_TIMEOUT_MS);
+  });
+
+  it("honours a positive override", () => {
+    expect(parseTimeoutMs("2500")).toBe(2500);
+    expect(parseTimeoutMs("  15000 ")).toBe(15000);
+  });
+
+  it("rejects non-positive and non-numeric values", () => {
+    // A misconfigured 0, negative or garbage value must not disable the bound.
+    expect(parseTimeoutMs("0")).toBe(DEFAULT_TIMEOUT_MS);
+    expect(parseTimeoutMs("-1")).toBe(DEFAULT_TIMEOUT_MS);
+    expect(parseTimeoutMs("abc")).toBe(DEFAULT_TIMEOUT_MS);
   });
 });
 
