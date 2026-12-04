@@ -7,6 +7,7 @@
 // exists so the web app is origin-independent.
 
 import { NextRequest, NextResponse } from "next/server";
+import { serverTimeoutMs } from "@/lib/api";
 
 const backendBase = () =>
   process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8080";
@@ -18,7 +19,12 @@ export async function GET(
   const { path } = await params;
   const target = `${backendBase()}/api/${path.join("/")}${req.nextUrl.search}`;
   try {
-    const res = await fetch(target, { cache: "no-store" });
+    // Bound the wait: a cold or unreachable backend must fail fast as a 502
+    // rather than tie up this function until the platform times it out.
+    const res = await fetch(target, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(serverTimeoutMs),
+    });
     const body = await res.text();
     return new NextResponse(body, {
       status: res.status,

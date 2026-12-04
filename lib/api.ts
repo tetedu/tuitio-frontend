@@ -62,8 +62,35 @@ const baseUrl = () =>
         "http://127.0.0.1:8080")
     : "";
 
+// A server-side render must never hang waiting on the backend. On a free-tier
+// host the service spins down when idle, so the first request after a lull
+// blocks for the length of a cold start. Without a bound, that blocks the
+// server render until the serverless platform kills it with a 504 — the whole
+// page fails rather than degrading. A bounded timeout turns the hang into a
+// prompt rejection, which every page already absorbs with a `.catch()`
+// fallback, so the shell renders its empty state and recovers once the backend
+// is warm. Tunable via API_TIMEOUT_MS (milliseconds); kept well under a typical
+// 10s function limit by default.
+export const DEFAULT_TIMEOUT_MS = 8000;
+
+/** Parse API_TIMEOUT_MS, falling back to the default for anything non-positive. */
+export function parseTimeoutMs(raw: string | undefined): number {
+  const trimmed = raw?.trim();
+  const n = trimmed ? Number(trimmed) : NaN;
+  return Number.isFinite(n) && n > 0 ? n : DEFAULT_TIMEOUT_MS;
+}
+
+export const serverTimeoutMs = parseTimeoutMs(process.env.API_TIMEOUT_MS);
+
 async function get<T>(path: string): Promise<T> {
-  const res = await fetch(`${baseUrl()}${path}`, { cache: "no-store" });
+  const res = await fetch(`${baseUrl()}${path}`, {
+    cache: "no-store",
+    // Only the server render is at risk of a 504; in the browser the request
+    // is same-origin through the proxy, which carries its own timeout.
+    ...(typeof window === "undefined"
+      ? { signal: AbortSignal.timeout(serverTimeoutMs) }
+      : {}),
+  });
   if (!res.ok) {
     throw new Error(`API ${path}: ${res.status}`);
   }
