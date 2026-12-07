@@ -4,6 +4,7 @@ import Link from "next/link";
 import "./globals.css";
 import { WalletProvider } from "@/components/WalletProvider";
 import { WalletButton } from "@/components/WalletButton";
+import { BackendStatus } from "@/components/BackendStatus";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -28,6 +29,7 @@ export default function RootLayout({
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="min-h-full bg-neutral-950 text-neutral-100">
         <WalletProvider>
+          <BackendStatus />
           <header className="border-b border-neutral-800">
             <nav className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
               <div className="flex items-center gap-6">
