@@ -82,6 +82,22 @@ export function parseTimeoutMs(raw: string | undefined): number {
 
 export const serverTimeoutMs = parseTimeoutMs(process.env.API_TIMEOUT_MS);
 
+/**
+ * Thrown for a non-2xx API response, carrying the HTTP status so a caller can
+ * tell a genuine 404 (the resource does not exist) from a transient failure (a
+ * cold or unreachable backend, a 5xx). The distinction matters: a 404 should
+ * render a permanent not-found page, but a transient failure must not — the URL
+ * is valid and a refresh should recover it once the backend is warm.
+ */
+export class ApiError extends Error {
+  readonly status: number;
+  constructor(status: number, path: string) {
+    super(`API ${path}: ${status}`);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
 async function get<T>(path: string): Promise<T> {
   const res = await fetch(`${baseUrl()}${path}`, {
     cache: "no-store",
@@ -92,7 +108,7 @@ async function get<T>(path: string): Promise<T> {
       : {}),
   });
   if (!res.ok) {
-    throw new Error(`API ${path}: ${res.status}`);
+    throw new ApiError(res.status, path);
   }
   return res.json() as Promise<T>;
 }

@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
 import { formatTimestamp, GRANT_STATUS_LABEL, shortAddress } from "@/lib/format";
 import { formatTokenAmount, getTokenMetadata } from "@/lib/token";
 import { TermsTimeline } from "@/components/TermsTimeline";
@@ -16,7 +16,15 @@ export default async function GrantDetail({
   const grantId = Number(id);
   if (!Number.isInteger(grantId) || grantId < 0) notFound();
 
-  const grant = await api.grant(grantId).catch(() => null);
+  // Only a real 404 means the grant does not exist and should render the
+  // not-found page. Any other failure — a cold or unreachable backend, a 5xx,
+  // a timeout — is transient, so rethrow it to the error boundary; the URL is
+  // valid and a refresh recovers it once the backend is warm, rather than
+  // burning a live grant into a permanent 404.
+  const grant = await api.grant(grantId).catch((err: unknown) => {
+    if (err instanceof ApiError && err.status === 404) return null;
+    throw err;
+  });
   if (!grant) notFound();
   const [terms, institution, token] = await Promise.all([
     api.terms(grantId).catch(() => []),

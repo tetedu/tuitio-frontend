@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { api, parseTimeoutMs, DEFAULT_TIMEOUT_MS } from "./api";
+import { api, ApiError, parseTimeoutMs, DEFAULT_TIMEOUT_MS } from "./api";
 
 /** Installs a fetch stub that resolves with `body` and returns the spy. */
 function mockFetch(body: unknown, init: { ok?: boolean; status?: number } = {}) {
@@ -71,6 +71,21 @@ describe("request handling", () => {
     // A missing grant must not reach a component as an empty object.
     mockFetch(null, { ok: false, status: 404 });
     await expect(api.grant(7)).rejects.toThrow("API /api/grants/7: 404");
+  });
+
+  it("throws an ApiError carrying the HTTP status", async () => {
+    // The grant page relies on the status to tell a genuine 404 (render the
+    // not-found page) from a transient backend failure (rethrow and recover on
+    // refresh); a bare Error would collapse both into a permanent 404.
+    mockFetch(null, { ok: false, status: 404 });
+    const notFound = await api.grant(7).catch((e) => e);
+    expect(notFound).toBeInstanceOf(ApiError);
+    expect(notFound.status).toBe(404);
+
+    mockFetch(null, { ok: false, status: 503 });
+    const down = await api.stats().catch((e) => e);
+    expect(down).toBeInstanceOf(ApiError);
+    expect(down.status).toBe(503);
   });
 
   it("propagates a network failure", async () => {
