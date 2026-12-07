@@ -42,6 +42,22 @@ through the Soroban contracts via a Freighter wallet.
 Writes go through the stellar-sdk contract `Client` with Freighter as the
 signer; reads come from the [`tuitio-backend`](https://github.com/tetedu/tuitio-backend) REST API.
 
+## Verify in 3 minutes
+
+1. Open the **live demo**: <https://tuitio-frontend.vercel.app>. The dashboard
+   loads protocol stats, grants with escrowed amounts, and a live activity feed
+   from the indexer.
+2. If the demo backend is waking from idle, the app shows a calm "backend
+   waking up" notice and refreshes itself when the service returns — no error
+   page, no hung request. Reads are bounded by a timeout, so a cold backend
+   degrades to an empty state instead of a 504.
+3. To act on-chain, install [Freighter](https://freighter.app), switch it to
+   **Stellar testnet**, and connect. Role-gated actions (fund, attest, dispute,
+   resolve) appear according to your address, and a wrong network is flagged
+   before you can sign.
+
+For a fully local demo without the hosted backend, see [Quick start](#quick-start).
+
 ## Quick start
 
 ```bash
