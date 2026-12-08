@@ -260,4 +260,15 @@ describe("path and query construction", () => {
     await api.institution("GSCHOOL");
     expect(requestedPath(spy)).toBe("http://backend.test/api/institutions/GSCHOOL");
   });
+
+  it("requests the settlement queue and unwraps its items, optionally with as_of", async () => {
+    let spy = mockFetch({ items: [{ grant_id: 3 }], as_of: 1_700_000_000 });
+    await expect(api.dueGrants()).resolves.toEqual([{ grant_id: 3 }]);
+    expect(requestedPath(spy)).toBe("http://backend.test/api/grants/due");
+
+    vi.unstubAllGlobals();
+    spy = mockFetch({ items: [], as_of: 42 });
+    await api.dueGrants(42);
+    expect(requestedPath(spy)).toBe("http://backend.test/api/grants/due?as_of=42");
+  });
 });

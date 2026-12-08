@@ -61,20 +61,25 @@ export function dueGrantIds(
   return due;
 }
 
-/// Loads active grants and their terms from the backend API and computes which
-/// grants are currently eligible for `sweep`.
+/// Returns the grant IDs eligible for `sweep` right now, in one request to the
+/// backend's settlement-queue endpoint. The endpoint applies the same
+/// eligibility rule as [`isGrantDue`] (and the contract's `settleable` view) —
+/// active grant, current term attested, dispute window elapsed, institution
+/// still verified — against the indexed read model, so this replaces fetching
+/// every active grant and then its terms one call at a time. IDs are
+/// deduplicated while preserving the server's soonest-due-first order.
 export async function fetchDueGrantIds(
-  nowSec: number = Date.now() / 1000,
-  client: Pick<typeof api, "grants" | "terms"> = api,
+  client: Pick<typeof api, "dueGrants"> = api,
 ): Promise<number[]> {
-  const activeGrants = await client.grants({ status: "active" });
-  const entries = await Promise.all(
-    activeGrants.map(async (grant) => ({
-      grant,
-      terms: await client.terms(grant.grant_id).catch(() => [] as Term[]),
-    })),
-  );
-  return dueGrantIds(entries, nowSec);
+  const due = await client.dueGrants();
+  const seen = new Set<number>();
+  const ids: number[] = [];
+  for (const { grant_id } of due) {
+    if (seen.has(grant_id)) continue;
+    seen.add(grant_id);
+    ids.push(grant_id);
+  }
+  return ids;
 }
 
 /// Splits grant IDs into chunks of at most `batchSize` (20 by default) so each

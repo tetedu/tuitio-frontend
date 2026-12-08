@@ -41,6 +41,21 @@ export interface Activity {
   seen_at: string;
 }
 
+/**
+ * One entry in the settlement queue: a grant whose current term is releasable
+ * now (attested, past its dispute window, at a still-verified institution).
+ * Returned by `GET /api/grants/due`, which mirrors the escrow contract's
+ * `settleable` view against the indexed read model.
+ */
+export interface DueTerm {
+  grant_id: number;
+  term_index: number;
+  release_after: number;
+  institution: string;
+  term_amount: number;
+  token: string;
+}
+
 export interface Stats {
   institutions_total: number;
   institutions_live: number;
@@ -160,4 +175,8 @@ export const api = {
   grant: (id: number) => get<Grant>(`/api/grants/${id}`),
   terms: (id: number) => get<Term[]>(`/api/grants/${id}/terms`),
   activity: (limit = 20) => getList<Activity>(`/api/activity?limit=${limit}`),
+  // The settlement queue. `asOf` (unix seconds) previews what will be due at a
+  // future time; omitted, the backend evaluates against now.
+  dueGrants: (asOf?: number) =>
+    getList<DueTerm>(`/api/grants/due${asOf !== undefined ? `?as_of=${asOf}` : ""}`),
 };
