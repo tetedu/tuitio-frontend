@@ -51,6 +51,16 @@ export interface Stats {
   terms_refunded: number;
 }
 
+/**
+ * The list endpoints (`/api/institutions`, `/api/grants`, `/api/activity`)
+ * return a keyset-pagination envelope rather than a bare array. The client
+ * unwraps it to `items` for callers that only need the current page.
+ */
+export interface Page<T> {
+  items: T[];
+  next_cursor?: string | null;
+}
+
 // Server components call the backend directly (same host by default);
 // client components use a same-origin relative path, served by the
 // app/api/[...path] proxy. This keeps the app working no matter what public
@@ -113,18 +123,41 @@ async function get<T>(path: string): Promise<T> {
   return res.json() as Promise<T>;
 }
 
+function isPage<T>(body: unknown): body is Page<T> {
+  return (
+    typeof body === "object" &&
+    body !== null &&
+    Array.isArray((body as { items?: unknown }).items)
+  );
+}
+
+/**
+ * Fetches a list endpoint and returns the current page's items. The backend
+ * wraps list results in a `{ items, next_cursor }` envelope; this unwraps it so
+ * callers get the plain array they render. A bare array is still accepted so
+ * the client keeps working against a fixture or an older backend build that
+ * returns one directly, and an unrecognised shape degrades to an empty list
+ * rather than handing a component a non-iterable object.
+ */
+async function getList<T>(path: string): Promise<T[]> {
+  const body = await get<T[] | Page<T>>(path);
+  if (Array.isArray(body)) return body;
+  if (isPage<T>(body)) return body.items;
+  return [];
+}
+
 export const api = {
   stats: () => get<Stats>("/api/stats"),
-  institutions: () => get<Institution[]>("/api/institutions"),
+  institutions: () => getList<Institution>("/api/institutions"),
   institution: (address: string) => get<Institution>(`/api/institutions/${address}`),
   grants: (filters: { sponsor?: string; institution?: string; status?: string } = {}) => {
     const q = new URLSearchParams(
       Object.entries(filters).filter(([, v]) => v) as [string, string][],
     );
     const suffix = q.size > 0 ? `?${q}` : "";
-    return get<Grant[]>(`/api/grants${suffix}`);
+    return getList<Grant>(`/api/grants${suffix}`);
   },
   grant: (id: number) => get<Grant>(`/api/grants/${id}`),
   terms: (id: number) => get<Term[]>(`/api/grants/${id}/terms`),
-  activity: (limit = 20) => get<Activity[]>(`/api/activity?limit=${limit}`),
+  activity: (limit = 20) => getList<Activity>(`/api/activity?limit=${limit}`),
 };
