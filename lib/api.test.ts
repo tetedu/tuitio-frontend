@@ -109,6 +109,41 @@ describe("request handling", () => {
   });
 });
 
+describe("pagination envelope", () => {
+  it("unwraps the {items, next_cursor} envelope to the items array", async () => {
+    // The backend wraps list results in a pagination envelope; the consuming
+    // components call .map/.filter/.length, so the client must hand them the
+    // array, not the envelope object.
+    const grants = [{ grant_id: 0 }, { grant_id: 1 }];
+    mockFetch({ items: grants, next_cursor: "abc" });
+    await expect(api.grants()).resolves.toEqual(grants);
+  });
+
+  it("unwraps the envelope for institutions and activity too", async () => {
+    mockFetch({ items: [{ address: "GSCHOOL" }], next_cursor: null });
+    await expect(api.institutions()).resolves.toEqual([{ address: "GSCHOOL" }]);
+
+    vi.unstubAllGlobals();
+    mockFetch({ items: [{ event: "term_released" }], next_cursor: null });
+    await expect(api.activity()).resolves.toEqual([{ event: "term_released" }]);
+  });
+
+  it("still accepts a bare array for backward compatibility", async () => {
+    // A fixture or an older backend build may return a plain array; the client
+    // must not choke on that.
+    const grants = [{ grant_id: 7 }];
+    mockFetch(grants);
+    await expect(api.grants()).resolves.toEqual(grants);
+  });
+
+  it("degrades an unrecognised list shape to an empty array", async () => {
+    // A malformed success body must not hand a component a non-iterable object
+    // that throws on .map; an empty list renders the page's empty state.
+    mockFetch({ unexpected: true });
+    await expect(api.grants()).resolves.toEqual([]);
+  });
+});
+
 describe("base URL selection", () => {
   it("uses the configured backend URL on the server", async () => {
     const spy = mockFetch({});
