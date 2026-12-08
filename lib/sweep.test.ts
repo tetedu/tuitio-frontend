@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { contract } from "@stellar/stellar-sdk";
-import type { Grant, Term } from "./api";
+import type { DueTerm, Grant, Term } from "./api";
 import {
   MAX_SWEEP_BATCH,
   isGrantDue,
@@ -106,23 +106,39 @@ describe("isGrantDue and dueGrantIds", () => {
   });
 });
 
+function makeDueTerm(overrides: Partial<DueTerm> = {}): DueTerm {
+  return {
+    grant_id: 1,
+    term_index: 0,
+    release_after: NOW_SEC - 3_600,
+    institution: "GSCHOOL",
+    term_amount: 10_000_000,
+    token: "CTOKEN",
+    ...overrides,
+  };
+}
+
 describe("fetchDueGrantIds", () => {
-  it("queries active grants and tolerates a failing per-grant terms lookup", async () => {
+  it("returns the queue's grant IDs from a single settlement-queue request", async () => {
     const client = {
-      grants: vi.fn().mockResolvedValue([
-        makeGrant({ grant_id: 1 }),
-        makeGrant({ grant_id: 2 }),
-        makeGrant({ grant_id: 3 }),
+      dueGrants: vi.fn().mockResolvedValue([
+        makeDueTerm({ grant_id: 5 }),
+        makeDueTerm({ grant_id: 9, term_index: 2 }),
       ]),
-      terms: vi.fn().mockImplementation(async (id: number) => {
-        if (id === 1) return [makeTerm({ grant_id: 1, release_after: NOW_SEC - 5 })];
-        if (id === 2) throw new Error("API /api/grants/2/terms: 502");
-        return [makeTerm({ grant_id: 3, release_after: NOW_SEC + 500 })];
-      }),
     };
 
-    await expect(fetchDueGrantIds(NOW_SEC, client)).resolves.toEqual([1]);
-    expect(client.grants).toHaveBeenCalledWith({ status: "active" });
+    await expect(fetchDueGrantIds(client)).resolves.toEqual([5, 9]);
+    expect(client.dueGrants).toHaveBeenCalledOnce();
+  });
+
+  it("deduplicates grant IDs while preserving the server's order", async () => {
+    const client = {
+      dueGrants: vi
+        .fn()
+        .mockResolvedValue([makeDueTerm({ grant_id: 9 }), makeDueTerm({ grant_id: 9 })]),
+    };
+
+    await expect(fetchDueGrantIds(client)).resolves.toEqual([9]);
   });
 });
 

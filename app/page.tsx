@@ -1,32 +1,22 @@
-import { api, type Term } from "@/lib/api";
-import { dueGrantIds } from "@/lib/sweep";
+import { api } from "@/lib/api";
 import { StatCard } from "@/components/StatCard";
 import { GrantRow } from "@/components/GrantRow";
 import { ActivityFeed } from "@/components/ActivityFeed";
-import { SweepDueButton } from "@/components/SweepDueButton";
+import { SettlementQueue } from "@/components/SettlementQueue";
 
 export const dynamic = "force-dynamic";
 
 export default async function Dashboard() {
-  // The dashboard degrades gracefully if the indexer is still starting.
-  const [stats, grants, activity] = await Promise.all([
+  // The dashboard degrades gracefully if the indexer is still starting. The
+  // settlement queue comes straight from the backend, which decides what is due
+  // as of now — one request, instead of fetching every grant's terms to work it
+  // out on the client.
+  const [stats, grants, activity, due] = await Promise.all([
     api.stats().catch(() => null),
     api.grants().catch(() => []),
     api.activity(15).catch(() => []),
+    api.dueGrants().catch(() => []),
   ]);
-
-  const activeEntries = await Promise.all(
-    grants
-      .filter((g) => g.status === "active")
-      .map(async (grant) => ({
-        grant,
-        terms: await api.terms(grant.grant_id).catch(() => [] as Term[]),
-      })),
-  );
-  // Checking the wall clock on a dynamic server render is intentional so the
-  // initial due count reflects dispute windows that have already closed.
-  // eslint-disable-next-line react-hooks/purity
-  const dueIds = dueGrantIds(activeEntries, Date.now() / 1000);
 
   return (
     <div className="space-y-10">
@@ -44,15 +34,14 @@ export default async function Dashboard() {
           <StatCard label="Verified institutions" value={stats.institutions_live} />
           <StatCard label="Grants" value={stats.grants_total} />
           <StatCard label="Terms released" value={stats.terms_released} />
-          <StatCard label="Terms refunded" value={stats.terms_refunded} />
+          <StatCard label="Ready to settle" value={due.length} />
         </section>
       )}
 
+      <SettlementQueue due={due} />
+
       <section className="space-y-3">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <h2 className="text-lg font-medium">Grants</h2>
-          <SweepDueButton initialDueGrantIds={dueIds} />
-        </div>
+        <h2 className="text-lg font-medium">Grants</h2>
         {grants.length === 0 ? (
           <p className="text-sm text-neutral-400">No grants indexed yet.</p>
         ) : (
