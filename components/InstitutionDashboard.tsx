@@ -5,6 +5,7 @@
 
 import { useEffect, useState } from "react";
 import { useWallet, freighterSigner } from "./WalletProvider";
+import { EmptyState } from "./EmptyState";
 import { GrantCard, useRoleGrants } from "./RoleGrants";
 import { TxResult } from "./TxResult";
 import { useTokenMetadataMap } from "./useTokenMetadata";
@@ -204,9 +205,12 @@ export function InstitutionDashboard() {
       <section className="space-y-3">
         <h2 className="text-lg font-medium">All grants naming your institution</h2>
         {rows.length === 0 ? (
-          <p className="text-sm text-neutral-400">
-            No sponsor has funded a grant for your institution yet.
-          </p>
+          <EmptyState
+            icon="📋"
+            title="No grants name your institution yet"
+            description="Once a sponsor funds a grant for one of your students, it appears here with the terms awaiting your attestation. Verified institutions can be named in new grants."
+            actions={[{ href: "/institutions", label: "View the institution registry" }]}
+          />
         ) : (
           rows.map((row) => <GrantCard key={row.grant.grant_id} row={row} />)
         )}

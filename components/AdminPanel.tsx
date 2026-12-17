@@ -10,6 +10,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useWallet, freighterSigner } from "./WalletProvider";
+import { EmptyState } from "./EmptyState";
 import { TxResult } from "./TxResult";
 import { useTokenMetadataMap } from "./useTokenMetadata";
 import { escrowClient } from "@/lib/contracts";
@@ -149,9 +150,12 @@ export function AdminPanel() {
 
   if (disputed.length === 0) {
     return (
-      <div className="rounded-lg border border-neutral-800 bg-neutral-900/50 p-6">
-        <p className="text-sm text-neutral-400">No disputed terms. Nothing to decide.</p>
-      </div>
+      <EmptyState
+        icon="✅"
+        title="No disputes to resolve"
+        description="When a sponsor objects to an attested term, the frozen term shows up here for you to pay the institution or refund the sponsor. Right now there is nothing to decide."
+        actions={[{ href: "/", label: "Back to the dashboard", variant: "secondary" }]}
+      />
     );
   }
 

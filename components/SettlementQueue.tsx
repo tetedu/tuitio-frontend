@@ -3,6 +3,7 @@ import type { DueTerm } from "@/lib/api";
 import { formatTimestamp, shortAddress } from "@/lib/format";
 import { formatTokenAmount, getTokenMetadata } from "@/lib/token";
 import { SweepDueButton } from "./SweepDueButton";
+import { EmptyState } from "./EmptyState";
 
 // The settlement queue: every grant whose current term is releasable right now.
 // The backend derives this with the same rule as the contract's `settleable`
@@ -36,10 +37,11 @@ export async function SettlementQueue({ due }: { due: DueTerm[] }) {
       </div>
 
       {rows.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-neutral-800 px-4 py-6 text-sm text-neutral-500">
-          Nothing is due right now. Attested terms appear here once their dispute
-          window closes.
-        </p>
+        <EmptyState
+          icon="⏳"
+          title="Nothing is due right now"
+          description="A term appears here once an institution has attested it and the sponsor's dispute window has closed. When one does, anyone can release the funds."
+        />
       ) : (
         <ul className="space-y-2">
           {rows.map(({ due: d, token }) => (

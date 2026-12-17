@@ -1,9 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import Link from "next/link";
 import "./globals.css";
 import { WalletProvider } from "@/components/WalletProvider";
-import { WalletButton } from "@/components/WalletButton";
+import { SiteNav } from "@/components/SiteNav";
 import { BackendStatus } from "@/components/BackendStatus";
 
 const geistSans = Geist({
@@ -48,22 +47,7 @@ export default function RootLayout({
         <WalletProvider>
           <BackendStatus />
           <header className="border-b border-neutral-800">
-            <nav className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-              <div className="flex items-center gap-6">
-                <Link href="/" className="font-semibold tracking-tight">
-                  Tuitio
-                </Link>
-                <div className="flex gap-4 text-sm text-neutral-400">
-                  <Link href="/" className="hover:text-neutral-100">Dashboard</Link>
-                  <Link href="/institutions" className="hover:text-neutral-100">Institutions</Link>
-                  <Link href="/sponsor" className="hover:text-neutral-100">Fund a grant</Link>
-                  <Link href="/portfolio" className="hover:text-neutral-100">My grants</Link>
-                  <Link href="/institution" className="hover:text-neutral-100">Institution</Link>
-                  <Link href="/admin" className="hover:text-neutral-100">Disputes</Link>
-                </div>
-              </div>
-              <WalletButton />
-            </nav>
+            <SiteNav />
           </header>
           <main className="mx-auto max-w-5xl px-6 py-8">{children}</main>
           <footer className="border-t border-neutral-800 py-6 text-center text-xs text-neutral-500">

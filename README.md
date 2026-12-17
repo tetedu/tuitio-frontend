@@ -39,6 +39,12 @@ through the Soroban contracts via a Freighter wallet.
   student, set per-term amount and term count; the full commitment transfers
   into escrow on submission.
 
+The header navigation follows the connected wallet: **My grants** appears for a
+sponsor, **Institution** for a registered school and **Disputes** for the escrow
+admin. With no wallet connected every link is shown. On small screens the links
+collapse into a menu button. A sponsor with a term ready to release sees a
+notice on the dashboard and on **My grants**.
+
 Writes go through the stellar-sdk contract `Client` with Freighter as the
 signer; reads come from the [`tuitio-backend`](https://github.com/tetedu/tuitio-backend) REST API.
 

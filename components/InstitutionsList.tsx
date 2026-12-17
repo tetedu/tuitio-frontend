@@ -10,6 +10,7 @@ import type { Institution } from "@/lib/api";
 import { shortAddress } from "@/lib/format";
 import { useDebouncedValue } from "@/lib/useDebouncedValue";
 import { filterInstitutions } from "@/lib/search";
+import { EmptyState } from "./EmptyState";
 import { SearchInput } from "./SearchInput";
 
 const STATUS_STYLE: Record<string, string> = {
@@ -24,7 +25,14 @@ export function InstitutionsList({ institutions }: { institutions: Institution[]
   const filtered = filterInstitutions(institutions, debounced);
 
   if (institutions.length === 0) {
-    return <p className="text-sm text-neutral-400">No institutions registered yet.</p>;
+    return (
+      <EmptyState
+        icon="🏫"
+        title="No institutions registered yet"
+        description="Schools register a payout address on the registry contract, then the registry admin verifies them before they can receive grants. Registered schools are listed here."
+        actions={[{ href: "/institution", label: "Check your wallet's status" }]}
+      />
+    );
   }
 
   return (
