@@ -1,5 +1,47 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { env, explorerTxUrl } from "./env";
+
+describe(".env.example", () => {
+  const template = readFileSync(resolve(process.cwd(), ".env.example"), "utf8");
+
+  it("documents every environment variable the app reads", () => {
+    const required = [
+      "API_URL",
+      "NEXT_PUBLIC_API_URL",
+      "API_TIMEOUT_MS",
+      "NEXT_PUBLIC_API_RETRIES",
+      "NEXT_PUBLIC_API_RETRY_BASE_MS",
+      "NEXT_PUBLIC_RPC_URL",
+      "NEXT_PUBLIC_NETWORK_PASSPHRASE",
+      "NEXT_PUBLIC_REGISTRY_CONTRACT",
+      "NEXT_PUBLIC_ESCROW_CONTRACT",
+      "NEXT_PUBLIC_TOKEN_CONTRACT",
+      "NEXT_PUBLIC_TOKEN_SYMBOL",
+      "NEXT_PUBLIC_TOKEN_DECIMALS",
+      "NEXT_PUBLIC_EXPLORER_TX_BASE",
+    ];
+    for (const name of required) {
+      expect(template).toMatch(new RegExp(`^${name}=.+$`, "m"));
+    }
+  });
+
+  it("describes each variable in a comment", () => {
+    const lines = template.split("\n");
+    for (const line of lines) {
+      if (!/^[A-Z0-9_]+=/.test(line)) continue;
+      const name = line.slice(0, line.indexOf("="));
+      let i = lines.indexOf(line) - 1;
+      const comments: string[] = [];
+      while (i >= 0 && lines[i].startsWith("#")) {
+        comments.unshift(lines[i]);
+        i--;
+      }
+      expect(comments.length, `variable ${name} lacks a description`).toBeGreaterThan(0);
+    }
+  });
+});
 
 const ALL_STRING_KEYS: Array<{
   envVar: string;

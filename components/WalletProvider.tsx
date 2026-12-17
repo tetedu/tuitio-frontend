@@ -12,6 +12,7 @@ import {
   type ReactNode,
 } from "react";
 import * as freighterApi from "@stellar/freighter-api";
+import { classifyWalletError, walletErrorMessage } from "@/lib/walletErrors";
 
 interface WalletState {
   address: string | null;
@@ -55,9 +56,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       if (!address) throw new Error("no address returned");
       setAddress(address);
     } catch (e) {
-      setError(
-        e instanceof Error ? e.message : "Could not connect. Is Freighter installed?",
-      );
+      setError(walletErrorMessage(e, "Could not connect. Is Freighter installed?"));
     } finally {
       setConnecting(false);
     }
@@ -77,13 +76,19 @@ export function useWallet() {
 // The raw Freighter signer, shaped for the stellar-sdk contract Client.
 export function freighterSigner(networkPassphrase: string, address: string | null) {
   return async (xdr: string) => {
-    const result = await freighterApi.signTransaction(xdr, {
-      networkPassphrase,
-      address: address ?? undefined,
-    });
-    if (result.error || !result.signedTxXdr) {
-      throw new Error("Freighter declined to sign the transaction");
+    try {
+      const result = await freighterApi.signTransaction(xdr, {
+        networkPassphrase,
+        address: address ?? undefined,
+      });
+      if (result.error || !result.signedTxXdr) {
+        throw result.error ?? new Error("Freighter declined to sign the transaction");
+      }
+      return result;
+    } catch (e) {
+      const info = classifyWalletError(e);
+      if (info.kind !== "unknown") throw new Error(info.message);
+      throw e instanceof Error ? e : new Error(info.message);
     }
-    return result;
   };
 }

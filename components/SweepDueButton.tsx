@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import { useWallet, freighterSigner } from "./WalletProvider";
 import { TxResult } from "./TxResult";
 import { escrowClient } from "@/lib/contracts";
+import { walletErrorMessage } from "@/lib/walletErrors";
 import { env } from "@/lib/env";
 import {
   MAX_SWEEP_BATCH,
@@ -82,7 +83,7 @@ export function SweepDueButton({
         outcomes.push({ requested: batch.length, settled, txHash });
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Sweep transaction failed");
+      setError(walletErrorMessage(e, "Sweep transaction failed"));
     } finally {
       setProgress(null);
       if (outcomes.length > 0) {

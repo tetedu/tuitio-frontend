@@ -96,8 +96,12 @@ demo runs on, and a single-machine tunnel alternative.
 
 ## Configuration
 
-See [.env.example](.env.example): backend API URL, RPC URL, network
-passphrase, deployed contract addresses, and the demo token contract/symbol.
+See [.env.example](.env.example): backend API URL, request timeout and retry
+settings, RPC URL, network passphrase, deployed contract addresses, and the
+demo token contract/symbol.
+
+For the component tree, the server/client boundary and how data flows through
+the app, see [components/README.md](components/README.md).
 
 ## Related repositories
 
