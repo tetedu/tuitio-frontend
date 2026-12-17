@@ -1,6 +1,8 @@
 // Typed client for the tuitio-backend REST API. Used by server components;
 // the backend URL is public because every endpoint is read-only.
 
+import { retry, type BackoffOptions } from "./backoff";
+
 export interface Institution {
   address: string;
   payout: string;
@@ -123,7 +125,46 @@ export class ApiError extends Error {
   }
 }
 
-async function get<T>(path: string): Promise<T> {
+/** How many times a client-side GET retries a transient failure, and the
+ * backoff that spaces those retries. Tunable via NEXT_PUBLIC_API_RETRIES and
+ * NEXT_PUBLIC_API_RETRY_BASE_MS; read at call time so tests can override them. */
+export const DEFAULT_CLIENT_RETRIES = 3;
+export const DEFAULT_RETRY_BASE_MS = 300;
+
+/** Parse a non-negative integer count, falling back for anything invalid. */
+export function parseRetries(raw: string | undefined, fallback = DEFAULT_CLIENT_RETRIES): number {
+  const n = raw?.trim() ? Number(raw) : NaN;
+  return Number.isFinite(n) && n >= 0 ? Math.floor(n) : fallback;
+}
+
+/** Parse a non-negative millisecond value (0 is allowed, for tests), falling
+ * back to the retry base default for anything invalid. */
+export function parseRetryBaseMs(raw: string | undefined): number {
+  const n = raw?.trim() ? Number(raw) : NaN;
+  return Number.isFinite(n) && n >= 0 ? n : DEFAULT_RETRY_BASE_MS;
+}
+
+function clientBackoff(): { retries: number } & BackoffOptions {
+  return {
+    retries: parseRetries(process.env.NEXT_PUBLIC_API_RETRIES),
+    baseMs: parseRetryBaseMs(process.env.NEXT_PUBLIC_API_RETRY_BASE_MS),
+  };
+}
+
+/**
+ * A transient failure worth retrying client-side: a network error (fetch
+ * throws) or a cold/overloaded backend answering 5xx, 408, or 429. Every other
+ * answer — a 404, any 4xx, or a malformed body (a SyntaxError from .json()) —
+ * is a definite result and is surfaced immediately without retrying.
+ */
+export function isTransient(error: unknown): boolean {
+  if (error instanceof ApiError) {
+    return error.status >= 500 || error.status === 408 || error.status === 429;
+  }
+  return error instanceof TypeError;
+}
+
+async function fetchOnce<T>(path: string): Promise<T> {
   const res = await fetch(`${baseUrl()}${path}`, {
     cache: "no-store",
     // Only the server render is at risk of a 504; in the browser the request
@@ -136,6 +177,23 @@ async function get<T>(path: string): Promise<T> {
     throw new ApiError(res.status, path);
   }
   return res.json() as Promise<T>;
+}
+
+async function get<T>(path: string): Promise<T> {
+  // The server render stays a single bounded attempt: retrying there would
+  // stack timeouts and turn a cold start into a 504. The browser polls after
+  // every write and reaches the backend through the proxy, so a transient blip
+  // (a cold backend's 502/5xx, a dropped request) should recover on its own
+  // with a few backed-off retries rather than surfacing to the user.
+  if (typeof window === "undefined") {
+    return fetchOnce<T>(path);
+  }
+  const { retries, ...backoff } = clientBackoff();
+  return retry(() => fetchOnce<T>(path), {
+    retries,
+    ...backoff,
+    shouldRetry: isTransient,
+  });
 }
 
 function isPage<T>(body: unknown): body is Page<T> {

@@ -2,13 +2,31 @@
 
 // Shows what happened to a submitted transaction: the hash linked to a block
 // explorer, and whether the indexer has caught up yet. Writes go straight to
-// the chain, so the read model trails by a polling cycle — saying so is better
-// than leaving the user wondering why the page looks unchanged.
+// the chain, so the read model trails by a polling cycle. The transaction is
+// tracked from "pending" (on the network, not yet indexed) to confirmed, with
+// a spinner shown until it resolves, so the user sees progress rather than a
+// single terminal state (#60).
 
 import { useEffect, useState } from "react";
 import { explorerTxUrl } from "@/lib/env";
+import {
+  type TxPhase,
+  isTerminalPhase,
+  nextTxPhase,
+  phaseMessage,
+  txPollDelay,
+  TX_CONFIRM_DEADLINE_MS,
+} from "@/lib/txStatus";
 
-type Phase = "submitted" | "indexed" | "timeout";
+/** Small inline spinner shown while a transaction is still pending. */
+function Spinner() {
+  return (
+    <span
+      aria-hidden
+      className="inline-block h-3 w-3 animate-spin rounded-full border-2 border-amber-300/40 border-t-amber-300 align-[-1px]"
+    />
+  );
+}
 
 export function TxResult({
   hash,
@@ -20,55 +38,55 @@ export function TxResult({
   confirm?: () => Promise<boolean>;
   onIndexed?: () => void;
 }) {
-  const [phase, setPhase] = useState<Phase>("submitted");
+  const [phase, setPhase] = useState<TxPhase>("pending");
 
   useEffect(() => {
     if (!confirm) return;
     let cancelled = false;
-    const deadline = Date.now() + 45_000;
+    const start = Date.now();
+    let attempt = 0;
 
     const tick = async () => {
       if (cancelled) return;
+      let confirmed = false;
       try {
-        if (await confirm()) {
-          if (cancelled) return;
-          setPhase("indexed");
-          onIndexed?.();
-          return;
-        }
+        confirmed = await confirm();
       } catch {
         // Keep polling; a transient API error is not a failed transaction.
       }
       if (cancelled) return;
-      if (Date.now() > deadline) {
-        setPhase("timeout");
+
+      const next = nextTxPhase(confirmed, Date.now() - start, TX_CONFIRM_DEADLINE_MS);
+      setPhase(next);
+      if (next === "indexed") {
+        onIndexed?.();
         return;
       }
-      setTimeout(tick, 3000);
+      if (isTerminalPhase(next)) return;
+
+      attempt += 1;
+      setTimeout(tick, txPollDelay(attempt));
     };
-    const id = setTimeout(tick, 2000);
+
+    const id = setTimeout(tick, txPollDelay(1));
     return () => {
       cancelled = true;
       clearTimeout(id);
     };
   }, [hash, confirm, onIndexed]);
 
-  const message = {
-    submitted: "Submitted to the network, waiting for the indexer…",
-    indexed: "Confirmed and indexed.",
-    timeout:
-      "Submitted. The indexer has not caught up yet — the transaction is on chain regardless.",
-  }[phase];
-
   const tone = {
-    submitted: "text-amber-300",
+    pending: "text-amber-300",
     indexed: "text-emerald-400",
     timeout: "text-neutral-400",
   }[phase];
 
   return (
     <div className="space-y-1 text-xs">
-      <p className={tone}>{message}</p>
+      <p className={`flex items-center gap-2 ${tone}`}>
+        {phase === "pending" && <Spinner />}
+        {phaseMessage(phase)}
+      </p>
       <a
         href={explorerTxUrl(hash)}
         target="_blank"

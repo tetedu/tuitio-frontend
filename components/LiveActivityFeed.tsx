@@ -1,0 +1,30 @@
+"use client";
+
+// Live wrapper around ActivityFeed: seeds from the server-rendered rows and
+// appends events from the auto-reconnecting SSE stream (#61), with a small
+// status dot so a dropped-and-reconnecting stream is visible rather than silent.
+
+import type { Activity } from "@/lib/api";
+import { ActivityFeed } from "./ActivityFeed";
+import { useActivityStream, type StreamStatus } from "./useActivityStream";
+
+const STATUS: Record<StreamStatus, { dot: string; label: string }> = {
+  connecting: { dot: "bg-amber-400", label: "Connecting…" },
+  live: { dot: "bg-emerald-400", label: "Live" },
+  reconnecting: { dot: "bg-amber-400 animate-pulse", label: "Reconnecting…" },
+};
+
+export function LiveActivityFeed({ initialActivity }: { initialActivity: Activity[] }) {
+  const { activity, status } = useActivityStream(initialActivity);
+  const s = STATUS[status];
+
+  return (
+    <div>
+      <div className="flex items-center justify-end gap-1.5 px-4 pt-3 text-xs text-neutral-500">
+        <span className={`inline-block h-1.5 w-1.5 rounded-full ${s.dot}`} aria-hidden />
+        <span>{s.label}</span>
+      </div>
+      <ActivityFeed activity={activity} />
+    </div>
+  );
+}

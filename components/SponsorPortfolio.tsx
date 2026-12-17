@@ -1,8 +1,12 @@
 "use client";
 
+import { useState } from "react";
 import { useWallet } from "./WalletProvider";
 import { GrantCard, useRoleGrants } from "./RoleGrants";
+import { SearchInput } from "./SearchInput";
 import { useTokenMetadataMap } from "./useTokenMetadata";
+import { useDebouncedValue } from "@/lib/useDebouncedValue";
+import { grantMatches } from "@/lib/search";
 import { formatTokenTotals } from "@/lib/token";
 
 export function SponsorPortfolio() {
@@ -11,6 +15,8 @@ export function SponsorPortfolio() {
   const metadataByToken = useTokenMetadataMap(
     (rows ?? []).map((r) => r.grant.token),
   );
+  const [query, setQuery] = useState("");
+  const debouncedQuery = useDebouncedValue(query, 300);
 
   if (!address) {
     return (
@@ -62,6 +68,8 @@ export function SponsorPortfolio() {
     (r) => r.terms[r.grant.next_term]?.status === "attested",
   ).length;
 
+  const visibleRows = rows.filter((r) => grantMatches(r.grant, debouncedQuery));
+
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -77,14 +85,27 @@ export function SponsorPortfolio() {
         <Stat label="Open claims" value={String(openClaims)} />
       </div>
 
+      <SearchInput
+        value={query}
+        onChange={setQuery}
+        placeholder="Search grants by id, status, token, or address…"
+        label="Search your grants"
+      />
+
       <div className="space-y-3">
-        {rows.map((row) => (
-          <GrantCard
-            key={row.grant.grant_id}
-            row={row}
-            highlight={(t) => t.status === "attested" || t.status === "disputed"}
-          />
-        ))}
+        {visibleRows.length === 0 ? (
+          <p className="text-sm text-neutral-400">
+            No grants match &ldquo;{debouncedQuery.trim()}&rdquo;.
+          </p>
+        ) : (
+          visibleRows.map((row) => (
+            <GrantCard
+              key={row.grant.grant_id}
+              row={row}
+              highlight={(t) => t.status === "attested" || t.status === "disputed"}
+            />
+          ))
+        )}
       </div>
     </div>
   );

@@ -1,5 +1,15 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { api, ApiError, parseTimeoutMs, DEFAULT_TIMEOUT_MS } from "./api";
+import {
+  api,
+  ApiError,
+  parseTimeoutMs,
+  DEFAULT_TIMEOUT_MS,
+  parseRetries,
+  parseRetryBaseMs,
+  isTransient,
+  DEFAULT_CLIENT_RETRIES,
+  DEFAULT_RETRY_BASE_MS,
+} from "./api";
 
 /** Installs a fetch stub that resolves with `body` and returns the spy. */
 function mockFetch(body: unknown, init: { ok?: boolean; status?: number } = {}) {
@@ -190,6 +200,123 @@ describe("base URL selection", () => {
     const spy = mockFetch({});
     await api.stats();
     expect(requestedPath(spy)).toBe("/api/stats");
+  });
+});
+
+describe("client-side retry with backoff (#59)", () => {
+  // The retry wrapper is only active in the browser branch; the server render
+  // stays a single bounded attempt. Set the backoff base to 0ms so the
+  // backed-off retries resolve on the next tick rather than after real delays.
+  beforeEach(() => {
+    vi.stubGlobal("window", {});
+    vi.stubEnv("NEXT_PUBLIC_API_RETRY_BASE_MS", "0");
+  });
+
+  /** A fetch stub that rejects/half-answers for the first `failures` calls,
+   * then resolves with `body`. */
+  function flakyFetch(
+    failures: number,
+    mode: "network" | { status: number },
+    body: unknown = {},
+  ) {
+    let calls = 0;
+    const spy = vi.fn().mockImplementation(() => {
+      calls += 1;
+      if (calls <= failures) {
+        if (mode === "network") return Promise.reject(new TypeError("fetch failed"));
+        return Promise.resolve({ ok: false, status: mode.status, json: async () => null });
+      }
+      return Promise.resolve({ ok: true, status: 200, json: async () => body });
+    });
+    vi.stubGlobal("fetch", spy);
+    return spy;
+  }
+
+  it("recovers from a transient network blip after retrying", async () => {
+    const spy = flakyFetch(2, "network", { institutions_total: 1 });
+    await expect(api.stats()).resolves.toEqual({ institutions_total: 1 });
+    expect(spy).toHaveBeenCalledTimes(3); // 2 failures + 1 success
+  });
+
+  it("recovers from a cold-backend 5xx after retrying", async () => {
+    const spy = flakyFetch(1, { status: 503 }, { ok: true });
+    await expect(api.stats()).resolves.toEqual({ ok: true });
+    expect(spy).toHaveBeenCalledTimes(2);
+  });
+
+  it("retries a 502 (the proxy's cold-backend response)", async () => {
+    const spy = flakyFetch(3, { status: 502 }, []);
+    await expect(api.institutions()).resolves.toEqual([]);
+    expect(spy).toHaveBeenCalledTimes(4); // 3 failures + success, within 3 retries
+  });
+
+  it("gives up after the retry budget and surfaces the last error", async () => {
+    // Four failures exceed the default of three retries (four attempts total).
+    const spy = flakyFetch(99, { status: 503 });
+    await expect(api.stats()).rejects.toThrow("API /api/stats: 503");
+    expect(spy).toHaveBeenCalledTimes(DEFAULT_CLIENT_RETRIES + 1);
+  });
+
+  it("never retries a 404 — it is a definite answer", async () => {
+    const spy = flakyFetch(99, { status: 404 });
+    await expect(api.grant(7)).rejects.toThrow("API /api/grants/7: 404");
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  it("honours NEXT_PUBLIC_API_RETRIES as the retry budget", async () => {
+    vi.stubEnv("NEXT_PUBLIC_API_RETRIES", "1");
+    const spy = flakyFetch(99, { status: 500 });
+    await expect(api.stats()).rejects.toThrow("API /api/stats: 500");
+    expect(spy).toHaveBeenCalledTimes(2); // initial + 1 retry
+  });
+
+  it("does not retry on the server render even on a 5xx", async () => {
+    // window is unset on the server, so the single-attempt branch runs.
+    vi.unstubAllGlobals();
+    vi.stubEnv("API_URL", "http://backend.test");
+    const spy = flakyFetch(99, { status: 503 });
+    await expect(api.stats()).rejects.toThrow("API /api/stats: 503");
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("transient-failure classification (#59)", () => {
+  it("treats 5xx, 408 and 429 as transient", () => {
+    expect(isTransient(new ApiError(500, "/x"))).toBe(true);
+    expect(isTransient(new ApiError(503, "/x"))).toBe(true);
+    expect(isTransient(new ApiError(408, "/x"))).toBe(true);
+    expect(isTransient(new ApiError(429, "/x"))).toBe(true);
+  });
+
+  it("treats a thrown network error (TypeError) as transient", () => {
+    expect(isTransient(new TypeError("fetch failed"))).toBe(true);
+  });
+
+  it("treats 4xx (other than 408/429) and malformed bodies as permanent", () => {
+    expect(isTransient(new ApiError(404, "/x"))).toBe(false);
+    expect(isTransient(new ApiError(400, "/x"))).toBe(false);
+    expect(isTransient(new SyntaxError("Unexpected token <"))).toBe(false);
+  });
+});
+
+describe("retry configuration parsing (#59)", () => {
+  it("defaults the retry count when unset, empty or invalid", () => {
+    expect(parseRetries(undefined)).toBe(DEFAULT_CLIENT_RETRIES);
+    expect(parseRetries("")).toBe(DEFAULT_CLIENT_RETRIES);
+    expect(parseRetries("abc")).toBe(DEFAULT_CLIENT_RETRIES);
+    expect(parseRetries("-1")).toBe(DEFAULT_CLIENT_RETRIES);
+  });
+
+  it("allows zero retries and honours a positive count", () => {
+    expect(parseRetries("0")).toBe(0);
+    expect(parseRetries("5")).toBe(5);
+  });
+
+  it("parses the retry base delay, allowing 0 and defaulting otherwise", () => {
+    expect(parseRetryBaseMs(undefined)).toBe(DEFAULT_RETRY_BASE_MS);
+    expect(parseRetryBaseMs("abc")).toBe(DEFAULT_RETRY_BASE_MS);
+    expect(parseRetryBaseMs("0")).toBe(0);
+    expect(parseRetryBaseMs("250")).toBe(250);
   });
 });
 
