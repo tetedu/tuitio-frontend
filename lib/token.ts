@@ -3,7 +3,7 @@
 // decoupled from network reads and React rendering.
 
 import { cache } from "react";
-import { contract, xdr } from "@stellar/stellar-sdk";
+import type { contract } from "@stellar/stellar-sdk";
 import { env } from "./env";
 import { formatAmount } from "./format";
 
@@ -20,36 +20,6 @@ interface SacTokenClient {
   symbol: () => Promise<contract.AssembledTransaction<unknown>>;
   decimals: () => Promise<contract.AssembledTransaction<unknown>>;
 }
-
-/// Minimal SEP-41 / SAC interface spec (`name`, `symbol`, `decimals`). Building
-/// the client directly from this spec works for both built-in Stellar Asset
-/// Contracts (which have no Wasm bytecode on-chain) and custom SEP-41 tokens.
-export const SAC_METADATA_SPEC = new contract.Spec([
-  xdr.ScSpecEntry.scSpecEntryFunctionV0(
-    new xdr.ScSpecFunctionV0({
-      doc: "",
-      name: "name",
-      inputs: [],
-      outputs: [xdr.ScSpecTypeDef.scSpecTypeString()],
-    }),
-  ),
-  xdr.ScSpecEntry.scSpecEntryFunctionV0(
-    new xdr.ScSpecFunctionV0({
-      doc: "",
-      name: "symbol",
-      inputs: [],
-      outputs: [xdr.ScSpecTypeDef.scSpecTypeString()],
-    }),
-  ),
-  xdr.ScSpecEntry.scSpecEntryFunctionV0(
-    new xdr.ScSpecFunctionV0({
-      doc: "",
-      name: "decimals",
-      inputs: [],
-      outputs: [xdr.ScSpecTypeDef.scSpecTypeU32()],
-    }),
-  ),
-]);
 
 const metadataCache = new Map<string, Promise<TokenMetadata>>();
 
@@ -122,7 +92,11 @@ export function normalizeTokenMetadata(raw: {
 export async function readSacTokenMetadata(
   contractId: string,
 ): Promise<TokenMetadata> {
-  const client = new contract.Client(SAC_METADATA_SPEC, {
+  const [sdk, { SAC_METADATA_SPEC }] = await Promise.all([
+    import("@stellar/stellar-sdk"),
+    import("./token-spec"),
+  ]);
+  const client = new sdk.contract.Client(SAC_METADATA_SPEC, {
     contractId,
     rpcUrl: env.rpcUrl,
     networkPassphrase: env.networkPassphrase,

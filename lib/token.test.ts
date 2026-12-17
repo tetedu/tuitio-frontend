@@ -1,7 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { contract } from "@stellar/stellar-sdk";
 import {
-  SAC_METADATA_SPEC,
   clearTokenMetadataCache,
   fallbackTokenMetadata,
   formatTokenAmount,
@@ -11,6 +10,7 @@ import {
   tokenInputStep,
   toSmallestUnit,
 } from "./token";
+import { SAC_METADATA_SPEC } from "./token-spec";
 
 const USDC_CONTRACT = "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA";
 const EURC_CONTRACT = "CCU3B3W7X6PBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDA";
