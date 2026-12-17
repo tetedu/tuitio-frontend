@@ -11,6 +11,7 @@ import { GRANT_STATUS_LABEL, TERM_STATUS_LABEL } from "@/lib/format";
 import { formatTokenAmount } from "@/lib/token";
 import { DisputeWindow } from "./DisputeWindow";
 import { useTokenMetadata } from "./useTokenMetadata";
+import { t } from "@/lib/i18n";
 
 export interface GrantWithTerms {
   grant: Grant;
@@ -36,7 +37,7 @@ export function useRoleGrants(role: "sponsor" | "institution", address: string |
       setRows(withTerms);
       setError(null);
     } catch {
-      setError("Could not load grants from the API.");
+      setError(t("roleGrants.loadFailed"));
     }
   }, [role, address]);
 
@@ -69,7 +70,7 @@ export function GrantCard({
     <div className="rounded-lg border border-neutral-800 bg-neutral-900/50 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Link href={`/grants/${grant.grant_id}`} className="font-medium hover:underline">
-          Grant #{grant.grant_id}
+          {t("common.grantNumber", { grant: grant.grant_id })}
         </Link>
         <div className="flex items-center gap-2">
           {current?.status === "attested" && (
@@ -83,25 +84,25 @@ export function GrantCard({
 
       <dl className="mt-3 grid grid-cols-2 gap-2 text-xs text-neutral-400 sm:grid-cols-4">
         <div>
-          <dt>Per term</dt>
+          <dt>{t("common.perTerm")}</dt>
           <dd className="font-mono text-neutral-200">
             {formatTokenAmount(grant.term_amount, token)}
           </dd>
         </div>
         <div>
-          <dt>Settled</dt>
+          <dt>{t("grant.settled")}</dt>
           <dd className="font-mono text-neutral-200">
             {grant.next_term}/{grant.terms_total}
           </dd>
         </div>
         <div>
-          <dt>In escrow</dt>
+          <dt>{t("common.inEscrow")}</dt>
           <dd className="font-mono text-neutral-200">
             {formatTokenAmount(grant.locked_amount, token)}
           </dd>
         </div>
         <div>
-          <dt>Next term</dt>
+          <dt>{t("grant.nextTerm")}</dt>
           <dd className="text-neutral-200">
             {current ? TERM_STATUS_LABEL[current.status] ?? current.status : "—"}
           </dd>
@@ -110,9 +111,9 @@ export function GrantCard({
 
       {highlight && terms.some(highlight) && (
         <ul className="mt-3 space-y-1 border-t border-neutral-800 pt-3 text-xs">
-          {terms.filter(highlight).map((t) => (
-            <li key={t.term_index} className="text-amber-300">
-              Term {t.term_index} needs your attention
+          {terms.filter(highlight).map((term) => (
+            <li key={term.term_index} className="text-amber-300">
+              {t("grant.needsAttention", { term: term.term_index })}
             </li>
           ))}
         </ul>

@@ -12,6 +12,7 @@ import {
   type ReactNode,
 } from "react";
 import * as freighterApi from "@stellar/freighter-api";
+import { t } from "@/lib/i18n";
 
 interface WalletState {
   address: string | null;
@@ -52,11 +53,11 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     setError(null);
     try {
       const { address } = await freighterApi.requestAccess();
-      if (!address) throw new Error("no address returned");
+      if (!address) throw new Error(t("wallet.noAddress"));
       setAddress(address);
     } catch (e) {
       setError(
-        e instanceof Error ? e.message : "Could not connect. Is Freighter installed?",
+        e instanceof Error ? e.message : t("wallet.connectFailed"),
       );
     } finally {
       setConnecting(false);
@@ -82,7 +83,7 @@ export function freighterSigner(networkPassphrase: string, address: string | nul
       address: address ?? undefined,
     });
     if (result.error || !result.signedTxXdr) {
-      throw new Error("Freighter declined to sign the transaction");
+      throw new Error(t("wallet.declined"));
     }
     return result;
   };

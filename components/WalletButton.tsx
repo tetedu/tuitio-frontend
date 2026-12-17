@@ -2,6 +2,7 @@
 
 import { useWallet } from "./WalletProvider";
 import { shortAddress } from "@/lib/format";
+import { t } from "@/lib/i18n";
 
 export function WalletButton() {
   const { address, connecting, error, connect } = useWallet();
@@ -20,7 +21,7 @@ export function WalletButton() {
         disabled={connecting}
         className="rounded-md bg-white px-3 py-1.5 text-xs font-medium text-black transition hover:bg-neutral-200 disabled:opacity-50"
       >
-        {connecting ? "Connecting…" : "Connect Freighter"}
+        {connecting ? t("wallet.connecting") : t("wallet.connect")}
       </button>
       {error && <span className="text-[10px] text-red-400">{error}</span>}
     </div>

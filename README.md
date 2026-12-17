@@ -35,6 +35,8 @@ through the Soroban contracts via a Freighter wallet.
   read from the contract, so the UI cannot disagree with what the contract
   will accept.
 - **Institutions** — registered schools with verification status.
+- **Help / FAQ** (`/help`) — plain-language explanation of escrow,
+  attestation, dispute windows and the sponsor, institution and admin roles.
 - **Fund a grant** — the sponsor flow: pick a verified institution, name the
   student, set per-term amount and term count; the full commitment transfers
   into escrow on submission.

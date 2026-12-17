@@ -19,6 +19,7 @@ import {
   type SweepBatchOutcome,
   type SweepSummary,
 } from "@/lib/sweep";
+import { t, tPlural, tRich } from "@/lib/i18n";
 
 interface CompletedSweep extends SweepSummary {
   submittedIds: number[];
@@ -62,7 +63,11 @@ export function SweepDueButton({
 
     setError(null);
     setSummary(null);
-    setProgress(batches.length > 1 ? `Signing batch 1 of ${batches.length}…` : "Signing…");
+    setProgress(
+      batches.length > 1
+        ? t("sweep.signingBatch", { batch: 1, total: batches.length })
+        : t("tx.signing"),
+    );
 
     try {
       const client = await escrowClient(
@@ -73,7 +78,7 @@ export function SweepDueButton({
       for (let i = 0; i < batches.length; i++) {
         const batch = batches[i];
         if (batches.length > 1) {
-          setProgress(`Settling batch ${i + 1} of ${batches.length}…`);
+          setProgress(t("sweep.settlingBatch", { batch: i + 1, total: batches.length }));
         }
         const tx = await client.sweep({ grant_ids: batch });
         const sent = await tx.signAndSend();
@@ -82,7 +87,7 @@ export function SweepDueButton({
         outcomes.push({ requested: batch.length, settled, txHash });
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Sweep transaction failed");
+      setError(e instanceof Error ? e.message : t("sweep.failed"));
     } finally {
       setProgress(null);
       if (outcomes.length > 0) {
@@ -104,9 +109,9 @@ export function SweepDueButton({
           type="button"
           onClick={handleSweep}
           disabled={!address || count === 0 || busy}
-          className="rounded-md bg-sky-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-sky-500 disabled:opacity-40"
+          className="rounded-md bg-sky-700 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-sky-800 disabled:opacity-40"
         >
-          {busy ? progress : `Release all due (${count})`}
+          {busy ? progress : t("sweep.releaseAll", { count })}
         </button>
 
         {count > 0 && !address && (
@@ -116,13 +121,13 @@ export function SweepDueButton({
             disabled={connecting}
             className="rounded-md border border-neutral-700 px-3 py-1.5 text-xs font-medium text-neutral-200 transition hover:bg-neutral-800 disabled:opacity-50"
           >
-            {connecting ? "Connecting…" : "Connect wallet to sweep"}
+            {connecting ? t("wallet.connecting") : t("sweep.connect")}
           </button>
         )}
 
         {count > MAX_SWEEP_BATCH && (
           <span className="text-xs text-neutral-400">
-            Batched in {batchesCount} transactions of up to {MAX_SWEEP_BATCH}
+            {t("sweep.batched", { batches: batchesCount, size: MAX_SWEEP_BATCH })}
           </span>
         )}
       </div>
@@ -130,15 +135,12 @@ export function SweepDueButton({
       {summary && (
         <div className="space-y-2 rounded-md border border-neutral-800 bg-neutral-900/60 p-3 text-xs">
           <p className="text-neutral-200">
-            Contract reported{" "}
-            <span className="font-mono font-medium text-emerald-400">
-              {summary.settled}
-            </span>{" "}
-            {summary.settled === 1 ? "term" : "terms"} settled and{" "}
-            <span className="font-mono font-medium text-amber-300">
-              {summary.skipped}
-            </span>{" "}
-            skipped (out of {summary.requested} submitted).
+            {tRich("sweep.result", {
+              settled: <span className="font-mono font-medium text-emerald-400">{summary.settled}</span>,
+              terms: tPlural("sweep.term", summary.settled),
+              skipped: <span className="font-mono font-medium text-amber-300">{summary.skipped}</span>,
+              requested: summary.requested,
+            })}
           </p>
           {summary.txHashes.map((hash, idx) => (
             <TxResult

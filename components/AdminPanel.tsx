@@ -17,6 +17,7 @@ import { api, type Grant, type Term } from "@/lib/api";
 import { env } from "@/lib/env";
 import { formatTimestamp, shortAddress } from "@/lib/format";
 import { fallbackTokenMetadata, formatTokenAmount } from "@/lib/token";
+import { t, tRich } from "@/lib/i18n";
 
 interface Disputed {
   grant: Grant;
@@ -50,7 +51,7 @@ export function AdminPanel() {
         const tx = await client.get_config();
         if (!cancelled) setAdmin(tx.result.admin);
       } catch {
-        if (!cancelled) setAdminError("Could not read the escrow configuration.");
+        if (!cancelled) setAdminError(t("admin.configFailed"));
       }
     })();
     return () => {
@@ -102,7 +103,7 @@ export function AdminPanel() {
       if (hash) setTxHash(hash);
     } catch (e) {
       setActionError(
-        e instanceof Error ? e.message : "Transaction failed or was declined.",
+        e instanceof Error ? e.message : t("tx.failedOrDeclined"),
       );
     } finally {
       setPending(null);
@@ -114,43 +115,41 @@ export function AdminPanel() {
     return (
       <div className="rounded-lg border border-neutral-800 bg-neutral-900/50 p-6">
         <p className="text-sm text-neutral-400">
-          Connect the escrow admin wallet to resolve disputes.
+          {t("admin.connect")}
         </p>
         <button
           onClick={connect}
           disabled={connecting}
           className="mt-3 rounded-md bg-white px-3 py-1.5 text-xs font-medium text-black transition hover:bg-neutral-200 disabled:opacity-50"
         >
-          {connecting ? "Connecting…" : "Connect Freighter"}
+          {connecting ? t("wallet.connecting") : t("wallet.connect")}
         </button>
       </div>
     );
   }
 
   if (adminError) return <p className="text-sm text-red-400">{adminError}</p>;
-  if (admin === null) return <p className="text-sm text-neutral-400">Checking permissions…</p>;
+  if (admin === null) return <p className="text-sm text-neutral-400">{t("admin.checking")}</p>;
 
   if (admin !== address) {
     return (
       <div className="rounded-lg border border-neutral-800 bg-neutral-900/50 p-6 text-sm">
-        <p className="text-neutral-300">This wallet cannot resolve disputes.</p>
+        <p className="text-neutral-300">{t("admin.forbidden")}</p>
         <p className="mt-2 text-xs text-neutral-500">
-          The escrow names{" "}
-          <span className="font-mono">{shortAddress(admin, 8)}</span> as its
-          admin. Dispute resolution is deliberately a separate role from
-          registry verification, so no single key both admits an institution
-          and settles claims against it.
+          {tRich("admin.forbiddenHint", {
+            admin: <span className="font-mono">{shortAddress(admin, 8)}</span>,
+          })}
         </p>
       </div>
     );
   }
 
-  if (disputed === null) return <p className="text-sm text-neutral-400">Loading disputes…</p>;
+  if (disputed === null) return <p className="text-sm text-neutral-400">{t("admin.loading")}</p>;
 
   if (disputed.length === 0) {
     return (
       <div className="rounded-lg border border-neutral-800 bg-neutral-900/50 p-6">
-        <p className="text-sm text-neutral-400">No disputed terms. Nothing to decide.</p>
+        <p className="text-sm text-neutral-400">{t("admin.empty")}</p>
       </div>
     );
   }
@@ -170,7 +169,7 @@ export function AdminPanel() {
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-medium">
-                Grant #{grant.grant_id}, term {term.term_index}
+                {t("common.grantTerm", { grant: grant.grant_id, term: term.term_index })}
               </span>
               <span className="font-mono text-sm">
                 {formattedAmount}
@@ -179,19 +178,19 @@ export function AdminPanel() {
 
             <dl className="mt-3 grid grid-cols-1 gap-1 text-xs text-neutral-400 sm:grid-cols-2">
               <div>
-                <dt className="inline">Sponsor: </dt>
+                <dt className="inline">{t("admin.sponsorLabel")} </dt>
                 <dd className="inline font-mono text-neutral-300">
                   {shortAddress(grant.sponsor, 6)}
                 </dd>
               </div>
               <div>
-                <dt className="inline">Institution: </dt>
+                <dt className="inline">{t("admin.institutionLabel")} </dt>
                 <dd className="inline font-mono text-neutral-300">
                   {shortAddress(grant.institution, 6)}
                 </dd>
               </div>
               <div>
-                <dt className="inline">Attested: </dt>
+                <dt className="inline">{t("admin.attestedLabel")} </dt>
                 <dd className="inline text-neutral-300">
                   {formatTimestamp(term.attested_at)}
                 </dd>
@@ -202,8 +201,8 @@ export function AdminPanel() {
               <div className="mt-4 rounded-md bg-neutral-900 p-3 text-xs">
                 <p className="text-neutral-200">
                   {confirming === releaseKey
-                    ? `Pay ${formattedAmount} to the institution? This is final.`
-                    : `Refund ${formattedAmount} to the sponsor? This is final.`}
+                    ? t("admin.confirmRelease", { amount: formattedAmount })
+                    : t("admin.confirmRefund", { amount: formattedAmount })}
                 </p>
                 <div className="mt-3 flex gap-2">
                   <button
@@ -217,14 +216,14 @@ export function AdminPanel() {
                     disabled={busy}
                     className="rounded-md bg-white px-3 py-1.5 font-medium text-black disabled:opacity-40"
                   >
-                    {busy ? "Confirm in Freighter…" : "Yes, do it"}
+                    {busy ? t("wallet.confirm") : t("admin.confirmYes")}
                   </button>
                   <button
                     onClick={() => setConfirming(null)}
                     disabled={busy}
                     className="rounded-md border border-neutral-700 px-3 py-1.5 text-neutral-300 disabled:opacity-40"
                   >
-                    Cancel
+                    {t("common.cancel")}
                   </button>
                 </div>
               </div>
@@ -233,16 +232,16 @@ export function AdminPanel() {
                 <button
                   onClick={() => setConfirming(releaseKey)}
                   disabled={busy}
-                  className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-emerald-500 disabled:opacity-40"
+                  className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-emerald-800 disabled:opacity-40"
                 >
-                  Pay the institution
+                  {t("admin.pay")}
                 </button>
                 <button
                   onClick={() => setConfirming(refundKey)}
                   disabled={busy}
-                  className="rounded-md bg-sky-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-sky-500 disabled:opacity-40"
+                  className="rounded-md bg-sky-700 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-sky-800 disabled:opacity-40"
                 >
-                  Refund the sponsor
+                  {t("admin.refund")}
                 </button>
               </div>
             )}

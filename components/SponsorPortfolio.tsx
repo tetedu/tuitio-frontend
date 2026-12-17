@@ -8,6 +8,7 @@ import { useTokenMetadataMap } from "./useTokenMetadata";
 import { useDebouncedValue } from "@/lib/useDebouncedValue";
 import { grantMatches } from "@/lib/search";
 import { formatTokenTotals } from "@/lib/token";
+import { t } from "@/lib/i18n";
 
 export function SponsorPortfolio() {
   const { address, connect, connecting } = useWallet();
@@ -22,33 +23,33 @@ export function SponsorPortfolio() {
     return (
       <div className="rounded-lg border border-neutral-800 bg-neutral-900/50 p-6">
         <p className="text-sm text-neutral-400">
-          Connect your wallet to see the grants you fund.
+          {t("portfolio.connect")}
         </p>
         <button
           onClick={connect}
           disabled={connecting}
           className="mt-3 rounded-md bg-white px-3 py-1.5 text-xs font-medium text-black transition hover:bg-neutral-200 disabled:opacity-50"
         >
-          {connecting ? "Connecting…" : "Connect Freighter"}
+          {connecting ? t("wallet.connecting") : t("wallet.connect")}
         </button>
       </div>
     );
   }
 
   if (error) return <p className="text-sm text-red-400">{error}</p>;
-  if (rows === null) return <p className="text-sm text-neutral-400">Loading…</p>;
+  if (rows === null) return <p className="text-sm text-neutral-400">{t("common.loading")}</p>;
 
   if (rows.length === 0) {
     return (
       <div className="rounded-lg border border-neutral-800 bg-neutral-900/50 p-6">
         <p className="text-sm text-neutral-400">
-          This wallet has not funded any grants yet.
+          {t("portfolio.empty")}
         </p>
         <a
           href="/sponsor"
-          className="mt-3 inline-block rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-500"
+          className="mt-3 inline-block rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-800"
         >
-          Fund your first grant
+          {t("portfolio.fundFirst")}
         </a>
       </div>
     );
@@ -73,36 +74,36 @@ export function SponsorPortfolio() {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Stat label="Grants" value={String(rows.length)} />
+        <Stat label={t("common.grants")} value={String(rows.length)} />
         <Stat
-          label="Total committed"
+          label={t("common.totalCommitted")}
           value={formatTokenTotals(committedItems, metadataByToken)}
         />
         <Stat
-          label="Still in escrow"
+          label={t("common.stillInEscrow")}
           value={formatTokenTotals(escrowedItems, metadataByToken)}
         />
-        <Stat label="Open claims" value={String(openClaims)} />
+        <Stat label={t("portfolio.openClaims")} value={String(openClaims)} />
       </div>
 
       <SearchInput
         value={query}
         onChange={setQuery}
-        placeholder="Search grants by id, status, token, or address…"
-        label="Search your grants"
+        placeholder={t("portfolio.searchPlaceholder")}
+        label={t("portfolio.searchLabel")}
       />
 
       <div className="space-y-3">
         {visibleRows.length === 0 ? (
           <p className="text-sm text-neutral-400">
-            No grants match &ldquo;{debouncedQuery.trim()}&rdquo;.
+            {t("portfolio.noMatch", { query: debouncedQuery.trim() })}
           </p>
         ) : (
           visibleRows.map((row) => (
             <GrantCard
               key={row.grant.grant_id}
               row={row}
-              highlight={(t) => t.status === "attested" || t.status === "disputed"}
+              highlight={(term) => term.status === "attested" || term.status === "disputed"}
             />
           ))
         )}

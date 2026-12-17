@@ -4,6 +4,7 @@ import { formatTimestamp, GRANT_STATUS_LABEL, shortAddress } from "@/lib/format"
 import { formatTokenAmount, getTokenMetadata } from "@/lib/token";
 import { TermsTimeline } from "@/components/TermsTimeline";
 import { GrantActions } from "@/components/GrantActions";
+import { t } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
 
@@ -38,7 +39,7 @@ export default async function GrantDetail({
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold tracking-tight">Grant #{grant.grant_id}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{t("common.grantNumber", { grant: grant.grant_id })}</h1>
         <span className="rounded-full bg-neutral-800 px-3 py-1 text-xs text-neutral-300">
           {GRANT_STATUS_LABEL[grant.status] ?? grant.status}
         </span>
@@ -49,54 +50,54 @@ export default async function GrantDetail({
           <div className="font-mono text-lg">
             {formatTokenAmount(total, token)}
           </div>
-          <div className="mt-1 text-xs text-neutral-400">Total committed</div>
+          <div className="mt-1 text-xs text-neutral-400">{t("common.totalCommitted")}</div>
         </div>
         <div className="rounded-lg border border-neutral-800 bg-neutral-900/50 p-4">
           <div className="font-mono text-lg">
             {formatTokenAmount(released, token)}
           </div>
-          <div className="mt-1 text-xs text-neutral-400">Settled so far</div>
+          <div className="mt-1 text-xs text-neutral-400">{t("detail.settledSoFar")}</div>
         </div>
         <div className="rounded-lg border border-neutral-800 bg-neutral-900/50 p-4">
           <div className="font-mono text-lg">
             {formatTokenAmount(grant.locked_amount, token)}
           </div>
-          <div className="mt-1 text-xs text-neutral-400">Still in escrow</div>
+          <div className="mt-1 text-xs text-neutral-400">{t("common.stillInEscrow")}</div>
         </div>
       </section>
 
       <section className="grid gap-2 rounded-lg border border-neutral-800 bg-neutral-900/50 p-4 text-sm">
         <div className="flex justify-between">
-          <span className="text-neutral-400">Sponsor</span>
+          <span className="text-neutral-400">{t("common.sponsor")}</span>
           <span className="font-mono">{shortAddress(grant.sponsor, 8)}</span>
         </div>
         <div className="flex justify-between">
-          <span className="text-neutral-400">Student</span>
+          <span className="text-neutral-400">{t("common.student")}</span>
           <span className="font-mono">{shortAddress(grant.beneficiary, 8)}</span>
         </div>
         <div className="flex justify-between">
-          <span className="text-neutral-400">Institution</span>
+          <span className="text-neutral-400">{t("common.institution")}</span>
           <span>{institution ? `${institution.name} (${institution.country})` : shortAddress(grant.institution, 8)}</span>
         </div>
         <div className="flex justify-between">
-          <span className="text-neutral-400">Token</span>
+          <span className="text-neutral-400">{t("detail.token")}</span>
           <span className="font-mono" title={grant.token}>
             {token.name} ({token.symbol})
           </span>
         </div>
         <div className="flex justify-between">
-          <span className="text-neutral-400">Created</span>
+          <span className="text-neutral-400">{t("detail.created")}</span>
           <span className="font-mono">{formatTimestamp(grant.created_at)}</span>
         </div>
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-medium">Terms</h2>
+        <h2 className="text-lg font-medium">{t("grant.terms")}</h2>
         <TermsTimeline terms={terms} />
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-medium">Actions</h2>
+        <h2 className="text-lg font-medium">{t("detail.actions")}</h2>
         <GrantActions grant={grant} terms={terms} />
       </section>
     </div>
