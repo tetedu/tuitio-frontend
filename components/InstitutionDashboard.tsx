@@ -3,14 +3,16 @@
 // Role-aware view for a registered institution: what it is owed, what it can
 // attest right now, and what is waiting on the sponsor or the admin.
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useWallet, freighterSigner } from "./WalletProvider";
 import { GrantCard, useRoleGrants } from "./RoleGrants";
 import { TxResult } from "./TxResult";
+import { TxStatusLive } from "./TxStatusLive";
 import { useTokenMetadataMap } from "./useTokenMetadata";
 import { escrowClient } from "@/lib/contracts";
 import { api, type Institution } from "@/lib/api";
 import { env } from "@/lib/env";
+import { createTxGate } from "@/lib/txGuard";
 import {
   fallbackTokenMetadata,
   formatTokenAmount,
@@ -29,6 +31,7 @@ export function InstitutionDashboard() {
   const [pending, setPending] = useState<string | null>(null);
   const [txHash, setTxHash] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const gate = useRef(createTxGate());
 
   useEffect(() => {
     if (!address) return;
@@ -76,6 +79,7 @@ export function InstitutionDashboard() {
 
   async function attest(grantId: number, termIndex: number) {
     if (!address) return;
+    if (!gate.current.tryAcquire()) return;
     const key = `${grantId}:${termIndex}`;
     setPending(key);
     setActionError(null);
@@ -94,6 +98,7 @@ export function InstitutionDashboard() {
         e instanceof Error ? e.message : "Transaction failed or was declined.",
       );
     } finally {
+      gate.current.release();
       setPending(null);
     }
   }
@@ -174,6 +179,7 @@ export function InstitutionDashboard() {
                 <button
                   onClick={() => attest(r.grant.grant_id, term.term_index)}
                   disabled={pending !== null || me?.status !== "verified"}
+                  aria-busy={pending === key}
                   className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-emerald-500 disabled:opacity-40"
                 >
                   {pending === key ? "Confirm in Freighter…" : "Attest term"}
@@ -199,7 +205,17 @@ export function InstitutionDashboard() {
           onIndexed={reload}
         />
       )}
-      {actionError && <p className="text-sm text-red-400">{actionError}</p>}
+      {actionError &&
+        <p role="alert" className="text-sm text-red-400">{actionError}</p>}
+      <TxStatusLive
+        message={
+          pending !== null
+            ? "Transaction in progress. Confirm in Freighter."
+            : actionError
+              ? `Transaction failed: ${actionError}`
+              : null
+        }
+      />
 
       <section className="space-y-3">
         <h2 className="text-lg font-medium">All grants naming your institution</h2>

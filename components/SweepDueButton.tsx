@@ -4,12 +4,14 @@
 // grants using `TuitioEscrow.sweep(grant_ids)`, chunked into batches of 20.
 // Any connected Freighter wallet may submit — not only sponsors or institutions.
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useWallet, freighterSigner } from "./WalletProvider";
 import { TxResult } from "./TxResult";
+import { TxStatusLive } from "./TxStatusLive";
 import { escrowClient } from "@/lib/contracts";
 import { env } from "@/lib/env";
+import { createTxGate } from "@/lib/txGuard";
 import {
   MAX_SWEEP_BATCH,
   chunkGrantIds,
@@ -35,6 +37,7 @@ export function SweepDueButton({
   const [progress, setProgress] = useState<string | null>(null);
   const [summary, setSummary] = useState<CompletedSweep | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const gate = useRef(createTxGate());
 
   const refreshDue = useCallback(async () => {
     try {
@@ -55,6 +58,7 @@ export function SweepDueButton({
 
   async function handleSweep() {
     if (!address || dueIds.length === 0) return;
+    if (!gate.current.tryAcquire()) return;
 
     const targetIds = [...dueIds];
     const batches = chunkGrantIds(targetIds, MAX_SWEEP_BATCH);
@@ -84,6 +88,7 @@ export function SweepDueButton({
     } catch (e) {
       setError(e instanceof Error ? e.message : "Sweep transaction failed");
     } finally {
+      gate.current.release();
       setProgress(null);
       if (outcomes.length > 0) {
         const tallied = summarizeSweepBatches(outcomes);
@@ -104,6 +109,7 @@ export function SweepDueButton({
           type="button"
           onClick={handleSweep}
           disabled={!address || count === 0 || busy}
+          aria-busy={busy}
           className="rounded-md bg-sky-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-sky-500 disabled:opacity-40"
         >
           {busy ? progress : `Release all due (${count})`}
@@ -167,7 +173,12 @@ export function SweepDueButton({
         </div>
       )}
 
-      {error && <p className="text-xs text-red-400">{error}</p>}
+      {error && <p role="alert" className="text-xs text-red-400">{error}</p>}
+      <TxStatusLive
+        message={
+          progress ?? (error ? `Sweep failed: ${error}` : null)
+        }
+      />
     </div>
   );
 }

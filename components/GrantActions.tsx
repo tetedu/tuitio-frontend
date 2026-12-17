@@ -5,14 +5,16 @@
 // disputes or cancels, release is permissionless once the window closes, and
 // dispute resolution is admin-only.
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { useWallet, freighterSigner } from "./WalletProvider";
 import { TxResult } from "./TxResult";
+import { TxStatusLive } from "./TxStatusLive";
 import { DisputeWindow } from "./DisputeWindow";
 import { escrowClient } from "@/lib/contracts";
 import { env } from "@/lib/env";
 import { api, type Grant, type Term } from "@/lib/api";
+import { createTxGate } from "@/lib/txGuard";
 
 type Pending = string | null;
 
@@ -21,6 +23,7 @@ export function GrantActions({ grant, terms }: { grant: Grant; terms: Term[] }) 
   const [pending, setPending] = useState<Pending>(null);
   const [error, setError] = useState<string | null>(null);
   const [txHash, setTxHash] = useState<string | null>(null);
+  const gate = useRef(createTxGate());
 
   if (grant.status !== "active") {
     return (
@@ -39,6 +42,7 @@ export function GrantActions({ grant, terms }: { grant: Grant; terms: Term[] }) 
     args: Record<string, unknown>,
   ) {
     if (!address) return;
+    if (!gate.current.tryAcquire()) return;
     setPending(name);
     setError(null);
     setTxHash(null);
@@ -51,6 +55,7 @@ export function GrantActions({ grant, terms }: { grant: Grant; terms: Term[] }) 
     } catch (e) {
       setError(e instanceof Error ? e.message : "Transaction failed");
     } finally {
+      gate.current.release();
       setPending(null);
     }
   }
@@ -81,6 +86,7 @@ export function GrantActions({ grant, terms }: { grant: Grant; terms: Term[] }) 
           <button
             className={`${button} bg-emerald-600 text-white hover:bg-emerald-500`}
             disabled={pending !== null}
+            aria-busy={pending === "attest"}
             onClick={() => invoke("attest", "attest_term", { grant_id: grant.grant_id, term_index: currentTerm.term_index })}
           >
             {pending === "attest" ? "Signing…" : `Attest term ${currentTerm.term_index}`}
@@ -90,6 +96,7 @@ export function GrantActions({ grant, terms }: { grant: Grant; terms: Term[] }) 
           <button
             className={`${button} bg-red-600 text-white hover:bg-red-500`}
             disabled={pending !== null}
+            aria-busy={pending === "dispute"}
             onClick={() => invoke("dispute", "dispute_term", { grant_id: grant.grant_id, term_index: currentTerm.term_index })}
           >
             {pending === "dispute" ? "Signing…" : "Dispute this term"}
@@ -99,6 +106,7 @@ export function GrantActions({ grant, terms }: { grant: Grant; terms: Term[] }) 
           <button
             className={`${button} bg-sky-600 text-white hover:bg-sky-500`}
             disabled={pending !== null}
+            aria-busy={pending === "release"}
             onClick={() => invoke("release", "release_term", { grant_id: grant.grant_id, term_index: currentTerm.term_index })}
           >
             {pending === "release" ? "Sending…" : `Release term ${currentTerm.term_index}`}
@@ -108,6 +116,7 @@ export function GrantActions({ grant, terms }: { grant: Grant; terms: Term[] }) 
           <button
             className={`${button} border border-neutral-700 text-neutral-300 hover:bg-neutral-800`}
             disabled={pending !== null}
+            aria-busy={pending === "cancel"}
             onClick={() => invoke("cancel", "cancel_grant", { grant_id: grant.grant_id })}
           >
             {pending === "cancel" ? "Signing…" : "Cancel and refund"}
@@ -142,7 +151,17 @@ export function GrantActions({ grant, terms }: { grant: Grant; terms: Term[] }) 
           }}
         />
       )}
-      {error && <p className="text-xs text-red-400">{error}</p>}
+      {error &&
+        <p role="alert" className="text-xs text-red-400">{error}</p>}
+      <TxStatusLive
+        message={
+          pending !== null
+            ? "Transaction in progress. Confirm in Freighter."
+            : error
+              ? `Transaction failed: ${error}`
+              : null
+        }
+      />
     </div>
   );
 }

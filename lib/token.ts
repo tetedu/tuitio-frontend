@@ -52,6 +52,14 @@ export const SAC_METADATA_SPEC = new contract.Spec([
 ]);
 
 const metadataCache = new Map<string, Promise<TokenMetadata>>();
+const resolvedMetadataCache = new Map<string, TokenMetadata>();
+
+/// Synchronous peek at already-resolved metadata so a newly mounted client
+/// component can render the real symbol and decimals on its first paint
+/// instead of flashing the environment fallback.
+export function peekTokenMetadata(contractId: string): TokenMetadata | null {
+  return resolvedMetadataCache.get(contractId.trim()) ?? null;
+}
 
 /// Environment-configured token metadata used strictly as a fallback before
 /// discovery resolves or when an RPC read fails.
@@ -162,13 +170,17 @@ export async function resolveTokenMetadata(
 
   const pending = (async (): Promise<TokenMetadata> => {
     try {
-      return await reader(key);
+      const resolved = await reader(key);
+      resolvedMetadataCache.set(key, resolved);
+      return resolved;
     } catch (error) {
       console.warn(
         `[tuitio] Failed to discover token metadata for ${key}; falling back to env defaults.`,
         error,
       );
-      return fallbackTokenMetadata();
+      const fallback = fallbackTokenMetadata();
+      resolvedMetadataCache.set(key, fallback);
+      return fallback;
     }
   })();
 
@@ -185,6 +197,7 @@ export const getTokenMetadata = cache((contractId: string) =>
 /// Clears the in-memory token metadata cache (intended for unit tests).
 export function clearTokenMetadataCache(): void {
   metadataCache.clear();
+  resolvedMetadataCache.clear();
 }
 
 // ----- Pure formatting layer (decoupled from network reads & React) ----------

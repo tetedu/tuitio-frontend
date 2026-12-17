@@ -7,6 +7,7 @@ import {
   formatTokenAmount,
   formatTokenTotals,
   normalizeTokenMetadata,
+  peekTokenMetadata,
   resolveTokenMetadata,
   tokenInputStep,
   toSmallestUnit,
@@ -117,6 +118,37 @@ describe("resolveTokenMetadata", () => {
     expect(resolved).toEqual(fallbackTokenMetadata());
     expect(warn).toHaveBeenCalledOnce();
     expect(warn.mock.calls[0][0]).toContain(USDC_CONTRACT);
+  });
+
+  it("exposes resolved metadata synchronously through peekTokenMetadata", async () => {
+    const reader = vi.fn().mockResolvedValue({
+      symbol: "USDC",
+      decimals: 6,
+      name: "USD Coin",
+    });
+
+    expect(peekTokenMetadata(USDC_CONTRACT)).toBeNull();
+    await resolveTokenMetadata(USDC_CONTRACT, reader);
+    expect(peekTokenMetadata(` ${USDC_CONTRACT} `)).toEqual({
+      symbol: "USDC",
+      decimals: 6,
+      name: "USD Coin",
+    });
+    expect(peekTokenMetadata(EURC_CONTRACT)).toBeNull();
+
+    await resolveTokenMetadata(USDC_CONTRACT, reader);
+    expect(reader).toHaveBeenCalledOnce();
+  });
+
+  it("caches fallback metadata after a failed read and clears it on reset", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const reader = vi.fn().mockRejectedValue(new Error("RPC 503"));
+
+    const fallback = await resolveTokenMetadata(USDC_CONTRACT, reader);
+    expect(peekTokenMetadata(USDC_CONTRACT)).toEqual(fallback);
+
+    clearTokenMetadataCache();
+    expect(peekTokenMetadata(USDC_CONTRACT)).toBeNull();
   });
 
   it("warns and returns fallback metadata for an empty contract address", async () => {

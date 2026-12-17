@@ -74,6 +74,23 @@ Wallet actions need the [Freighter](https://freighter.app) extension on
 Stellar testnet. The wallet must hold the tuition token (wrapped XLM via the
 SAC on testnet).
 
+## Transaction safety and accessibility
+
+- **Single-flight writes.** Every sign-and-send action (fund, attest, dispute,
+  release, cancel, resolve, sweep) takes a synchronous in-flight gate and
+  disables its buttons with `aria-busy` while signing or sending. A double
+  click cannot submit two transactions; the gate is released after success or
+  failure.
+- **Keyboard-operable confirmations.** Confirmation dialogs use
+  `role="dialog"` with `aria-modal`, trap Tab/Shift+Tab focus, close on Escape
+  unless a transaction is in flight, and return focus to the trigger.
+- **Screen-reader announcements.** Transaction progress, results
+  (`submitted` / `indexed` / `timeout`) and errors are announced through
+  polite `aria-live` regions, and errors use `role="alert"`.
+- **Metadata memoisation.** Resolved token metadata is cached per contract in
+  memory and read synchronously on mount, so repeated renders and pages do not
+  re-query the token contract or flash fallback metadata.
+
 ## Tests
 
 ```bash

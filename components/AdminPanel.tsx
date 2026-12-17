@@ -8,13 +8,16 @@
 // admin address is read from the contract itself rather than configured here,
 // so the UI cannot disagree with what the contract will actually accept.
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useWallet, freighterSigner } from "./WalletProvider";
+import { Modal } from "./Modal";
 import { TxResult } from "./TxResult";
+import { TxStatusLive } from "./TxStatusLive";
 import { useTokenMetadataMap } from "./useTokenMetadata";
 import { escrowClient } from "@/lib/contracts";
 import { api, type Grant, type Term } from "@/lib/api";
 import { env } from "@/lib/env";
+import { createTxGate } from "@/lib/txGuard";
 import { formatTimestamp, shortAddress } from "@/lib/format";
 import { fallbackTokenMetadata, formatTokenAmount } from "@/lib/token";
 
@@ -32,6 +35,7 @@ export function AdminPanel() {
   const [confirming, setConfirming] = useState<string | null>(null);
   const [txHash, setTxHash] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const gate = useRef(createTxGate());
   const metadataByToken = useTokenMetadataMap(
     (disputed ?? []).map((d) => d.grant.token),
   );
@@ -83,6 +87,7 @@ export function AdminPanel() {
 
   async function resolve(grantId: number, termIndex: number, release: boolean) {
     if (!address) return;
+    if (!gate.current.tryAcquire()) return;
     const key = `${grantId}:${termIndex}:${release}`;
     setPending(key);
     setActionError(null);
@@ -105,6 +110,7 @@ export function AdminPanel() {
         e instanceof Error ? e.message : "Transaction failed or was declined.",
       );
     } finally {
+      gate.current.release();
       setPending(null);
       setConfirming(null);
     }
@@ -155,6 +161,23 @@ export function AdminPanel() {
     );
   }
 
+  const confirmingEntry = confirming
+    ? disputed.find(
+        ({ grant, term }) => `${grant.grant_id}:${term.term_index}:true` === confirming,
+      ) ??
+      disputed.find(
+        ({ grant, term }) => `${grant.grant_id}:${term.term_index}:false` === confirming,
+      ) ??
+      null
+    : null;
+  const confirmingRelease = confirming?.endsWith(":true") ?? false;
+  const confirmingToken = confirmingEntry
+    ? metadataByToken.get(confirmingEntry.grant.token) ?? fallbackToken
+    : fallbackToken;
+  const confirmingAmount = confirmingEntry
+    ? formatTokenAmount(confirmingEntry.grant.term_amount, confirmingToken)
+    : "";
+
   return (
     <div className="space-y-4">
       {disputed.map(({ grant, term }) => {
@@ -198,57 +221,68 @@ export function AdminPanel() {
               </div>
             </dl>
 
-            {confirming === releaseKey || confirming === refundKey ? (
-              <div className="mt-4 rounded-md bg-neutral-900 p-3 text-xs">
-                <p className="text-neutral-200">
-                  {confirming === releaseKey
-                    ? `Pay ${formattedAmount} to the institution? This is final.`
-                    : `Refund ${formattedAmount} to the sponsor? This is final.`}
-                </p>
-                <div className="mt-3 flex gap-2">
-                  <button
-                    onClick={() =>
-                      resolve(
-                        grant.grant_id,
-                        term.term_index,
-                        confirming === releaseKey,
-                      )
-                    }
-                    disabled={busy}
-                    className="rounded-md bg-white px-3 py-1.5 font-medium text-black disabled:opacity-40"
-                  >
-                    {busy ? "Confirm in Freighter…" : "Yes, do it"}
-                  </button>
-                  <button
-                    onClick={() => setConfirming(null)}
-                    disabled={busy}
-                    className="rounded-md border border-neutral-700 px-3 py-1.5 text-neutral-300 disabled:opacity-40"
-                  >
-                    Cancel
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div className="mt-4 flex flex-wrap gap-2">
-                <button
-                  onClick={() => setConfirming(releaseKey)}
-                  disabled={busy}
-                  className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-emerald-500 disabled:opacity-40"
-                >
-                  Pay the institution
-                </button>
-                <button
-                  onClick={() => setConfirming(refundKey)}
-                  disabled={busy}
-                  className="rounded-md bg-sky-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-sky-500 disabled:opacity-40"
-                >
-                  Refund the sponsor
-                </button>
-              </div>
-            )}
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button
+                onClick={() => setConfirming(releaseKey)}
+                disabled={busy}
+                aria-busy={pending === releaseKey}
+                className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-emerald-500 disabled:opacity-40"
+              >
+                Pay the institution
+              </button>
+              <button
+                onClick={() => setConfirming(refundKey)}
+                disabled={busy}
+                aria-busy={pending === refundKey}
+                className="rounded-md bg-sky-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-sky-500 disabled:opacity-40"
+              >
+                Refund the sponsor
+              </button>
+            </div>
           </div>
         );
       })}
+
+      {confirmingEntry && (
+        <Modal
+          title={
+            confirmingRelease
+              ? "Confirm payment to the institution"
+              : "Confirm refund to the sponsor"
+          }
+          onClose={() => setConfirming(null)}
+          busy={pending !== null}
+        >
+          <p className="text-xs text-neutral-200">
+            {confirmingRelease
+              ? `Pay ${confirmingAmount} to the institution? This is final.`
+              : `Refund ${confirmingAmount} to the sponsor? This is final.`}
+          </p>
+          <div className="mt-3 flex gap-2">
+            <button
+              onClick={() =>
+                resolve(
+                  confirmingEntry.grant.grant_id,
+                  confirmingEntry.term.term_index,
+                  confirmingRelease,
+                )
+              }
+              disabled={pending !== null}
+              aria-busy={pending !== null}
+              className="rounded-md bg-white px-3 py-1.5 text-xs font-medium text-black disabled:opacity-40"
+            >
+              {pending !== null ? "Confirm in Freighter…" : "Yes, do it"}
+            </button>
+            <button
+              onClick={() => setConfirming(null)}
+              disabled={pending !== null}
+              className="rounded-md border border-neutral-700 px-3 py-1.5 text-xs text-neutral-300 disabled:opacity-40"
+            >
+              Cancel
+            </button>
+          </div>
+        </Modal>
+      )}
 
       {txHash && (
         <TxResult
@@ -264,7 +298,17 @@ export function AdminPanel() {
           onIndexed={loadDisputed}
         />
       )}
-      {actionError && <p className="text-sm text-red-400">{actionError}</p>}
+      {actionError &&
+        <p role="alert" className="text-sm text-red-400">{actionError}</p>}
+      <TxStatusLive
+        message={
+          pending !== null
+            ? "Transaction in progress. Confirm in Freighter."
+            : actionError
+              ? `Transaction failed: ${actionError}`
+              : null
+        }
+      />
     </div>
   );
 }
