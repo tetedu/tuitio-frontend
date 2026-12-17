@@ -55,6 +55,7 @@ export default function RootLayout({
                 </Link>
                 <div className="flex gap-4 text-sm text-neutral-400">
                   <Link href="/" className="hover:text-neutral-100">Dashboard</Link>
+                  <Link href="/analytics" className="hover:text-neutral-100">Analytics</Link>
                   <Link href="/institutions" className="hover:text-neutral-100">Institutions</Link>
                   <Link href="/sponsor" className="hover:text-neutral-100">Fund a grant</Link>
                   <Link href="/portfolio" className="hover:text-neutral-100">My grants</Link>

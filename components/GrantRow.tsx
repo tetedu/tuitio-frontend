@@ -1,10 +1,13 @@
 import Link from "next/link";
 import type { Grant } from "@/lib/api";
 import { GRANT_STATUS_LABEL, shortAddress } from "@/lib/format";
-import { formatTokenAmount, getTokenMetadata } from "@/lib/token";
+import { fallbackTokenMetadata, formatTokenAmount, getTokenMetadata } from "@/lib/token";
+import { GrantProgress } from "@/components/GrantProgress";
 
 export async function GrantRow({ grant }: { grant: Grant }) {
-  const token = await getTokenMetadata(grant.token);
+  // Degrade to env defaults rather than let a token read error throw out of this
+  // server component and blank the whole grants list.
+  const token = await getTokenMetadata(grant.token).catch(() => fallbackTokenMetadata());
 
   return (
     <Link
@@ -49,6 +52,7 @@ export async function GrantRow({ grant }: { grant: Grant }) {
           </dd>
         </div>
       </dl>
+      <GrantProgress grant={grant} token={token} className="mt-4" />
     </Link>
   );
 }

@@ -1,8 +1,9 @@
-import { api } from "@/lib/api";
+import { api, load } from "@/lib/api";
 import { StatCard } from "@/components/StatCard";
 import { GrantRow } from "@/components/GrantRow";
 import { LiveActivityFeed } from "@/components/LiveActivityFeed";
 import { SettlementQueue } from "@/components/SettlementQueue";
+import { RetryNotice } from "@/components/RetryNotice";
 
 export const dynamic = "force-dynamic";
 
@@ -11,12 +12,18 @@ export default async function Dashboard() {
   // settlement queue comes straight from the backend, which decides what is due
   // as of now — one request, instead of fetching every grant's terms to work it
   // out on the client.
-  const [stats, grants, activity, due] = await Promise.all([
-    api.stats().catch(() => null),
+  const [statsResult, grants, activity, due] = await Promise.all([
+    load(() => api.stats()),
     api.grants().catch(() => []),
     api.activity(15).catch(() => []),
     api.dueGrants().catch(() => []),
   ]);
+
+  const stats = statsResult.ok ? statsResult.data : null;
+  // A 502 means the proxy could not reach the backend, which is not the same as
+  // "no stats yet". Surface a retryable notice rather than silently hiding the
+  // stats row and leaving the page looking merely empty.
+  const statsUnavailable = !statsResult.ok && statsResult.unavailable;
 
   return (
     <div className="space-y-10">
@@ -28,6 +35,13 @@ export default async function Dashboard() {
           sponsor&apos;s dispute window closes without objection.
         </p>
       </section>
+
+      {statsUnavailable && (
+        <RetryNotice
+          title="Live stats unavailable"
+          message="The backend proxy returned a 502, so the headline numbers couldn’t load. The rest of the dashboard still reflects the last reachable data — try again once the backend is warm."
+        />
+      )}
 
       {stats && (
         <section className="grid grid-cols-2 gap-4 sm:grid-cols-4">

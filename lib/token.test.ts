@@ -129,6 +129,29 @@ describe("resolveTokenMetadata", () => {
     expect(reader).not.toHaveBeenCalled();
     expect(warn).toHaveBeenCalledOnce();
   });
+
+  it("does not cache a fallback permanently: a later call retries discovery after a transient read failure", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    // A cold RPC node fails the first read, then recovers for the second.
+    const reader = vi
+      .fn()
+      .mockRejectedValueOnce(new Error("RPC timeout"))
+      .mockResolvedValueOnce({ symbol: "USDC", decimals: 6, name: "USD Coin" });
+
+    const first = await resolveTokenMetadata(USDC_CONTRACT, reader);
+    expect(first).toEqual(fallbackTokenMetadata());
+
+    // The failed entry must have been evicted so discovery is retried rather
+    // than the env fallback being pinned for the lifetime of the process.
+    const second = await resolveTokenMetadata(USDC_CONTRACT, reader);
+    expect(second).toEqual({ symbol: "USDC", decimals: 6, name: "USD Coin" });
+    expect(reader).toHaveBeenCalledTimes(2);
+
+    // A successful read is still memoised: no third call to the reader.
+    const third = await resolveTokenMetadata(USDC_CONTRACT, reader);
+    expect(third).toEqual(second);
+    expect(reader).toHaveBeenCalledTimes(2);
+  });
 });
 
 describe("pure formatting helpers", () => {
