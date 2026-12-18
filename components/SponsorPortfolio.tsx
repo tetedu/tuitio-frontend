@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useWallet } from "./WalletProvider";
+import { FreighterEmptyState } from "./FreighterEmptyState";
 import { GrantCard, useRoleGrants } from "./RoleGrants";
 import { SearchInput } from "./SearchInput";
 import { useTokenMetadataMap } from "./useTokenMetadata";
@@ -10,7 +11,7 @@ import { grantMatches } from "@/lib/search";
 import { formatTokenTotals } from "@/lib/token";
 
 export function SponsorPortfolio() {
-  const { address, connect, connecting } = useWallet();
+  const { address, isFreighterInstalled, connect, connecting } = useWallet();
   const { rows, error } = useRoleGrants("sponsor", address);
   const metadataByToken = useTokenMetadataMap(
     (rows ?? []).map((r) => r.grant.token),
@@ -20,18 +21,7 @@ export function SponsorPortfolio() {
 
   if (!address) {
     return (
-      <div className="rounded-lg border border-neutral-800 bg-neutral-900/50 p-6">
-        <p className="text-sm text-neutral-400">
-          Connect your wallet to see the grants you fund.
-        </p>
-        <button
-          onClick={connect}
-          disabled={connecting}
-          className="mt-3 rounded-md bg-white px-3 py-1.5 text-xs font-medium text-black transition hover:bg-neutral-200 disabled:opacity-50"
-        >
-          {connecting ? "Connecting…" : "Connect Freighter"}
-        </button>
-      </div>
+      <FreighterEmptyState />
     );
   }
 

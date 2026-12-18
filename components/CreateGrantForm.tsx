@@ -2,6 +2,8 @@
 
 // Sponsor flow: fund a grant for one term of tuition. The full commitment
 // (per-term amount x terms) transfers into escrow on submission.
+import { FreighterEmptyState } from "./FreighterEmptyState";
+import { ConfirmModal } from "./ConfirmModal";
 
 import { useEffect, useState } from "react";
 import { useWallet, freighterSigner } from "./WalletProvider";
@@ -47,43 +49,48 @@ export function CreateGrantForm() {
     setError(null);
     setSuccess(null);
     try {
-      const client = await escrowClient(
-        address,
-        freighterSigner(env.networkPassphrase, address),
-      );
-      const tx = await client.create_grant({
-        sponsor: address,
-        beneficiary,
-        institution,
-        token_id: env.tokenContract,
-        term_amount: toSmallestUnit(termAmount, token),
-        terms_total: Number(termsTotal),
+      await ConfirmModal({
+        title: "Fund grant",
+        text: `Fund a grant for ${beneficiary} with ${termsTotal} term(s) at ${termAmount} ${token.symbol} per term? Total commitment: ${formatTokenAmount(totalSmallest, token)}. This will transfer the full amount into escrow on submission.`,
+        onConfirm: async () => {
+          const client = await escrowClient(
+            address,
+            freighterSigner(env.networkPassphrase, address),
+          );
+          const tx = await client.create_grant({
+            sponsor: address,
+            beneficiary,
+            institution,
+            token_id: env.tokenContract,
+            term_amount: toSmallestUnit(termAmount, token),
+            terms_total: Number(termsTotal),
+          });
+          const sent = await tx.signAndSend();
+          const hash = sent.sendTransactionResponse?.hash;
+          if (hash) {
+            setTxHash(hash);
+          } else {
+            setSuccess("Grant submitted.");
+          }
+        },
+        onCancel: () => {
+          // User cancelled
+        },
+        disabled: pending || connecting || institutions.length === 0,
       });
-      const sent = await tx.signAndSend();
-      const hash = sent.sendTransactionResponse?.hash;
-      if (hash) {
-        setTxHash(hash);
-      } else {
-        setSuccess("Grant submitted.");
-      }
+      setPending(false);
     } catch (e) {
       setError(
         e instanceof Error
           ? e.message
           : "Transaction failed. Do you have enough of the tuition token?",
       );
-    } finally {
       setPending(false);
     }
   }
 
   if (!address) {
-    return (
-      <p className="text-sm text-neutral-400">
-        Connect a Freighter wallet to fund a grant. The wallet must hold the
-        tuition token ({token.name} — {token.symbol}).
-      </p>
-    );
+    return <FreighterEmptyState />;
   }
 
   const input =

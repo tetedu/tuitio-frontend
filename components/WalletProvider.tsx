@@ -16,6 +16,7 @@ import * as freighterApi from "@stellar/freighter-api";
 interface WalletState {
   address: string | null;
   connecting: boolean;
+  isFreighterInstalled: boolean;
   error: string | null;
   connect: () => Promise<void>;
 }
@@ -23,6 +24,7 @@ interface WalletState {
 const WalletContext = createContext<WalletState>({
   address: null,
   connecting: false,
+  isFreighterInstalled: false,
   error: null,
   connect: async () => {},
 });
@@ -30,6 +32,7 @@ const WalletContext = createContext<WalletState>({
 export function WalletProvider({ children }: { children: ReactNode }) {
   const [address, setAddress] = useState<string | null>(null);
   const [connecting, setConnecting] = useState(false);
+  const [isFreighterInstalled, setIsFreighterInstalled] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Restore an already-authorized wallet on mount.
@@ -40,9 +43,13 @@ export function WalletProvider({ children }: { children: ReactNode }) {
         if (connected.isConnected) {
           const { address } = await freighterApi.getAddress();
           if (address) setAddress(address);
+          setIsFreighterInstalled(true);
+        } else {
+          setIsFreighterInstalled(false);
         }
       } catch {
-        // Freighter not installed; the connect button surfaces it.
+        // Freighter not installed; surface an empty state.
+        setIsFreighterInstalled(false);
       }
     })();
   }, []);
@@ -54,17 +61,19 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       const { address } = await freighterApi.requestAccess();
       if (!address) throw new Error("no address returned");
       setAddress(address);
+      setIsFreighterInstalled(true);
     } catch (e) {
       setError(
         e instanceof Error ? e.message : "Could not connect. Is Freighter installed?",
       );
+      setIsFreighterInstalled(false);
     } finally {
       setConnecting(false);
     }
   }, []);
 
   return (
-    <WalletContext.Provider value={{ address, connecting, error, connect }}>
+    <WalletContext.Provider value={{ address, connecting, isFreighterInstalled, error, connect }}>
       {children}
     </WalletContext.Provider>
   );

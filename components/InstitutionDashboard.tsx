@@ -2,6 +2,8 @@
 
 // Role-aware view for a registered institution: what it is owed, what it can
 // attest right now, and what is waiting on the sponsor or the admin.
+import { FreighterEmptyState } from "./FreighterEmptyState";
+import { ConfirmModal } from "./ConfirmModal";
 
 import { useEffect, useState } from "react";
 import { useWallet, freighterSigner } from "./WalletProvider";
@@ -45,20 +47,7 @@ export function InstitutionDashboard() {
   }, [address]);
 
   if (!address) {
-    return (
-      <div className="rounded-lg border border-neutral-800 bg-neutral-900/50 p-6">
-        <p className="text-sm text-neutral-400">
-          Connect the wallet registered as your institution.
-        </p>
-        <button
-          onClick={connect}
-          disabled={connecting}
-          className="mt-3 rounded-md bg-white px-3 py-1.5 text-xs font-medium text-black transition hover:bg-neutral-200 disabled:opacity-50"
-        >
-          {connecting ? "Connecting…" : "Connect Freighter"}
-        </button>
-      </div>
-    );
+    return <FreighterEmptyState />;
   }
 
   if (registered === false) {
@@ -76,24 +65,33 @@ export function InstitutionDashboard() {
 
   async function attest(grantId: number, termIndex: number) {
     if (!address) return;
-    const key = `${grantId}:${termIndex}`;
-    setPending(key);
+    setPending(`${grantId}:${termIndex}`);
     setActionError(null);
     setTxHash(null);
     try {
-      const client = await escrowClient(
-        address,
-        freighterSigner(env.networkPassphrase, address),
-      );
-      const tx = await client.attest_term({ grant_id: grantId, term_index: termIndex });
-      const sent = await tx.signAndSend();
-      const hash = sent.sendTransactionResponse?.hash;
-      if (hash) setTxHash(hash);
+      await ConfirmModal({
+        title: "Attest term",
+        text: `Attest term ${termIndex} for grant #${grantId}? The student has completed the term and the funds will release to your registered payout address after the sponsor's dispute window closes.`,
+        onConfirm: async () => {
+          const client = await escrowClient(
+            address,
+            freighterSigner(env.networkPassphrase, address),
+          );
+          const tx = await client.attest_term({ grant_id: grantId, term_index: termIndex });
+          const sent = await tx.signAndSend();
+          const hash = sent.sendTransactionResponse?.hash;
+          if (hash) setTxHash(hash);
+        },
+        onCancel: () => {
+          // User cancelled
+        },
+        disabled: pending !== null || me?.status !== "verified",
+      });
+      setPending(null);
     } catch (e) {
       setActionError(
         e instanceof Error ? e.message : "Transaction failed or was declined.",
       );
-    } finally {
       setPending(null);
     }
   }
