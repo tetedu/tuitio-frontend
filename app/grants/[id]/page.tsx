@@ -1,9 +1,10 @@
 import { notFound } from "next/navigation";
 import { api, ApiError } from "@/lib/api";
-import { formatTimestamp, GRANT_STATUS_LABEL, shortAddress } from "@/lib/format";
+import { formatTimestamp, GRANT_STATUS_LABEL, TERM_STATUS_LABEL, shortAddress } from "@/lib/format";
 import { formatTokenAmount, getTokenMetadata } from "@/lib/token";
 import { TermsTimeline } from "@/components/TermsTimeline";
 import { GrantActions } from "@/components/GrantActions";
+import { activity } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
@@ -26,14 +27,20 @@ export default async function GrantDetail({
     throw err;
   });
   if (!grant) notFound();
-  const [terms, institution, token] = await Promise.all([
+  const [terms, institution, token, grantActivity] = await Promise.all([
     api.terms(grantId).catch(() => []),
     api.institution(grant.institution).catch(() => null),
     getTokenMetadata(grant.token),
+    api.activity(20).catch(() => []),
   ]);
 
   const total = grant.term_amount * grant.terms_total;
   const released = grant.term_amount * grant.next_term;
+
+  // Filter activity to this grant via payload.grant_id
+  const grantActivityEvents = grantActivity.filter(
+    (ev) => ev.payload && typeof ev.payload === "object" && "grant_id" in ev.payload && (ev.payload as { grant_id?: unknown }).grant_id === grantId,
+  );
 
   return (
     <div className="space-y-8">
@@ -93,6 +100,39 @@ export default async function GrantDetail({
       <section className="space-y-3">
         <h2 className="text-lg font-medium">Terms</h2>
         <TermsTimeline terms={terms} />
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-lg font-medium">Activity</h2>
+        {grantActivityEvents.length > 0 ? (
+          <ol className="space-y-3">
+            {grantActivityEvents.map((ev) => {
+              const eventLabel =
+                TERM_STATUS_LABEL[ev.event as keyof typeof TERM_STATUS_LABEL] ?? ev.event;
+              const payload = ev.payload as Record<string, unknown> | undefined;
+              const extra = payload
+                ? Object.entries(payload)
+                    .slice(0, 2)
+                    .map(([k, v]) => `${k}: ${v}`)
+                    .join(" | ")
+                : "";
+              return (
+                <li key={ev.ledger} className="flex flex-col gap-1 rounded-lg border border-neutral-800 bg-neutral-900/50 p-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <span className="font-medium">{eventLabel}</span>
+                  </div>
+                  <div className="text-xs text-neutral-400">
+                    {ev.ledger && <div>ledger {ev.ledger}</div>}
+                    {ev.tx_hash && <div>tx: {ev.tx_hash.slice(0, 16)}…</div>}
+                    {extra && <div>{extra}</div>}
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        ) : (
+          <p className="text-sm text-neutral-500">No activity yet.</p>
+        )}
       </section>
 
       <section className="space-y-3">

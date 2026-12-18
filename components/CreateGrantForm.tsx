@@ -24,6 +24,7 @@ export function CreateGrantForm() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [txHash, setTxHash] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
 
   useEffect(() => {
     api
@@ -40,9 +41,17 @@ export function CreateGrantForm() {
   const totalSmallest =
     Number(perTermSmallest) * Math.max(0, Number(termsTotal) || 0);
 
+  // Validate: term amount must be positive, terms total must be at least 1
+  const termAmountNum = Number(termAmount) || 0;
+  const termsTotalNum = Number(termsTotal) || 0;
+  const hasValidTermAmount = termAmountNum > 0;
+  const hasValidTermsTotal = termsTotalNum >= 1;
+  const formIsValid = hasValidTermAmount && hasValidTermsTotal && institutions.length > 0;
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!address || !institution) return;
+    setFormError(null);
     setPending(true);
     setError(null);
     setSuccess(null);
@@ -130,6 +139,9 @@ export function CreateGrantForm() {
             className={input}
             required
           />
+          {formError && (
+            <p className="mt-1 text-[11px] text-red-400">{formError}</p>
+          )}
         </div>
         <div>
           <label className="mb-1 block text-xs text-neutral-400">Number of terms</label>
@@ -142,6 +154,9 @@ export function CreateGrantForm() {
             className={input}
             required
           />
+          {formError && (
+            <p className="mt-1 text-[11px] text-red-400">{formError}</p>
+          )}
         </div>
       </div>
       <div className="rounded-md bg-neutral-900/70 p-3 text-sm">
@@ -156,11 +171,12 @@ export function CreateGrantForm() {
       </div>
       <button
         type="submit"
-        disabled={pending || connecting || institutions.length === 0}
+        disabled={pending || connecting || !formIsValid}
         className="rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-500 disabled:opacity-50"
       >
         {pending ? "Confirm in Freighter…" : "Fund grant"}
       </button>
+      {formError && formIsValid && <p className="text-sm text-red-400">{formError}</p>}
       {txHash && (
         <TxResult
           hash={txHash}

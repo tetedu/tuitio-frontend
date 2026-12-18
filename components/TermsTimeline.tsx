@@ -1,5 +1,7 @@
+import { useEffect, useState } from "react";
 import type { Term } from "@/lib/api";
 import { TERM_STATUS_LABEL, TERM_STATUS_STYLE, formatTimestamp } from "@/lib/format";
+import { DisputeWindow } from "./DisputeWindow";
 
 export function TermsTimeline({ terms }: { terms: Term[] }) {
   return (
@@ -17,10 +19,10 @@ export function TermsTimeline({ terms }: { terms: Term[] }) {
               {TERM_STATUS_LABEL[term.status] ?? term.status}
             </span>
           </div>
-          <div className="text-xs text-neutral-400">
+          <div className="text-xs text-neutral-400 sm:pr-8">
             {term.attested_at > 0 && <div>Attested {formatTimestamp(term.attested_at)}</div>}
             {term.release_after > 0 && (
-              <div>Window closes {formatTimestamp(term.release_after)}</div>
+              <DisputeWindow releaseAfter={term.release_after} />
             )}
           </div>
         </li>
