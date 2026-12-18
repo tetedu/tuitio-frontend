@@ -39,6 +39,7 @@ export function TxResult({
   onIndexed?: () => void;
 }) {
   const [phase, setPhase] = useState<TxPhase>("pending");
+  const liveRegionId = `tx-result-${hash.slice(0, 8)}`;
 
   useEffect(() => {
     if (!confirm) return;
@@ -87,6 +88,14 @@ export function TxResult({
         {phase === "pending" && <Spinner />}
         {phaseMessage(phase)}
       </p>
+      <div
+        aria-live="polite"
+        aria-atomic="true"
+        className="sr-only"
+        id={liveRegionId}
+      >
+        {phaseMessage(phase)}
+      </div>
       <a
         href={explorerTxUrl(hash)}
         target="_blank"

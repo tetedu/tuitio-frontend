@@ -48,6 +48,10 @@ export interface TuitioRegistry {
     name: string;
     country: string;
   }) => Promise<contract.AssembledTransaction<void>>;
+  update_payout: (args: {
+    institution: string;
+    new_payout: string;
+  }) => Promise<contract.AssembledTransaction<void>>;
 }
 
 type SignFn = (

@@ -8,9 +8,12 @@ import { useTokenMetadataMap } from "./useTokenMetadata";
 import { useDebouncedValue } from "@/lib/useDebouncedValue";
 import { grantMatches } from "@/lib/search";
 import { formatTokenTotals } from "@/lib/token";
+import { shortAddress } from "@/lib/format";
+import { TERM_STATUS_LABEL } from "@/lib/format";
 
 export function SponsorPortfolio() {
   const { address, connect, connecting } = useWallet();
+  const [csvVisible, setCsvVisible] = useState(false);
   const { rows, error } = useRoleGrants("sponsor", address);
   const metadataByToken = useTokenMetadataMap(
     (rows ?? []).map((r) => r.grant.token),
@@ -70,6 +73,72 @@ export function SponsorPortfolio() {
 
   const visibleRows = rows.filter((r) => grantMatches(r.grant, debouncedQuery));
 
+  // Build CSV rows: one row per term with grant id, student, institution,
+  // amount (token units), status, attested/released timestamps, tx hash.
+  const csvRows = visibleRows.map((row) => {
+    const grant = row.grant;
+    const terms = row.terms;
+    const token = useTokenMetadata(grant.token);
+    const formatAmount = (raw: number) =>
+      `${raw / Math.pow(10, token.decimals ?? 7).toFixed(token.decimals ?? 7)} ${token.symbol ?? "XLM"}`;
+
+    // Find the current term (next_term) and its status
+    const currentTerm = terms[grant.next_term];
+    const status = currentTerm
+      ? TERM_STATUS_LABEL[currentTerm.status] ?? currentTerm.status
+      : "—";
+
+    // Attested and released timestamps (ISO-8601)
+    const attestedAt = grant.attested_at
+      ? new Date(grant.attested_at * 1000).toISOString()
+      : "";
+    const releasedAt = grant.released_at
+      ? new Date(grant.released_at * 1000).toISOString()
+      : "";
+
+    // Tx hash - try to get from the grant if available, otherwise empty
+    const txHash = grant.tx_hash || "";
+
+    return [
+      grant.grant_id,
+      shortAddress(grant.beneficiary, 8),
+      shortAddress(grant.institution, 8),
+      formatAmount(grant.term_amount),
+      status,
+      attestedAt,
+      releasedAt,
+      txHash,
+    ];
+  });
+
+  const downloadCsv = () => {
+    if (csvRows.length === 0) return;
+    // CSV with header row
+    const header = [
+      "Grant ID",
+      "Student",
+      "Institution",
+      "Amount",
+      "Status",
+      "Attested (ISO-8601)",
+      "Released (ISO-8601)",
+      "Tx Hash",
+    ];
+    // @ts-expect-error - ts doesn't know CSV string
+    const csvString = [header, ...csvRows].map((row) =>
+      row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(","),
+    ).join("\n");
+    // Trigger download
+    const blob = new Blob([csvString], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.setAttribute("href", url);
+    link.setAttribute("download", `grant-history-${new Date().toISOString().slice(0, 10)}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -107,6 +176,16 @@ export function SponsorPortfolio() {
           ))
         )}
       </div>
+
+      {/* CSV download button */}
+      {rows.length > 0 && (
+        <button
+          onClick={downloadCsv}
+          className="rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-500 focus-visible:ring-2 focus-visible:ring-emerald-500"
+        >
+          Download CSV
+        </button>
+      )}
     </div>
   );
 }

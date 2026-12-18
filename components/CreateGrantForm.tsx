@@ -14,6 +14,10 @@ import { formatTokenAmount, tokenInputStep, toSmallestUnit } from "@/lib/token";
 
 export function CreateGrantForm() {
   const { address, connecting } = useWallet();
+  const [institutionError, setInstitutionError] = useState<string | null>(null);
+  const [beneficiaryError, setBeneficiaryError] = useState<string | null>(null);
+  const [amountError, setAmountError] = useState<string | null>(null);
+  const [termsError, setTermsError] = useState<string | null>(null);
   const token = useTokenMetadata(env.tokenContract);
   const [institutions, setInstitutions] = useState<Institution[]>([]);
   const [institution, setInstitution] = useState("");
@@ -46,6 +50,10 @@ export function CreateGrantForm() {
     setPending(true);
     setError(null);
     setSuccess(null);
+    setInstitutionError(null);
+    setBeneficiaryError(null);
+    setAmountError(null);
+    setTermsError(null);
     try {
       const client = await escrowClient(
         address,
@@ -87,13 +95,23 @@ export function CreateGrantForm() {
   }
 
   const input =
-    "w-full rounded-md border border-neutral-700 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500";
+    "w-full rounded-md border border-neutral-700 bg-neutral-900 px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-emerald-500";
 
   return (
-    <form onSubmit={submit} className="space-y-4">
+    <form
+      onSubmit={submit}
+      className="space-y-4"
+      aria-error={error || institutionError || beneficiaryError || amountError || termsError ? "form" : undefined}
+    >
       <div>
         <label className="mb-1 block text-xs text-neutral-400">Institution (verified)</label>
-        <select value={institution} onChange={(e) => setInstitution(e.target.value)} className={input} required>
+        <select
+          value={institution}
+          onChange={(e) => setInstitution(e.target.value)}
+          className={input}
+          required
+          aria-describedby={institutionError ? "institution-error" : undefined}
+        >
           {institutions.length === 0 && <option value="">No verified institutions</option>}
           {institutions.map((i) => (
             <option key={i.address} value={i.address}>
@@ -101,6 +119,11 @@ export function CreateGrantForm() {
             </option>
           ))}
         </select>
+        {institutionError && (
+          <p id="institution-error" className="mt-1 text-[11px] text-red-400">
+            {institutionError}
+          </p>
+        )}
       </div>
       <div>
         <label className="mb-1 block text-xs text-neutral-400">Student address (beneficiary)</label>
@@ -110,7 +133,13 @@ export function CreateGrantForm() {
           placeholder="G…"
           className={`${input} font-mono`}
           required
+          aria-describedby={beneficiaryError ? "beneficiary-error" : undefined}
         />
+        {beneficiaryError && (
+          <p id="beneficiary-error" className="mt-1 text-[11px] text-red-400">
+            {beneficiaryError}
+          </p>
+        )}
         <p className="mt-1 text-[11px] text-neutral-500">
           The student can never withdraw the funds — only the institution&apos;s
           registered payout address receives tuition.
@@ -129,7 +158,13 @@ export function CreateGrantForm() {
             onChange={(e) => setTermAmount(e.target.value)}
             className={input}
             required
+            aria-describedby={amountError ? "amount-error" : undefined}
           />
+          {amountError && (
+            <p id="amount-error" className="mt-1 text-[11px] text-red-400">
+              {amountError}
+            </p>
+          )}
         </div>
         <div>
           <label className="mb-1 block text-xs text-neutral-400">Number of terms</label>
@@ -141,7 +176,13 @@ export function CreateGrantForm() {
             onChange={(e) => setTermsTotal(e.target.value)}
             className={input}
             required
+            aria-describedby={termsError ? "terms-error" : undefined}
           />
+          {termsError && (
+            <p id="terms-error" className="mt-1 text-[11px] text-red-400">
+              {termsError}
+            </p>
+          )}
         </div>
       </div>
       <div className="rounded-md bg-neutral-900/70 p-3 text-sm">
