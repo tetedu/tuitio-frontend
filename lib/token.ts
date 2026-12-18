@@ -190,8 +190,9 @@ export function clearTokenMetadataCache(): void {
 // ----- Pure formatting layer (decoupled from network reads & React) ----------
 
 /// Formats a smallest-unit integer amount using resolved token metadata.
+/// Accepts `bigint` or a decimal string to avoid IEEE-754 precision loss.
 export function formatTokenAmount(
-  amount: number,
+  amount: bigint | string,
   metadata: Pick<TokenMetadata, "decimals" | "symbol">,
 ): string {
   return formatAmount(amount, metadata.decimals, metadata.symbol);
@@ -219,7 +220,7 @@ export function tokenInputStep(metadata: Pick<TokenMetadata, "decimals">): strin
 /// its own `{ decimals, symbol }`, avoiding cross-token precision bugs when a
 /// portfolio spans multiple assets.
 export function formatTokenTotals(
-  items: ReadonlyArray<{ token: string; amount: number }>,
+  items: ReadonlyArray<{ token: string; amount: bigint | string }>,
   metadataByToken: ReadonlyMap<string, Pick<TokenMetadata, "decimals" | "symbol">> | Record<string, Pick<TokenMetadata, "decimals" | "symbol">>,
   fallback: Pick<TokenMetadata, "decimals" | "symbol"> = fallbackTokenMetadata(),
 ): string {
@@ -234,13 +235,15 @@ export function formatTokenTotals(
     return (metadataByToken as Record<string, Pick<TokenMetadata, "decimals" | "symbol">>)[token] ?? fallback;
   };
 
-  const totals = new Map<string, number>();
+  // Sum amounts per token using bigint arithmetic to avoid Number precision loss.
+  const totals = new Map<string, bigint>();
   for (const item of items) {
-    totals.set(item.token, (totals.get(item.token) ?? 0) + item.amount);
+    const amt = typeof item.amount === "bigint" ? item.amount : BigInt(item.amount);
+    totals.set(item.token, (totals.get(item.token) ?? 0n) + amt);
   }
 
   const entries = Array.from(totals.entries());
-  const nonZero = entries.filter(([, total]) => total !== 0);
+  const nonZero = entries.filter(([, total]) => total !== 0n);
   const visible = nonZero.length > 0 ? nonZero : [entries[0]];
 
   return visible

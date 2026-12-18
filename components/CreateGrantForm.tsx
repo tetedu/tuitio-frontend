@@ -151,7 +151,7 @@ export function CreateGrantForm() {
         </span>{" "}
         transfers into escrow now.
         <div className="text-[11px] text-neutral-500">
-          Per term: {formatTokenAmount(Number(perTermSmallest), token)}
+          Per term: {formatTokenAmount(perTermSmallest, token)}
         </div>
       </div>
       <button

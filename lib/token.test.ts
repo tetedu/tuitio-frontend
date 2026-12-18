@@ -136,8 +136,8 @@ describe("pure formatting helpers", () => {
   const xlm = { symbol: "XLM", decimals: 7 };
 
   it("formats smallest-unit amounts using resolved decimals and symbol", () => {
-    expect(formatTokenAmount(25_500_000, usdc)).toBe("25.5 USDC");
-    expect(formatTokenAmount(50_000_000, xlm)).toBe("5 XLM");
+    expect(formatTokenAmount("25500000", usdc)).toBe("25.5 USDC");
+    expect(formatTokenAmount("50000000", xlm)).toBe("5 XLM");
   });
 
   it("converts whole-token inputs to smallest-unit bigints and step strings", () => {
@@ -160,9 +160,9 @@ describe("pure formatting helpers", () => {
     expect(
       formatTokenTotals(
         [
-          { token: USDC_CONTRACT, amount: 100_000_000 },
-          { token: USDC_CONTRACT, amount: 50_000_000 },
-          { token: EURC_CONTRACT, amount: 12_345 },
+          { token: USDC_CONTRACT, amount: "100000000" },
+          { token: USDC_CONTRACT, amount: "50000000" },
+          { token: EURC_CONTRACT, amount: "12345" },
         ],
         map,
         xlm,
@@ -173,7 +173,7 @@ describe("pure formatting helpers", () => {
   it("uses fallback metadata when no items or no entry exists for a token", () => {
     expect(formatTokenTotals([], {}, xlm)).toBe("0 XLM");
     expect(
-      formatTokenTotals([{ token: "CUNKNOWN", amount: 10_000_000 }], {}, xlm),
+      formatTokenTotals([{ token: "CUNKNOWN", amount: "10000000" }], {}, xlm),
     ).toBe("1 XLM");
   });
 });

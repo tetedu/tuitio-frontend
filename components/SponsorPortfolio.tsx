@@ -56,7 +56,7 @@ export function SponsorPortfolio() {
 
   const committedItems = rows.map((r) => ({
     token: r.grant.token,
-    amount: r.grant.term_amount * r.grant.terms_total,
+    amount: BigInt(r.grant.term_amount) * BigInt(r.grant.terms_total),
   }));
   const escrowedItems = rows.map((r) => ({
     token: r.grant.token,

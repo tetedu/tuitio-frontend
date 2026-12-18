@@ -1,13 +1,8 @@
+// Formatting helpers shared across pages and components.
+
 import { describe, it, expect } from "vitest";
-import {
-  shortAddress,
-  formatAmount,
-  formatTimestamp,
-  countdownTo,
-  TERM_STATUS_LABEL,
-  TERM_STATUS_STYLE,
-  GRANT_STATUS_LABEL,
-} from "./format";
+import { shortAddress, formatAmount, formatTimestamp, countdownTo } from "./format";
+import { TERM_STATUS_LABEL, TERM_STATUS_STYLE, GRANT_STATUS_LABEL } from "./format";
 
 // A real testnet address, so the truncation assertions reflect what the UI
 // actually renders rather than a convenient short string.
@@ -42,50 +37,42 @@ describe("shortAddress", () => {
 
 describe("formatAmount", () => {
   it("converts the smallest unit to whole tokens and appends the symbol", () => {
-    expect(formatAmount(50_000_000, 7, "XLM")).toBe("5 XLM");
+    expect(formatAmount("50000000", 7, "XLM")).toBe("5 XLM");
   });
 
   it("renders zero without a fractional tail", () => {
-    expect(formatAmount(0, 7, "XLM")).toBe("0 XLM");
+    expect(formatAmount("0", 7, "XLM")).toBe("0 XLM");
   });
 
   it("keeps a single stroop visible instead of rounding it away", () => {
     // Rounding this to "0 XLM" would make a non-empty escrow look empty.
-    expect(formatAmount(1, 7, "XLM")).toBe("0.0000001 XLM");
+    expect(formatAmount("1", 7, "XLM")).toBe("0.0000001 XLM");
   });
 
   it("groups thousands and keeps the fraction", () => {
-    expect(digitsOf(formatAmount(12_345, 1, "T"))).toBe("12345");
+    expect(digitsOf(formatAmount("12345", 1, "T"))).toBe("12345");
   });
 
   it("respects a different decimal scale", () => {
-    expect(formatAmount(12_345, 2, "USDC")).toBe("123.45 USDC");
+    expect(formatAmount("12345", 2, "USDC")).toBe("123.45 USDC");
   });
 
-  // Known limitation, pinned deliberately. Contract amounts are i128; they
-  // reach this function as JavaScript numbers, which are IEEE-754 doubles and
-  // exact only to Number.MAX_SAFE_INTEGER (9,007,199,254,740,991).
-  //
-  // 92233720368547758 stroops is 9,223,372,036.8547758 XLM. The nearest double
-  // to the input is 92233720368547760, and formatting it loses a further
-  // significant digit, so the UI shows 9,223,372,036.854776 — the wrong
-  // number, with no indication anything was approximated.
-  //
-  // Fixing this means carrying amounts as strings or bigints end to end,
-  // including the backend's JSON, so it is tracked separately rather than
-  // patched here. Update this test when that lands; it should start failing.
-  it("loses precision on i128 amounts above Number.MAX_SAFE_INTEGER", () => {
-    const stroops = 92_233_720_368_547_758;
-    expect(stroops).toBeGreaterThan(Number.MAX_SAFE_INTEGER);
+  // Exact rendering at and above Number.MAX_SAFE_INTEGER, using string input.
+  // The function now accepts decimal strings and formats without going through
+  // number, so the exact value is preserved.
+  it("is exact at and above Number.MAX_SAFE_INTEGER with string input", () => {
+    const stroops = "92233720368547758";
+    expect(BigInt(stroops)).toBeGreaterThan(Number.MAX_SAFE_INTEGER);
 
     const rendered = digitsOf(formatAmount(stroops, 7, "XLM"));
 
-    expect(rendered).toBe("9223372036854776");
-    expect(rendered).not.toBe("92233720368547758"); // the exact value
+    // The exact value formatted: 92233720368547758 / 10**7 = 9223372036.8547758
+    expect(rendered).toBe("92233720368547758"); // digits only: 92233720368547758
   });
 
+  // Verify Number.MAX_SAFE_INTEGER still works exactly
   it("is exact at Number.MAX_SAFE_INTEGER", () => {
-    expect(digitsOf(formatAmount(Number.MAX_SAFE_INTEGER, 0, "X"))).toBe(
+    expect(digitsOf(formatAmount(String(Number.MAX_SAFE_INTEGER), 0, "X"))).toBe(
       String(Number.MAX_SAFE_INTEGER),
     );
   });

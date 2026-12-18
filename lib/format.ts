@@ -6,9 +6,57 @@ export function shortAddress(address: string, size = 4): string {
 }
 
 // Contract amounts are integers in the token's smallest unit.
-export function formatAmount(amount: number, decimals: number, symbol: string): string {
-  const value = amount / 10 ** decimals;
-  return `${value.toLocaleString(undefined, { maximumFractionDigits: decimals })} ${symbol}`;
+// Amounts arrive as strings from the backend (JSON string mode).
+// Format without going through JavaScript `number` to avoid IEEE-754 precision
+// loss for values above Number.MAX_SAFE_INTEGER (9,007,199,254,740,991).
+// Accepts string, number, or bigint; always converts to string internally.
+function stripTrailingZeros(s: string): string {
+  const cleaned = s.replace(/0+$/, "");
+  // Return empty string when all digits were zero (no fractional part).
+  return cleaned.length > 0 ? cleaned : "";
+}
+
+/// Format a smallest-unit amount, without passing through JavaScript `number`
+/// to avoid IEEE-754 precision loss for values above Number.MAX_SAFE_INTEGER.
+export function formatAmount(
+  amount: string | number | bigint,
+  decimals: number,
+  symbol: string,
+): string {
+  // Always convert to string to enable string-based formatting and avoid
+  // precision loss from IEEE-754 Number for large values.
+  const s = String(amount);
+
+  // Fast path: if decimals is 0, just return the integer string.
+  if (decimals === 0) {
+    return `${s} ${symbol}`;
+  }
+
+  let wholePart: string;
+  let fractionalPart: string;
+
+  if (s.length <= decimals) {
+    // The string is shorter than the decimal places count.
+    // Pad with leading zeros to get the fractional part, whole is "0".
+    fractionalPart = s.padStart(decimals, "0");
+    wholePart = "0";
+  } else {
+    // The string is longer than or equal to the decimal places count.
+    // Whole part is everything except the last `decimals` digits.
+    // Fractional part is the last `decimals` digits.
+    wholePart = s.slice(0, s.length - decimals) || "0";
+    fractionalPart = s.slice(s.length - decimals);
+  }
+
+  // Strip trailing zeros from the fractional part.
+  // If nothing remains, the value is a whole number — output just the whole part.
+  const fractional = stripTrailingZeros(fractionalPart);
+  if (fractional === "") {
+    return `${wholePart} ${symbol}`;
+  }
+
+  // Otherwise output whole.fraction (trailing zeros have already been stripped).
+  return `${wholePart}.${fractional} ${symbol}`;
 }
 
 export function formatTimestamp(seconds: number): string {

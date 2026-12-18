@@ -18,12 +18,12 @@ export interface Grant {
   beneficiary: string;
   institution: string;
   token: string;
-  term_amount: number;
+  term_amount: string;
   terms_total: number;
   next_term: number;
   status: string;
   created_at: number;
-  locked_amount: number;
+  locked_amount: string;
 }
 
 export interface Term {
@@ -54,7 +54,7 @@ export interface DueTerm {
   term_index: number;
   release_after: number;
   institution: string;
-  term_amount: number;
+  term_amount: string;
   token: string;
 }
 

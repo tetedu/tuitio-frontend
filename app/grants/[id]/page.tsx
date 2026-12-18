@@ -32,8 +32,8 @@ export default async function GrantDetail({
     getTokenMetadata(grant.token),
   ]);
 
-  const total = grant.term_amount * grant.terms_total;
-  const released = grant.term_amount * grant.next_term;
+  const total = BigInt(grant.term_amount) * BigInt(grant.terms_total);
+  const released = BigInt(grant.term_amount) * BigInt(grant.next_term);
 
   return (
     <div className="space-y-8">
