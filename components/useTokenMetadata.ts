@@ -5,11 +5,7 @@
 // resolves (or immediately from the in-memory Map on subsequent renders).
 
 import { useEffect, useState } from "react";
-import {
-  fallbackTokenMetadata,
-  resolveTokenMetadata,
-  type TokenMetadata,
-} from "@/lib/token";
+import { fallbackTokenMetadata, resolveTokenMetadata, type TokenMetadata } from "@/lib/token";
 
 export function useTokenMetadata(contractId: string): TokenMetadata {
   const [metadata, setMetadata] = useState<TokenMetadata>(fallbackTokenMetadata);
@@ -30,21 +26,21 @@ export function useTokenMetadata(contractId: string): TokenMetadata {
 export function useTokenMetadataMap(
   contractIds: readonly string[],
 ): ReadonlyMap<string, TokenMetadata> {
-  const [byToken, setByToken] = useState<ReadonlyMap<string, TokenMetadata>>(
-    () => new Map(),
-  );
-  const key = Array.from(new Set(contractIds.filter(Boolean))).sort().join(",");
+  const [byToken, setByToken] = useState<ReadonlyMap<string, TokenMetadata>>(() => new Map());
+  const key = Array.from(new Set(contractIds.filter(Boolean)))
+    .sort()
+    .join(",");
 
   useEffect(() => {
     const unique = key ? key.split(",") : [];
     if (unique.length === 0) return;
     let cancelled = false;
 
-    void Promise.all(
-      unique.map(async (id) => [id, await resolveTokenMetadata(id)] as const),
-    ).then((entries) => {
-      if (!cancelled) setByToken(new Map(entries));
-    });
+    void Promise.all(unique.map(async (id) => [id, await resolveTokenMetadata(id)] as const)).then(
+      (entries) => {
+        if (!cancelled) setByToken(new Map(entries));
+      },
+    );
 
     return () => {
       cancelled = true;

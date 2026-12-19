@@ -73,9 +73,7 @@ describe("GrantsList filters and sort (#38, #39)", () => {
     fireEvent.change(screen.getByLabelText("Sort grants"), {
       target: { value: "most-funded" },
     });
-    await waitFor(() =>
-      expect(grantsMock).toHaveBeenCalledWith({ order: "most-funded" }),
-    );
+    await waitFor(() => expect(grantsMock).toHaveBeenCalledWith({ order: "most-funded" }));
   });
 
   it("debounces the sponsor address filter before querying the backend", async () => {
@@ -105,10 +103,9 @@ describe("GrantsList filters and sort (#38, #39)", () => {
     fireEvent.change(screen.getByLabelText("Search grants"), {
       target: { value: "completed" },
     });
-    await waitFor(
-      () => expect(screen.queryByRole("link", { name: "Grant #1" })).toBeNull(),
-      { timeout: 1500 },
-    );
+    await waitFor(() => expect(screen.queryByRole("link", { name: "Grant #1" })).toBeNull(), {
+      timeout: 1500,
+    });
     expect(screen.getByRole("link", { name: "Grant #2" })).toBeTruthy();
     expect(grantsMock).not.toHaveBeenCalled();
   });

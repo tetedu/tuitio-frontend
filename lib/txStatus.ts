@@ -20,11 +20,7 @@ export function isTerminalPhase(phase: TxPhase): boolean {
  * stays "pending" until the deadline, after which the UI gives up with
  * "timeout".
  */
-export function nextTxPhase(
-  confirmed: boolean,
-  elapsedMs: number,
-  deadlineMs: number,
-): TxPhase {
+export function nextTxPhase(confirmed: boolean, elapsedMs: number, deadlineMs: number): TxPhase {
   if (confirmed) return "indexed";
   if (elapsedMs >= deadlineMs) return "timeout";
   return "pending";
@@ -45,8 +41,7 @@ export function txPollDelay(attempt: number, opts: BackoffOptions = TX_POLL_BACK
 const PHASE_MESSAGE: Record<TxPhase, string> = {
   pending: "Submitted to the network, waiting for the indexer…",
   indexed: "Confirmed and indexed.",
-  timeout:
-    "Submitted. The indexer has not caught up yet — the transaction is on chain regardless.",
+  timeout: "Submitted. The indexer has not caught up yet — the transaction is on chain regardless.",
 };
 
 export function phaseMessage(phase: TxPhase): string {

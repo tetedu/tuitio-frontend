@@ -23,12 +23,9 @@ function parseTokenDecimals(raw: string | undefined, fallback = 7): number {
 // empty-string representation.
 export const env = {
   apiUrl: process.env.NEXT_PUBLIC_API_URL?.trim() || "http://localhost:8080",
-  rpcUrl:
-    process.env.NEXT_PUBLIC_RPC_URL?.trim() ||
-    "https://soroban-testnet.stellar.org",
+  rpcUrl: process.env.NEXT_PUBLIC_RPC_URL?.trim() || "https://soroban-testnet.stellar.org",
   networkPassphrase:
-    process.env.NEXT_PUBLIC_NETWORK_PASSPHRASE?.trim() ||
-    "Test SDF Network ; September 2015",
+    process.env.NEXT_PUBLIC_NETWORK_PASSPHRASE?.trim() || "Test SDF Network ; September 2015",
   registryContract:
     process.env.NEXT_PUBLIC_REGISTRY_CONTRACT?.trim() ||
     "CCTZVSPMIYEA4X2Z6UP5IPIO2HBIZWHLV37OUDBV32YUCP64JNIPBCPO",

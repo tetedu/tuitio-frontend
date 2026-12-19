@@ -59,8 +59,8 @@ export function BackendStatus() {
       aria-live="polite"
       className="border-b border-amber-500/30 bg-amber-500/10 px-6 py-2 text-center text-sm text-amber-200"
     >
-      The demo backend is waking up — it sleeps when idle on the free tier.
-      Live data will appear here automatically in a few seconds.
+      The demo backend is waking up — it sleeps when idle on the free tier. Live data will appear
+      here automatically in a few seconds.
     </div>
   );
 }

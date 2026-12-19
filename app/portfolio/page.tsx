@@ -11,9 +11,8 @@ export default function PortfolioPage() {
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">My grants</h1>
         <p className="mt-2 max-w-2xl text-sm text-neutral-400">
-          Everything you have funded. When an institution attests a term you
-          have a limited window to object before the money releases — the time
-          left is shown on each grant.
+          Everything you have funded. When an institution attests a term you have a limited window
+          to object before the money releases — the time left is shown on each grant.
         </p>
       </div>
       <SponsorPortfolio />

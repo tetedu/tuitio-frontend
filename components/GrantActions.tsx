@@ -44,7 +44,14 @@ export function GrantActions({ grant, terms }: { grant: Grant; terms: Term[] }) 
     setTxHash(null);
     try {
       const client = await escrowClient(address, freighterSigner(env.networkPassphrase, address));
-      const tx = await (client as unknown as Record<string, (a: Record<string, unknown>) => Promise<{ signAndSend: () => Promise<{ sendTransactionResponse?: { hash?: string } }> }>>)[method](args);
+      const tx = await (
+        client as unknown as Record<
+          string,
+          (a: Record<string, unknown>) => Promise<{
+            signAndSend: () => Promise<{ sendTransactionResponse?: { hash?: string } }>;
+          }>
+        >
+      )[method](args);
       const sent = await tx.signAndSend();
       const hash = sent.sendTransactionResponse?.hash;
       if (hash) setTxHash(hash);
@@ -67,8 +74,7 @@ export function GrantActions({ grant, terms }: { grant: Grant; terms: Term[] }) 
   const canRelease = currentTerm.status === "attested" && nowSec >= currentTerm.release_after;
   const canCancel = isSponsor && currentTerm.status === "pending";
 
-  const button =
-    "rounded-md px-3 py-1.5 text-xs font-medium transition disabled:opacity-40";
+  const button = "rounded-md px-3 py-1.5 text-xs font-medium transition disabled:opacity-40";
 
   return (
     <div className="space-y-3">
@@ -81,7 +87,12 @@ export function GrantActions({ grant, terms }: { grant: Grant; terms: Term[] }) 
           <button
             className={`${button} bg-emerald-600 text-white hover:bg-emerald-500`}
             disabled={pending !== null}
-            onClick={() => invoke("attest", "attest_term", { grant_id: grant.grant_id, term_index: currentTerm.term_index })}
+            onClick={() =>
+              invoke("attest", "attest_term", {
+                grant_id: grant.grant_id,
+                term_index: currentTerm.term_index,
+              })
+            }
           >
             {pending === "attest" ? "Signing…" : `Attest term ${currentTerm.term_index}`}
           </button>
@@ -90,7 +101,12 @@ export function GrantActions({ grant, terms }: { grant: Grant; terms: Term[] }) 
           <button
             className={`${button} bg-red-600 text-white hover:bg-red-500`}
             disabled={pending !== null}
-            onClick={() => invoke("dispute", "dispute_term", { grant_id: grant.grant_id, term_index: currentTerm.term_index })}
+            onClick={() =>
+              invoke("dispute", "dispute_term", {
+                grant_id: grant.grant_id,
+                term_index: currentTerm.term_index,
+              })
+            }
           >
             {pending === "dispute" ? "Signing…" : "Dispute this term"}
           </button>
@@ -99,7 +115,12 @@ export function GrantActions({ grant, terms }: { grant: Grant; terms: Term[] }) 
           <button
             className={`${button} bg-sky-600 text-white hover:bg-sky-500`}
             disabled={pending !== null}
-            onClick={() => invoke("release", "release_term", { grant_id: grant.grant_id, term_index: currentTerm.term_index })}
+            onClick={() =>
+              invoke("release", "release_term", {
+                grant_id: grant.grant_id,
+                term_index: currentTerm.term_index,
+              })
+            }
           >
             {pending === "release" ? "Sending…" : `Release term ${currentTerm.term_index}`}
           </button>
@@ -113,7 +134,6 @@ export function GrantActions({ grant, terms }: { grant: Grant; terms: Term[] }) 
             {pending === "cancel" ? "Signing…" : "Cancel and refund"}
           </button>
         )}
-
       </div>
 
       {!address && (
@@ -123,8 +143,8 @@ export function GrantActions({ grant, terms }: { grant: Grant; terms: Term[] }) 
       )}
       {currentTerm.status === "disputed" && (
         <p className="text-xs text-neutral-500">
-          This term is disputed and its funds are frozen until the escrow admin
-          decides. If that is you, resolve it on the{" "}
+          This term is disputed and its funds are frozen until the escrow admin decides. If that is
+          you, resolve it on the{" "}
           <Link href="/admin" className="text-sky-400 underline decoration-dotted">
             dispute resolution
           </Link>{" "}

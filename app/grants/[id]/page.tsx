@@ -9,11 +9,7 @@ import { TokenAmount, TokenLogo } from "@/components/TokenAmount";
 
 export const dynamic = "force-dynamic";
 
-export default async function GrantDetail({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default async function GrantDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const grantId = Number(id);
   if (!Number.isInteger(grantId) || grantId < 0) notFound();
@@ -85,7 +81,9 @@ export default async function GrantDetail({
         <div className="flex items-center justify-between">
           <span className="text-neutral-400">Institution</span>
           <span className="inline-flex items-center gap-1">
-            {institution ? `${institution.name} (${institution.country})` : shortAddress(grant.institution, 8)}
+            {institution
+              ? `${institution.name} (${institution.country})`
+              : shortAddress(grant.institution, 8)}
             <CopyButton value={grant.institution} label="Copy institution address" />
           </span>
         </div>

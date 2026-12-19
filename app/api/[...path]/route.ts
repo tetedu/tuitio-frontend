@@ -10,14 +10,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { serverTimeoutMs } from "@/lib/api";
 
 const backendBase = () =>
-  process.env.API_URL?.trim() ||
-  process.env.NEXT_PUBLIC_API_URL?.trim() ||
-  "http://127.0.0.1:8080";
+  process.env.API_URL?.trim() || process.env.NEXT_PUBLIC_API_URL?.trim() || "http://127.0.0.1:8080";
 
-export async function GET(
-  req: NextRequest,
-  { params }: { params: Promise<{ path: string[] }> },
-) {
+export async function GET(req: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
   const { path } = await params;
   const target = `${backendBase()}/api/${path.join("/")}${req.nextUrl.search}`;
   try {
@@ -33,9 +28,6 @@ export async function GET(
       headers: { "Content-Type": res.headers.get("Content-Type") ?? "application/json" },
     });
   } catch {
-    return NextResponse.json(
-      { error: "backend unavailable" },
-      { status: 502 },
-    );
+    return NextResponse.json({ error: "backend unavailable" }, { status: 502 });
   }
 }

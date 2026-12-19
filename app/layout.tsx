@@ -39,9 +39,7 @@ export const viewport: Viewport = {
   themeColor: "#0a0a0a",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="min-h-full bg-neutral-950 text-neutral-100">
@@ -54,12 +52,24 @@ export default function RootLayout({
                   Tuitio
                 </Link>
                 <div className="flex gap-4 text-sm text-neutral-400">
-                  <Link href="/" className="hover:text-neutral-100">Dashboard</Link>
-                  <Link href="/institutions" className="hover:text-neutral-100">Institutions</Link>
-                  <Link href="/sponsor" className="hover:text-neutral-100">Fund a grant</Link>
-                  <Link href="/portfolio" className="hover:text-neutral-100">My grants</Link>
-                  <Link href="/institution" className="hover:text-neutral-100">Institution</Link>
-                  <Link href="/admin" className="hover:text-neutral-100">Disputes</Link>
+                  <Link href="/" className="hover:text-neutral-100">
+                    Dashboard
+                  </Link>
+                  <Link href="/institutions" className="hover:text-neutral-100">
+                    Institutions
+                  </Link>
+                  <Link href="/sponsor" className="hover:text-neutral-100">
+                    Fund a grant
+                  </Link>
+                  <Link href="/portfolio" className="hover:text-neutral-100">
+                    My grants
+                  </Link>
+                  <Link href="/institution" className="hover:text-neutral-100">
+                    Institution
+                  </Link>
+                  <Link href="/admin" className="hover:text-neutral-100">
+                    Disputes
+                  </Link>
                 </div>
               </div>
               <WalletButton />

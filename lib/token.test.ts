@@ -27,7 +27,9 @@ afterEach(() => {
 
 describe("SAC_METADATA_SPEC", () => {
   it("exposes the SEP-41 name, symbol, and decimals functions", () => {
-    const names = SAC_METADATA_SPEC.funcs().map((fn) => fn.name.toString()).sort();
+    const names = SAC_METADATA_SPEC.funcs()
+      .map((fn) => fn.name.toString())
+      .sort();
     expect(names).toEqual(["decimals", "name", "symbol"]);
   });
 });
@@ -76,25 +78,27 @@ describe("normalizeTokenMetadata", () => {
   });
 
   it("rejects empty symbols and out-of-range decimals", () => {
-    expect(() =>
-      normalizeTokenMetadata({ symbol: "   ", decimals: 6, name: "Bad" }),
-    ).toThrow("symbol");
-    expect(() =>
-      normalizeTokenMetadata({ symbol: "USDC", decimals: -1, name: "Bad" }),
-    ).toThrow("decimals");
-    expect(() =>
-      normalizeTokenMetadata({ symbol: "USDC", decimals: 6.5, name: "Bad" }),
-    ).toThrow("decimals");
+    expect(() => normalizeTokenMetadata({ symbol: "   ", decimals: 6, name: "Bad" })).toThrow(
+      "symbol",
+    );
+    expect(() => normalizeTokenMetadata({ symbol: "USDC", decimals: -1, name: "Bad" })).toThrow(
+      "decimals",
+    );
+    expect(() => normalizeTokenMetadata({ symbol: "USDC", decimals: 6.5, name: "Bad" })).toThrow(
+      "decimals",
+    );
   });
 });
 
 describe("resolveTokenMetadata", () => {
   it("resolves metadata per contract and memoises concurrent and repeat calls", async () => {
-    const reader = vi.fn().mockImplementation(async (id: string) =>
-      id === USDC_CONTRACT
-        ? { symbol: "USDC", decimals: 6, name: "USD Coin" }
-        : { symbol: "EURC", decimals: 6, name: "Euro Coin" },
-    );
+    const reader = vi
+      .fn()
+      .mockImplementation(async (id: string) =>
+        id === USDC_CONTRACT
+          ? { symbol: "USDC", decimals: 6, name: "USD Coin" }
+          : { symbol: "EURC", decimals: 6, name: "Euro Coin" },
+      );
 
     const [first, second, other] = await Promise.all([
       resolveTokenMetadata(USDC_CONTRACT, reader),
@@ -172,8 +176,6 @@ describe("pure formatting helpers", () => {
 
   it("uses fallback metadata when no items or no entry exists for a token", () => {
     expect(formatTokenTotals([], {}, xlm)).toBe("0 XLM");
-    expect(
-      formatTokenTotals([{ token: "CUNKNOWN", amount: 10_000_000 }], {}, xlm),
-    ).toBe("1 XLM");
+    expect(formatTokenTotals([{ token: "CUNKNOWN", amount: 10_000_000 }], {}, xlm)).toBe("1 XLM");
   });
 });

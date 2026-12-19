@@ -40,11 +40,7 @@ export function TokenLogo({
   );
 }
 
-export function TokenSymbol({
-  metadata,
-}: {
-  metadata: Pick<TokenMetadata, "symbol">;
-}) {
+export function TokenSymbol({ metadata }: { metadata: Pick<TokenMetadata, "symbol"> }) {
   return (
     <span className="inline-flex items-center gap-1 align-middle">
       <TokenLogo symbol={metadata.symbol} />

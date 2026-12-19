@@ -3,14 +3,7 @@
 // React context holding the connected Freighter address. All contract writes
 // flow through here.
 
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import * as freighterApi from "@stellar/freighter-api";
 
 interface WalletState {
@@ -55,9 +48,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       if (!address) throw new Error("no address returned");
       setAddress(address);
     } catch (e) {
-      setError(
-        e instanceof Error ? e.message : "Could not connect. Is Freighter installed?",
-      );
+      setError(e instanceof Error ? e.message : "Could not connect. Is Freighter installed?");
     } finally {
       setConnecting(false);
     }

@@ -7,7 +7,13 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "vitest run"
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build",
+    "lighthouse": "lhci autorun"
   },
   "dependencies": {
     "@stellar/freighter-api": "^6.0.1",
@@ -17,6 +23,10 @@
     "react-dom": "19.2.8"
   },
   "devDependencies": {
+    "@lhci/cli": "0.17.0",
+    "@storybook/addon-a11y": "^11.0.7",
+    "@storybook/addon-docs": "^11.0.7",
+    "@storybook/nextjs-vite": "^11.0.7",
     "@tailwindcss/postcss": "^4",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
@@ -25,9 +35,14 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.3.4",
+    "eslint-config-prettier": "10.2.0",
+    "eslint-plugin-storybook": "^11.0.7",
     "jsdom": "^26.1.0",
+    "prettier": "3.10.3",
+    "storybook": "^11.0.7",
     "tailwindcss": "^4",
     "typescript": "^5",
+    "vite": "^8.4.4",
     "vitest": "3.2.4"
   },
   "packageManager": "pnpm@12.3.4"

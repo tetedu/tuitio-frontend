@@ -112,9 +112,7 @@ import PortfolioPage from "./portfolio/page";
 
 // Resolves async Server Components into plain elements so the rendered markup
 // can be snapshotted without starting Next.js or a browser.
-async function resolveAsync(
-  node: ReactNode,
-): Promise<{ node: ReactNode; changed: boolean }> {
+async function resolveAsync(node: ReactNode): Promise<{ node: ReactNode; changed: boolean }> {
   if (Array.isArray(node)) {
     let changed = false;
     const children: ReactNode[] = [];
@@ -142,11 +140,7 @@ async function resolveAsync(
   const child = await resolveAsync(props.children);
   if (!child.changed) return { node, changed: false };
   return {
-    node: cloneElement(
-      node as ReactElement<{ children?: ReactNode }>,
-      undefined,
-      child.node,
-    ),
+    node: cloneElement(node as ReactElement<{ children?: ReactNode }>, undefined, child.node),
     changed: true,
   };
 }
@@ -163,9 +157,7 @@ describe("key page markup snapshots", () => {
   });
 
   it("grant detail", async () => {
-    const html = await renderPage(
-      await GrantDetail({ params: Promise.resolve({ id: "7" }) }),
-    );
+    const html = await renderPage(await GrantDetail({ params: Promise.resolve({ id: "7" }) }));
     expect(html).toMatchSnapshot();
   });
 

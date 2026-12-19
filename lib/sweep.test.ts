@@ -83,7 +83,11 @@ describe("isGrantDue and dueGrantIds", () => {
   it("guards against unset release_after timestamps and out-of-range next_term", () => {
     expect(isGrantDue(makeGrant(), [makeTerm({ release_after: 0 })], NOW_SEC)).toBe(false);
     expect(
-      isGrantDue(makeGrant({ next_term: 4, terms_total: 4 }), [makeTerm({ term_index: 4 })], NOW_SEC),
+      isGrantDue(
+        makeGrant({ next_term: 4, terms_total: 4 }),
+        [makeTerm({ term_index: 4 })],
+        NOW_SEC,
+      ),
     ).toBe(false);
   });
 
@@ -121,10 +125,12 @@ function makeDueTerm(overrides: Partial<DueTerm> = {}): DueTerm {
 describe("fetchDueGrantIds", () => {
   it("returns the queue's grant IDs from a single settlement-queue request", async () => {
     const client = {
-      dueGrants: vi.fn().mockResolvedValue([
-        makeDueTerm({ grant_id: 5 }),
-        makeDueTerm({ grant_id: 9, term_index: 2 }),
-      ]),
+      dueGrants: vi
+        .fn()
+        .mockResolvedValue([
+          makeDueTerm({ grant_id: 5 }),
+          makeDueTerm({ grant_id: 9, term_index: 2 }),
+        ]),
     };
 
     await expect(fetchDueGrantIds(client)).resolves.toEqual([5, 9]);

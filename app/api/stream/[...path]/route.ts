@@ -11,10 +11,7 @@ export const dynamic = "force-dynamic";
 const backendBase = () =>
   process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8080";
 
-export async function GET(
-  req: NextRequest,
-  { params }: { params: Promise<{ path: string[] }> },
-) {
+export async function GET(req: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
   const { path } = await params;
   const target = `${backendBase()}/api/${path.join("/")}${req.nextUrl.search}`;
   try {

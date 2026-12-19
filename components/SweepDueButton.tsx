@@ -24,11 +24,7 @@ interface CompletedSweep extends SweepSummary {
   submittedIds: number[];
 }
 
-export function SweepDueButton({
-  initialDueGrantIds = [],
-}: {
-  initialDueGrantIds?: number[];
-}) {
+export function SweepDueButton({ initialDueGrantIds = [] }: { initialDueGrantIds?: number[] }) {
   const router = useRouter();
   const { address, connect, connecting } = useWallet();
   const [dueIds, setDueIds] = useState<number[]>(initialDueGrantIds);
@@ -65,10 +61,7 @@ export function SweepDueButton({
     setProgress(batches.length > 1 ? `Signing batch 1 of ${batches.length}…` : "Signing…");
 
     try {
-      const client = await escrowClient(
-        address,
-        freighterSigner(env.networkPassphrase, address),
-      );
+      const client = await escrowClient(address, freighterSigner(env.networkPassphrase, address));
 
       for (let i = 0; i < batches.length; i++) {
         const batch = batches[i];
@@ -131,14 +124,10 @@ export function SweepDueButton({
         <div className="space-y-2 rounded-md border border-neutral-800 bg-neutral-900/60 p-3 text-xs">
           <p className="text-neutral-200">
             Contract reported{" "}
-            <span className="font-mono font-medium text-emerald-400">
-              {summary.settled}
-            </span>{" "}
+            <span className="font-mono font-medium text-emerald-400">{summary.settled}</span>{" "}
             {summary.settled === 1 ? "term" : "terms"} settled and{" "}
-            <span className="font-mono font-medium text-amber-300">
-              {summary.skipped}
-            </span>{" "}
-            skipped (out of {summary.requested} submitted).
+            <span className="font-mono font-medium text-amber-300">{summary.skipped}</span> skipped
+            (out of {summary.requested} submitted).
           </p>
           {summary.txHashes.map((hash, idx) => (
             <TxResult

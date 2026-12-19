@@ -18,9 +18,7 @@ import { TokenAmount } from "./TokenAmount";
 export function InstitutionDashboard() {
   const { address, connect, connecting } = useWallet();
   const { rows, error, reload } = useRoleGrants("institution", address);
-  const metadataByToken = useTokenMetadataMap(
-    (rows ?? []).map((r) => r.grant.token),
-  );
+  const metadataByToken = useTokenMetadataMap((rows ?? []).map((r) => r.grant.token));
   // null while unknown, false once we know the wallet is not registered.
   const [me, setMe] = useState<Institution | null>(null);
   const [registered, setRegistered] = useState<boolean | null>(null);
@@ -64,9 +62,8 @@ export function InstitutionDashboard() {
       <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-6 text-sm">
         <p className="text-amber-300">This wallet is not a registered institution.</p>
         <p className="mt-2 text-neutral-400">
-          Registration is permissionless, but only a verified institution can be
-          named in a grant. Register the address, then ask the registry admin to
-          verify it.
+          Registration is permissionless, but only a verified institution can be named in a grant.
+          Register the address, then ask the registry admin to verify it.
         </p>
       </div>
     );
@@ -79,18 +76,13 @@ export function InstitutionDashboard() {
     setActionError(null);
     setTxHash(null);
     try {
-      const client = await escrowClient(
-        address,
-        freighterSigner(env.networkPassphrase, address),
-      );
+      const client = await escrowClient(address, freighterSigner(env.networkPassphrase, address));
       const tx = await client.attest_term({ grant_id: grantId, term_index: termIndex });
       const sent = await tx.signAndSend();
       const hash = sent.sendTransactionResponse?.hash;
       if (hash) setTxHash(hash);
     } catch (e) {
-      setActionError(
-        e instanceof Error ? e.message : "Transaction failed or was declined.",
-      );
+      setActionError(e instanceof Error ? e.message : "Transaction failed or was declined.");
     } finally {
       setPending(null);
     }
@@ -127,8 +119,7 @@ export function InstitutionDashboard() {
             </span>
           </div>
           <p className="mt-2 inline-flex flex-wrap items-center gap-1 text-xs text-neutral-400">
-            Tuition is paid to{" "}
-            <span className="font-mono text-neutral-300">{me.payout}</span>
+            Tuition is paid to <span className="font-mono text-neutral-300">{me.payout}</span>
             <CopyButton value={me.payout} label="Copy payout address" />
           </p>
           {me.status !== "verified" && (
@@ -165,9 +156,8 @@ export function InstitutionDashboard() {
                     Grant #{r.grant.grant_id}, term {term.term_index}
                   </div>
                   <div className="text-xs text-neutral-400">
-                    Releases{" "}
-                    <TokenAmount amount={r.grant.term_amount} metadata={grantToken} />{" "}
-                    once the sponsor&apos;s window closes
+                    Releases <TokenAmount amount={r.grant.term_amount} metadata={grantToken} /> once
+                    the sponsor&apos;s window closes
                   </div>
                 </div>
                 <button
@@ -190,10 +180,12 @@ export function InstitutionDashboard() {
             const refreshed = await api.grants({ institution: address });
             // Any grant advancing or its term leaving "pending" means the
             // attestation has been indexed.
-            return refreshed.some((g) => {
-              const before = rows.find((r) => r.grant.grant_id === g.grant_id);
-              return before && g.next_term !== before.grant.next_term;
-            }) || (await anyTermAttested(address));
+            return (
+              refreshed.some((g) => {
+                const before = rows.find((r) => r.grant.grant_id === g.grant_id);
+                return before && g.next_term !== before.grant.next_term;
+              }) || (await anyTermAttested(address))
+            );
           }}
           onIndexed={reload}
         />

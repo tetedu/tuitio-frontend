@@ -79,9 +79,7 @@ export function GrantsList({ initialGrants }: { initialGrants: Grant[] }) {
   }, [debouncedSponsor, debouncedInstitution, status, order]);
 
   const visible = grants.filter((g) => grantMatches(g, debouncedSearch));
-  const hasFilters = Boolean(
-    search.trim() || sponsor.trim() || institution.trim() || status,
-  );
+  const hasFilters = Boolean(search.trim() || sponsor.trim() || institution.trim() || status);
   const input =
     "w-full rounded-md border border-neutral-800 bg-neutral-900/50 px-3 py-2 text-sm text-neutral-200 placeholder:text-neutral-500 focus:border-neutral-600 focus:outline-none";
 

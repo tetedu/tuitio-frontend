@@ -15,9 +15,18 @@ export interface TuitioEscrow {
     term_amount: bigint;
     terms_total: number;
   }) => Promise<contract.AssembledTransaction<number>>;
-  attest_term: (args: { grant_id: number; term_index: number }) => Promise<contract.AssembledTransaction<void>>;
-  release_term: (args: { grant_id: number; term_index: number }) => Promise<contract.AssembledTransaction<void>>;
-  dispute_term: (args: { grant_id: number; term_index: number }) => Promise<contract.AssembledTransaction<void>>;
+  attest_term: (args: {
+    grant_id: number;
+    term_index: number;
+  }) => Promise<contract.AssembledTransaction<void>>;
+  release_term: (args: {
+    grant_id: number;
+    term_index: number;
+  }) => Promise<contract.AssembledTransaction<void>>;
+  dispute_term: (args: {
+    grant_id: number;
+    term_index: number;
+  }) => Promise<contract.AssembledTransaction<void>>;
   resolve_dispute: (args: {
     grant_id: number;
     term_index: number;

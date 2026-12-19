@@ -74,9 +74,7 @@ describe("GET /api/[...path] proxy route", () => {
   });
 
   it("returns 502 when the backend fetch times out", async () => {
-    fetchMock.mockRejectedValue(
-      new DOMException("The operation timed out.", "TimeoutError"),
-    );
+    fetchMock.mockRejectedValue(new DOMException("The operation timed out.", "TimeoutError"));
 
     const res = await GET(request("/api/stats"), params("stats"));
 

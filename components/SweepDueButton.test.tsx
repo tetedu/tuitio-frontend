@@ -105,9 +105,7 @@ describe("SweepDueButton multi-batch sweep", () => {
     fireEvent.click(screen.getByRole("button", { name: "Release all due (45)" }));
 
     await waitFor(() => {
-      expect(container.textContent).toContain(
-        "Freighter declined to sign the transaction",
-      );
+      expect(container.textContent).toContain("Freighter declined to sign the transaction");
     });
     expect(container.textContent).toContain(
       "Contract reported 18 terms settled and 2 skipped (out of 20 submitted).",

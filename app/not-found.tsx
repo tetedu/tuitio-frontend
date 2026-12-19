@@ -6,8 +6,8 @@ export default function NotFound() {
     <div className="mx-auto max-w-lg space-y-4 py-16 text-center">
       <h2 className="text-xl font-semibold tracking-tight">Page not found</h2>
       <p className="text-sm text-neutral-400">
-        That route doesn&apos;t exist, or the grant or institution it points to
-        isn&apos;t in the index.
+        That route doesn&apos;t exist, or the grant or institution it points to isn&apos;t in the
+        index.
       </p>
       <Link
         href="/"

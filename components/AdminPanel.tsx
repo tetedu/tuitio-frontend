@@ -34,9 +34,7 @@ export function AdminPanel() {
   const [confirming, setConfirming] = useState<string | null>(null);
   const [txHash, setTxHash] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
-  const metadataByToken = useTokenMetadataMap(
-    (disputed ?? []).map((d) => d.grant.token),
-  );
+  const metadataByToken = useTokenMetadataMap((disputed ?? []).map((d) => d.grant.token));
   const fallbackToken = fallbackTokenMetadata();
 
   // The contract is the authority on who may resolve a dispute.
@@ -45,10 +43,7 @@ export function AdminPanel() {
     let cancelled = false;
     (async () => {
       try {
-        const client = await escrowClient(
-          address,
-          freighterSigner(env.networkPassphrase, address),
-        );
+        const client = await escrowClient(address, freighterSigner(env.networkPassphrase, address));
         const tx = await client.get_config();
         if (!cancelled) setAdmin(tx.result.admin);
       } catch {
@@ -90,10 +85,7 @@ export function AdminPanel() {
     setActionError(null);
     setTxHash(null);
     try {
-      const client = await escrowClient(
-        address,
-        freighterSigner(env.networkPassphrase, address),
-      );
+      const client = await escrowClient(address, freighterSigner(env.networkPassphrase, address));
       const tx = await client.resolve_dispute({
         grant_id: grantId,
         term_index: termIndex,
@@ -103,9 +95,7 @@ export function AdminPanel() {
       const hash = sent.sendTransactionResponse?.hash;
       if (hash) setTxHash(hash);
     } catch (e) {
-      setActionError(
-        e instanceof Error ? e.message : "Transaction failed or was declined.",
-      );
+      setActionError(e instanceof Error ? e.message : "Transaction failed or was declined.");
     } finally {
       setPending(null);
       setConfirming(null);
@@ -137,11 +127,9 @@ export function AdminPanel() {
       <div className="rounded-lg border border-neutral-800 bg-neutral-900/50 p-6 text-sm">
         <p className="text-neutral-300">This wallet cannot resolve disputes.</p>
         <p className="mt-2 text-xs text-neutral-500">
-          The escrow names{" "}
-          <span className="font-mono">{shortAddress(admin, 8)}</span> as its
-          admin. Dispute resolution is deliberately a separate role from
-          registry verification, so no single key both admits an institution
-          and settles claims against it.
+          The escrow names <span className="font-mono">{shortAddress(admin, 8)}</span> as its admin.
+          Dispute resolution is deliberately a separate role from registry verification, so no
+          single key both admits an institution and settles claims against it.
         </p>
       </div>
     );
@@ -196,9 +184,7 @@ export function AdminPanel() {
               </div>
               <div>
                 <dt className="inline">Attested: </dt>
-                <dd className="inline text-neutral-300">
-                  {formatTimestamp(term.attested_at)}
-                </dd>
+                <dd className="inline text-neutral-300">{formatTimestamp(term.attested_at)}</dd>
               </div>
             </dl>
 
@@ -212,11 +198,7 @@ export function AdminPanel() {
                 <div className="mt-3 flex gap-2">
                   <button
                     onClick={() =>
-                      resolve(
-                        grant.grant_id,
-                        term.term_index,
-                        confirming === releaseKey,
-                      )
+                      resolve(grant.grant_id, term.term_index, confirming === releaseKey)
                     }
                     disabled={busy}
                     className="rounded-md bg-white px-3 py-1.5 font-medium text-black disabled:opacity-40"

@@ -61,7 +61,14 @@ describe("mergeActivities", () => {
 describe("parseActivityEvent", () => {
   it("parses a well-formed event", () => {
     const parsed = parseActivityEvent(
-      JSON.stringify({ ledger: 5, tx_hash: "h", contract: "C", event: "term_released", payload: {}, seen_at: "t" }),
+      JSON.stringify({
+        ledger: 5,
+        tx_hash: "h",
+        contract: "C",
+        event: "term_released",
+        payload: {},
+        seen_at: "t",
+      }),
     );
     expect(parsed?.ledger).toBe(5);
   });
@@ -71,7 +78,9 @@ describe("parseActivityEvent", () => {
   });
 
   it("returns null when required fields are missing or mistyped", () => {
-    expect(parseActivityEvent(JSON.stringify({ ledger: "5", tx_hash: "h", event: "x" }))).toBeNull();
+    expect(
+      parseActivityEvent(JSON.stringify({ ledger: "5", tx_hash: "h", event: "x" })),
+    ).toBeNull();
     expect(parseActivityEvent(JSON.stringify({ tx_hash: "h", event: "x" }))).toBeNull();
     expect(parseActivityEvent(JSON.stringify(null))).toBeNull();
   });

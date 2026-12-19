@@ -214,11 +214,7 @@ describe("client-side retry with backoff (#59)", () => {
 
   /** A fetch stub that rejects/half-answers for the first `failures` calls,
    * then resolves with `body`. */
-  function flakyFetch(
-    failures: number,
-    mode: "network" | { status: number },
-    body: unknown = {},
-  ) {
+  function flakyFetch(failures: number, mode: "network" | { status: number }, body: unknown = {}) {
     let calls = 0;
     const spy = vi.fn().mockImplementation(() => {
       calls += 1;

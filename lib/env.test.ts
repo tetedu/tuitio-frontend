@@ -68,9 +68,7 @@ describe("explorerTxUrl", () => {
   });
 
   it("points at a testnet explorer by default", () => {
-    expect(explorerTxUrl("abc123")).toBe(
-      "https://stellar.expert/explorer/testnet/tx/abc123",
-    );
+    expect(explorerTxUrl("abc123")).toBe("https://stellar.expert/explorer/testnet/tx/abc123");
   });
 });
 

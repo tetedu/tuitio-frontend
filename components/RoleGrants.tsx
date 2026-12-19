@@ -72,9 +72,7 @@ export function GrantCard({
           Grant #{grant.grant_id}
         </Link>
         <div className="flex items-center gap-2">
-          {current?.status === "attested" && (
-            <DisputeWindow releaseAfter={current.release_after} />
-          )}
+          {current?.status === "attested" && <DisputeWindow releaseAfter={current.release_after} />}
           <span className="rounded-full bg-neutral-800 px-2 py-0.5 text-xs text-neutral-300">
             {GRANT_STATUS_LABEL[grant.status] ?? grant.status}
           </span>
@@ -103,7 +101,7 @@ export function GrantCard({
         <div>
           <dt>Next term</dt>
           <dd className="text-neutral-200">
-            {current ? TERM_STATUS_LABEL[current.status] ?? current.status : "—"}
+            {current ? (TERM_STATUS_LABEL[current.status] ?? current.status) : "—"}
           </dd>
         </div>
       </dl>

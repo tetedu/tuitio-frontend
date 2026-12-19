@@ -23,9 +23,9 @@ export default async function Dashboard() {
       <section>
         <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
         <p className="mt-2 max-w-2xl text-sm text-neutral-400">
-          Every grant below is fully funded on-chain. Money leaves escrow only
-          when a verified institution attests a completed term and the
-          sponsor&apos;s dispute window closes without objection.
+          Every grant below is fully funded on-chain. Money leaves escrow only when a verified
+          institution attests a completed term and the sponsor&apos;s dispute window closes without
+          objection.
         </p>
       </section>
 

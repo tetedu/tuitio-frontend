@@ -92,9 +92,9 @@ export interface Page<T> {
 // URL the backend sits behind.
 const baseUrl = () =>
   typeof window === "undefined"
-    ? (process.env.API_URL?.trim() ||
-        process.env.NEXT_PUBLIC_API_URL?.trim() ||
-        "http://127.0.0.1:8080")
+    ? process.env.API_URL?.trim() ||
+      process.env.NEXT_PUBLIC_API_URL?.trim() ||
+      "http://127.0.0.1:8080"
     : "";
 
 // A server-side render must never hang waiting on the backend. On a free-tier
@@ -177,9 +177,7 @@ async function fetchOnce<T>(path: string): Promise<T> {
     cache: "no-store",
     // Only the server render is at risk of a 504; in the browser the request
     // is same-origin through the proxy, which carries its own timeout.
-    ...(typeof window === "undefined"
-      ? { signal: AbortSignal.timeout(serverTimeoutMs) }
-      : {}),
+    ...(typeof window === "undefined" ? { signal: AbortSignal.timeout(serverTimeoutMs) } : {}),
   });
   if (!res.ok) {
     throw new ApiError(res.status, path);
@@ -206,9 +204,7 @@ async function get<T>(path: string): Promise<T> {
 
 function isPage<T>(body: unknown): body is Page<T> {
   return (
-    typeof body === "object" &&
-    body !== null &&
-    Array.isArray((body as { items?: unknown }).items)
+    typeof body === "object" && body !== null && Array.isArray((body as { items?: unknown }).items)
   );
 }
 
