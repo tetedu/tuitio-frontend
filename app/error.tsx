@@ -1,6 +1,7 @@
 "use client"; // Error boundaries must be Client Components.
 
 import { useEffect } from "react";
+import { reportError } from "@/lib/errorReporting";
 
 // Route-level error boundary: catches uncaught exceptions thrown while
 // rendering a page so the app shows a recoverable fallback instead of a blank
@@ -15,6 +16,7 @@ export default function Error({
 }) {
   useEffect(() => {
     console.error(error);
+    reportError(error);
   }, [error]);
 
   return (

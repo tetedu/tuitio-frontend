@@ -45,6 +45,22 @@ export const env = {
   explorerTxBase:
     process.env.NEXT_PUBLIC_EXPLORER_TX_BASE?.trim() ||
     "https://stellar.expert/explorer/testnet/tx",
+  // Sentry error tracking. Empty DSN disables reporting; source-map upload is
+  // controlled by SENTRY_AUTH_TOKEN in next.config.ts.
+  sentryDsn: process.env.NEXT_PUBLIC_SENTRY_DSN?.trim() || "",
+  sentryEnvironment:
+    process.env.NEXT_PUBLIC_SENTRY_ENVIRONMENT?.trim() ||
+    process.env.SENTRY_ENVIRONMENT?.trim() ||
+    "",
+  sentryTracesSampleRate:
+    process.env.NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE?.trim() || "",
+  // Privacy-respecting analytics (Plausible Events API). Empty domain disables.
+  analyticsDomain: process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN?.trim() || "",
+  analyticsHost:
+    process.env.NEXT_PUBLIC_PLAUSIBLE_HOST?.trim() || "https://plausible.io",
+  // Feature flags: static env list and optional runtime JSON endpoint.
+  featureFlags: process.env.NEXT_PUBLIC_FEATURE_FLAGS?.trim() || "",
+  featureFlagsUrl: process.env.NEXT_PUBLIC_FEATURE_FLAGS_URL?.trim() || "",
 } as const;
 
 /// Block-explorer URL for a transaction hash.

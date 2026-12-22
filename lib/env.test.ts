@@ -55,6 +55,48 @@ const ALL_STRING_KEYS: Array<{
     defaultValue: "https://stellar.expert/explorer/testnet/tx",
     sampleValue: "https://stellar.expert/explorer/public/tx",
   },
+  {
+    envVar: "NEXT_PUBLIC_SENTRY_DSN",
+    prop: "sentryDsn",
+    defaultValue: "",
+    sampleValue: "https://key@sentry.example/1",
+  },
+  {
+    envVar: "NEXT_PUBLIC_SENTRY_ENVIRONMENT",
+    prop: "sentryEnvironment",
+    defaultValue: "",
+    sampleValue: "production",
+  },
+  {
+    envVar: "NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE",
+    prop: "sentryTracesSampleRate",
+    defaultValue: "",
+    sampleValue: "0.25",
+  },
+  {
+    envVar: "NEXT_PUBLIC_PLAUSIBLE_DOMAIN",
+    prop: "analyticsDomain",
+    defaultValue: "",
+    sampleValue: "tuitio.example",
+  },
+  {
+    envVar: "NEXT_PUBLIC_PLAUSIBLE_HOST",
+    prop: "analyticsHost",
+    defaultValue: "https://plausible.io",
+    sampleValue: "https://analytics.tuitio.example",
+  },
+  {
+    envVar: "NEXT_PUBLIC_FEATURE_FLAGS",
+    prop: "featureFlags",
+    defaultValue: "",
+    sampleValue: "new_admin=on,rollout=50",
+  },
+  {
+    envVar: "NEXT_PUBLIC_FEATURE_FLAGS_URL",
+    prop: "featureFlagsUrl",
+    defaultValue: "",
+    sampleValue: "https://config.tuitio.example/flags.json",
+  },
 ];
 
 afterEach(() => {

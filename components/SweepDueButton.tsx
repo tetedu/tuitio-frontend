@@ -10,6 +10,9 @@ import { useWallet, freighterSigner } from "./WalletProvider";
 import { TxResult } from "./TxResult";
 import { escrowClient } from "@/lib/contracts";
 import { env } from "@/lib/env";
+import { ANALYTICS_EVENTS, trackEvent } from "@/lib/analytics";
+import { isExpectedError } from "@/lib/errorTracking";
+import { reportError } from "@/lib/errorReporting";
 import {
   MAX_SWEEP_BATCH,
   chunkGrantIds,
@@ -82,6 +85,10 @@ export function SweepDueButton({
         outcomes.push({ requested: batch.length, settled, txHash });
       }
     } catch (e) {
+      void trackEvent(ANALYTICS_EVENTS.sweepFailed, {
+        reason: isExpectedError(e) ? "rejected" : "error",
+      });
+      reportError(e);
       setError(e instanceof Error ? e.message : "Sweep transaction failed");
     } finally {
       setProgress(null);
@@ -89,6 +96,12 @@ export function SweepDueButton({
         const tallied = summarizeSweepBatches(outcomes);
         const submittedIds = batches.slice(0, outcomes.length).flat();
         setSummary({ ...tallied, submittedIds });
+        void trackEvent(ANALYTICS_EVENTS.sweep, {
+          batches: outcomes.length,
+          requested: tallied.requested,
+          settled: tallied.settled,
+          skipped: tallied.skipped,
+        });
       }
     }
   }

@@ -13,6 +13,9 @@ import { DisputeWindow } from "./DisputeWindow";
 import { escrowClient } from "@/lib/contracts";
 import { env } from "@/lib/env";
 import { api, type Grant, type Term } from "@/lib/api";
+import { ANALYTICS_EVENTS, trackEvent } from "@/lib/analytics";
+import { isExpectedError } from "@/lib/errorTracking";
+import { reportError } from "@/lib/errorReporting";
 
 type Pending = string | null;
 
@@ -48,7 +51,24 @@ export function GrantActions({ grant, terms }: { grant: Grant; terms: Term[] }) 
       const sent = await tx.signAndSend();
       const hash = sent.sendTransactionResponse?.hash;
       if (hash) setTxHash(hash);
+      if (method === "attest_term") {
+        void trackEvent(ANALYTICS_EVENTS.attestation, {
+          term_index: currentTerm.term_index,
+          terms_total: grant.terms_total,
+        });
+      } else {
+        void trackEvent(ANALYTICS_EVENTS.grantAction, {
+          action: method,
+          term_index: currentTerm.term_index,
+        });
+      }
     } catch (e) {
+      if (method === "attest_term") {
+        void trackEvent(ANALYTICS_EVENTS.attestationFailed, {
+          reason: isExpectedError(e) ? "rejected" : "error",
+        });
+      }
+      reportError(e);
       setError(e instanceof Error ? e.message : "Transaction failed");
     } finally {
       setPending(null);

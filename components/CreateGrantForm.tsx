@@ -12,10 +12,17 @@ import { api, type Institution } from "@/lib/api";
 import { env } from "@/lib/env";
 import { tokenInputStep, toSmallestUnit } from "@/lib/token";
 import { TokenAmount } from "./TokenAmount";
+import { useExperiment } from "./useExperiment";
+import { EXPERIMENTS } from "@/lib/experiments";
+import { ANALYTICS_EVENTS, trackEvent } from "@/lib/analytics";
+import { isExpectedError } from "@/lib/errorTracking";
+import { reportError } from "@/lib/errorReporting";
 
 export function CreateGrantForm() {
   const { address, connecting } = useWallet();
   const token = useTokenMetadata(env.tokenContract);
+  const experiment = useExperiment(EXPERIMENTS.grantCreationFlow.key);
+  const guided = experiment.variant === "guided";
   const [institutions, setInstitutions] = useState<Institution[]>([]);
   const [institution, setInstitution] = useState("");
   const [beneficiary, setBeneficiary] = useState("");
@@ -62,12 +69,20 @@ export function CreateGrantForm() {
       });
       const sent = await tx.signAndSend();
       const hash = sent.sendTransactionResponse?.hash;
+      experiment.trackConversion({
+        terms: Number(termsTotal),
+        token: token.symbol,
+      });
       if (hash) {
         setTxHash(hash);
       } else {
         setSuccess("Grant submitted.");
       }
     } catch (e) {
+      void trackEvent(ANALYTICS_EVENTS.grantCreateFailed, {
+        reason: isExpectedError(e) ? "rejected" : "error",
+      });
+      reportError(e);
       setError(
         e instanceof Error
           ? e.message
@@ -91,9 +106,17 @@ export function CreateGrantForm() {
     "w-full rounded-md border border-neutral-700 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500";
 
   return (
-    <form onSubmit={submit} className="space-y-4">
+    <form onSubmit={submit} className="space-y-4" data-experiment-variant={experiment.variant}>
+      {guided && (
+        <div className="rounded-md border border-sky-500/30 bg-sky-500/5 p-3 text-xs text-sky-200">
+          Guided flow: 1. Choose a verified institution. 2. Add the student.
+          3. Set the term plan and review the total before signing.
+        </div>
+      )}
       <div>
-        <label className="mb-1 block text-xs text-neutral-400">Institution (verified)</label>
+        <label className="mb-1 block text-xs text-neutral-400">
+          {guided ? "Step 1 · Institution (verified)" : "Institution (verified)"}
+        </label>
         <select value={institution} onChange={(e) => setInstitution(e.target.value)} className={input} required>
           {institutions.length === 0 && <option value="">No verified institutions</option>}
           {institutions.map((i) => (
@@ -104,7 +127,9 @@ export function CreateGrantForm() {
         </select>
       </div>
       <div>
-        <label className="mb-1 block text-xs text-neutral-400">Student address (beneficiary)</label>
+        <label className="mb-1 block text-xs text-neutral-400">
+          {guided ? "Step 2 · Student address (beneficiary)" : "Student address (beneficiary)"}
+        </label>
         <input
           value={beneficiary}
           onChange={(e) => setBeneficiary(e.target.value)}
@@ -120,7 +145,7 @@ export function CreateGrantForm() {
       <div className="grid grid-cols-2 gap-4">
         <div>
           <label className="mb-1 block text-xs text-neutral-400">
-            Amount per term ({token.symbol})
+            {guided ? `Step 3 · Amount per term (${token.symbol})` : `Amount per term (${token.symbol})`}
           </label>
           <input
             type="number"
@@ -160,7 +185,11 @@ export function CreateGrantForm() {
         disabled={pending || connecting || institutions.length === 0}
         className="rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-500 disabled:opacity-50"
       >
-        {pending ? "Confirm in Freighter…" : "Fund grant"}
+        {pending
+          ? "Confirm in Freighter…"
+          : guided
+            ? "Review and fund grant"
+            : "Fund grant"}
       </button>
       {txHash && (
         <TxResult

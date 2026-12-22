@@ -12,6 +12,9 @@ import {
   type ReactNode,
 } from "react";
 import * as freighterApi from "@stellar/freighter-api";
+import { ANALYTICS_EVENTS, trackEvent } from "@/lib/analytics";
+import { isExpectedError } from "@/lib/errorTracking";
+import { reportError } from "@/lib/errorReporting";
 
 interface WalletState {
   address: string | null;
@@ -54,7 +57,12 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       const { address } = await freighterApi.requestAccess();
       if (!address) throw new Error("no address returned");
       setAddress(address);
+      void trackEvent(ANALYTICS_EVENTS.walletConnect);
     } catch (e) {
+      void trackEvent(ANALYTICS_EVENTS.walletConnectFailed, {
+        reason: isExpectedError(e) ? "rejected" : "error",
+      });
+      reportError(e);
       setError(
         e instanceof Error ? e.message : "Could not connect. Is Freighter installed?",
       );
