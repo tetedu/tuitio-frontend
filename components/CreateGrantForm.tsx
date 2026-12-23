@@ -12,19 +12,18 @@ import { api, type Institution } from "@/lib/api";
 import { env } from "@/lib/env";
 import { toSmallestUnit } from "@/lib/token";
 import {
-  decimalPlaces,
   isValidStellarAddress,
-  normalizeStellarAddress,
-  parseIntegerInRange,
-  parsePositiveAmount,
   sanitizeDecimalInput,
   sanitizeIntegerInput,
   sanitizeText,
+  validateGrantForm,
 } from "@/lib/validation";
 import { TokenAmount } from "./TokenAmount";
+import { useOnlineStatus } from "@/lib/useOnlineStatus";
 
 export function CreateGrantForm() {
   const { address, connecting } = useWallet();
+  const online = useOnlineStatus();
   const token = useTokenMetadata(env.tokenContract);
   const [institutions, setInstitutions] = useState<Institution[]>([]);
   const [institution, setInstitution] = useState("");
@@ -57,33 +56,18 @@ export function CreateGrantForm() {
       setError("Connect a Freighter wallet to fund a grant.");
       return;
     }
-
-    const cleanInstitution = normalizeStellarAddress(institution);
-    const cleanBeneficiary = normalizeStellarAddress(beneficiary);
-    const cleanAmount = sanitizeDecimalInput(termAmount, token.decimals);
-    const cleanTerms = sanitizeIntegerInput(termsTotal, 2);
-
-    if (!isValidStellarAddress(cleanInstitution)) {
-      setError("Select a verified institution with a valid Stellar address.");
-      return;
-    }
-    if (!isValidStellarAddress(cleanBeneficiary)) {
+    const check = validateGrantForm({
+      institution,
+      beneficiary,
+      termAmount,
+      termsTotal,
+      decimals: token.decimals,
+    });
+    if (!check.valid) {
+      setSuccess(null);
       setError(
-        "Enter a valid Stellar public key for the student (starts with G, 56 characters).",
+        Object.values(check.errors)[0] ?? "Check the form values and try again.",
       );
-      return;
-    }
-    if (parsePositiveAmount(cleanAmount) === null) {
-      setError("Enter an amount greater than zero using digits only.");
-      return;
-    }
-    if (decimalPlaces(cleanAmount) > token.decimals) {
-      setError(`Amount supports at most ${token.decimals} decimal places.`);
-      return;
-    }
-    const terms = parseIntegerInRange(cleanTerms, 1, 12);
-    if (terms === null) {
-      setError("Number of terms must be a whole number between 1 and 12.");
       return;
     }
 
@@ -97,11 +81,11 @@ export function CreateGrantForm() {
       );
       const tx = await client.create_grant({
         sponsor: address,
-        beneficiary: cleanBeneficiary,
-        institution: cleanInstitution,
+        beneficiary: beneficiary.trim(),
+        institution: institution.trim(),
         token_id: env.tokenContract,
-        term_amount: toSmallestUnit(cleanAmount, token),
-        terms_total: terms,
+        term_amount: check.termAmountSmallest,
+        terms_total: check.termsTotal,
       });
       const sent = await tx.signAndSend();
       const hash = sent.sendTransactionResponse?.hash;
@@ -215,11 +199,16 @@ export function CreateGrantForm() {
       </div>
       <button
         type="submit"
-        disabled={pending || connecting || institutions.length === 0}
+        disabled={pending || connecting || institutions.length === 0 || !online}
         className="rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-500 disabled:opacity-50"
       >
         {pending ? "Confirm in Freighter…" : "Fund grant"}
       </button>
+      {!online && (
+        <p className="text-xs text-amber-300">
+          You are offline — funding is disabled until connectivity returns.
+        </p>
+      )}
       {txHash && (
         <TxResult
           hash={txHash}

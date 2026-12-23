@@ -20,6 +20,7 @@ import {
 import { GrantRowView } from "./GrantRowView";
 import { SearchInput } from "./SearchInput";
 import { useTokenMetadata } from "./useTokenMetadata";
+import { VirtualList } from "./VirtualList";
 
 export function GrantsList({ initialGrants }: { initialGrants: Grant[] }) {
   const [search, setSearch] = useState("");
@@ -157,11 +158,14 @@ export function GrantsList({ initialGrants }: { initialGrants: Grant[] }) {
               : "No grants indexed yet."}
         </p>
       ) : (
-        <div className="space-y-3">
-          {visible.map((g) => (
-            <GrantItem key={g.grant_id} grant={g} />
-          ))}
-        </div>
+        <VirtualList
+          items={visible}
+          estimateSize={168}
+          maxHeight={720}
+          className="space-y-3"
+          getKey={(g) => g.grant_id}
+          renderItem={(g) => <GrantItem grant={g} />}
+        />
       )}
     </div>
   );
