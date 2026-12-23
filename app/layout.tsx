@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import Image from "next/image";
 import Link from "next/link";
 import "./globals.css";
 import { WalletProvider } from "@/components/WalletProvider";
@@ -50,8 +51,17 @@ export default function RootLayout({
           <header className="border-b border-neutral-800">
             <nav className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
               <div className="flex items-center gap-6">
-                <Link href="/" className="font-semibold tracking-tight">
-                  Tuitio
+                <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight">
+                  <Image
+                    src="/icons/icon-192.png"
+                    alt=""
+                    width={28}
+                    height={28}
+                    sizes="28px"
+                    loading="eager"
+                    className="rounded-md"
+                  />
+                  <span>Tuitio</span>
                 </Link>
                 <div className="flex gap-4 text-sm text-neutral-400">
                   <Link href="/" className="hover:text-neutral-100">Dashboard</Link>

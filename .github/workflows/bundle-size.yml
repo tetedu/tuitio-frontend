@@ -1,0 +1,112 @@
+name: Bundle size
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  bundle-size:
+    name: Bundle size
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm build
+
+      - name: Fetch bundle size history
+        id: history
+        run: |
+          git fetch origin bundle-size-history:bundle-size-history 2>/dev/null || true
+          if git show-ref --verify --quiet refs/heads/bundle-size-history; then
+            git show bundle-size-history:bundle-size/history.json > /tmp/bundle-history.json
+            echo "baseline=/tmp/bundle-history.json" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check bundle budgets
+        id: check
+        run: |
+          set +e
+          pnpm size-limit > /tmp/size-limit.txt 2>&1
+          SIZE_LIMIT_EXIT=$?
+          cat /tmp/size-limit.txt
+
+          ARGS=(--report bundle-size/report.md)
+          if [ -n "${{ steps.history.outputs.baseline }}" ]; then
+            ARGS+=(--baseline "${{ steps.history.outputs.baseline }}")
+          fi
+          if [ "${{ github.event_name }}" = "push" ] && [ "${{ github.ref }}" = "refs/heads/main" ]; then
+            ARGS+=(--update-history /tmp/bundle-history.json)
+          fi
+          node scripts/bundle-size.mjs "${ARGS[@]}"
+          BUNDLE_EXIT=$?
+          set -e
+
+          if [ -f bundle-size/report.md ]; then
+            cat bundle-size/report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+          if [ "$SIZE_LIMIT_EXIT" -ne 0 ] || [ "$BUNDLE_EXIT" -ne 0 ]; then
+            echo "Bundle size check failed (size-limit=$SIZE_LIMIT_EXIT, regression=$BUNDLE_EXIT)"
+            exit 1
+          fi
+
+      - name: Comment bundle size report on PR
+        if: github.event_name == 'pull_request' && always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          [ -f bundle-size/report.md ] || exit 0
+          PR="${{ github.event.pull_request.number }}"
+          REPO="${{ github.repository }}"
+          COMMENT_ID=$(gh api "repos/$REPO/issues/$PR/comments" --paginate \
+            --jq '.[] | select(.body | contains("<!-- bundle-size-report -->")) | .id' \
+            | head -n 1)
+          if [ -n "$COMMENT_ID" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$COMMENT_ID" \
+              -F body=@bundle-size/report.md > /dev/null
+          else
+            gh pr comment "$PR" --repo "$REPO" --body-file bundle-size/report.md
+          fi
+
+      - name: Publish history to bundle-size-history branch
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && always()
+        run: |
+          [ -f /tmp/bundle-history.json ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          BRANCH=bundle-size-history
+          if git show-ref --verify --quiet "refs/heads/$BRANCH"; then
+            git worktree add /tmp/history "$BRANCH"
+          else
+            git worktree add --detach /tmp/history
+            cd /tmp/history
+            git checkout --orphan "$BRANCH"
+            git rm -rf --quiet . || true
+          fi
+          cd /tmp/history
+          mkdir -p bundle-size
+          cp /tmp/bundle-history.json bundle-size/history.json
+          git add bundle-size/history.json
+          if git diff --cached --quiet; then
+            echo "Bundle size history unchanged"
+            exit 0
+          fi
+          git commit -m "chore(ci): record bundle size for ${GITHUB_SHA}"
+          git push origin "HEAD:$BRANCH"
