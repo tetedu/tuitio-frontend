@@ -10,7 +10,8 @@ import { useTokenMetadata } from "./useTokenMetadata";
 import { escrowClient } from "@/lib/contracts";
 import { api, type Institution } from "@/lib/api";
 import { env } from "@/lib/env";
-import { formatTokenAmount, tokenInputStep, toSmallestUnit } from "@/lib/token";
+import { tokenInputStep, toSmallestUnit } from "@/lib/token";
+import { TokenAmount } from "./TokenAmount";
 
 export function CreateGrantForm() {
   const { address, connecting } = useWallet();
@@ -147,11 +148,11 @@ export function CreateGrantForm() {
       <div className="rounded-md bg-neutral-900/70 p-3 text-sm">
         Total commitment:{" "}
         <span className="font-mono">
-          {formatTokenAmount(totalSmallest, token)}
+          <TokenAmount amount={totalSmallest} metadata={token} />
         </span>{" "}
         transfers into escrow now.
         <div className="text-[11px] text-neutral-500">
-          Per term: {formatTokenAmount(Number(perTermSmallest), token)}
+          Per term: <TokenAmount amount={Number(perTermSmallest)} metadata={token} />
         </div>
       </div>
       <button

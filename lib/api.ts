@@ -12,6 +12,14 @@ export interface Institution {
   registered_at: number;
 }
 
+export interface GrantFilters {
+  sponsor?: string;
+  institution?: string;
+  status?: string;
+  /// Ordering for the grants list: newest, most-funded or most-overdue.
+  order?: string;
+}
+
 export interface Grant {
   grant_id: number;
   sponsor: string;
@@ -223,9 +231,11 @@ export const api = {
   stats: () => get<Stats>("/api/stats"),
   institutions: () => getList<Institution>("/api/institutions"),
   institution: (address: string) => get<Institution>(`/api/institutions/${address}`),
-  grants: (filters: { sponsor?: string; institution?: string; status?: string } = {}) => {
+  grants: (filters: GrantFilters = {}) => {
     const q = new URLSearchParams(
-      Object.entries(filters).filter(([, v]) => v) as [string, string][],
+      Object.entries(filters)
+        .map(([k, v]) => [k, typeof v === "string" ? v.trim() : v] as const)
+        .filter(([, v]) => v) as [string, string][],
     );
     const suffix = q.size > 0 ? `?${q}` : "";
     return getList<Grant>(`/api/grants${suffix}`);

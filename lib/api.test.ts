@@ -365,6 +365,14 @@ describe("path and query construction", () => {
     expect(requestedPath(spy)).toBe("http://backend.test/api/grants");
   });
 
+  it("forwards the order param and trims filter values", async () => {
+    const spy = mockFetch([]);
+    await api.grants({ sponsor: "  GSPONSOR  ", order: "most-funded" });
+    const url = new URL(requestedPath(spy));
+    expect(url.searchParams.get("sponsor")).toBe("GSPONSOR");
+    expect(url.searchParams.get("order")).toBe("most-funded");
+  });
+
   it("builds the nested terms path", async () => {
     const spy = mockFetch([]);
     await api.terms(42);

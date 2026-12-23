@@ -8,8 +8,8 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { api, type Grant, type Term } from "@/lib/api";
 import { GRANT_STATUS_LABEL, TERM_STATUS_LABEL } from "@/lib/format";
-import { formatTokenAmount } from "@/lib/token";
 import { DisputeWindow } from "./DisputeWindow";
+import { TokenAmount } from "./TokenAmount";
 import { useTokenMetadata } from "./useTokenMetadata";
 
 export interface GrantWithTerms {
@@ -85,7 +85,7 @@ export function GrantCard({
         <div>
           <dt>Per term</dt>
           <dd className="font-mono text-neutral-200">
-            {formatTokenAmount(grant.term_amount, token)}
+            <TokenAmount amount={grant.term_amount} metadata={token} />
           </dd>
         </div>
         <div>
@@ -97,7 +97,7 @@ export function GrantCard({
         <div>
           <dt>In escrow</dt>
           <dd className="font-mono text-neutral-200">
-            {formatTokenAmount(grant.locked_amount, token)}
+            <TokenAmount amount={grant.locked_amount} metadata={token} />
           </dd>
         </div>
         <div>

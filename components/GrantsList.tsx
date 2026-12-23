@@ -1,0 +1,166 @@
+"use client";
+
+// Dashboard grants list with backend-driven filters and ordering (#38, #39).
+// The sponsor, institution, status and order controls are sent to
+// `GET /api/grants` so the indexer narrows the list. A debounced free-text
+// search runs over the returned rows for id/address/token matching (#62).
+
+import { useEffect, useRef, useState } from "react";
+import { api, type Grant } from "@/lib/api";
+import { grantMatches } from "@/lib/search";
+import { useDebouncedValue } from "@/lib/useDebouncedValue";
+import {
+  DEFAULT_GRANT_SORT,
+  GRANT_SORT_OPTIONS,
+  GRANT_STATUS_OPTIONS,
+  buildGrantFilters,
+  type GrantSortOrder,
+} from "@/lib/grantQuery";
+import { GrantRowView } from "./GrantRowView";
+import { SearchInput } from "./SearchInput";
+import { useTokenMetadata } from "./useTokenMetadata";
+
+export function GrantsList({ initialGrants }: { initialGrants: Grant[] }) {
+  const [search, setSearch] = useState("");
+  const [sponsor, setSponsor] = useState("");
+  const [institution, setInstitution] = useState("");
+  const [status, setStatus] = useState("");
+  const [order, setOrder] = useState<GrantSortOrder>(DEFAULT_GRANT_SORT);
+  const [grants, setGrants] = useState(initialGrants);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const debouncedSearch = useDebouncedValue(search, 300);
+  const debouncedSponsor = useDebouncedValue(sponsor, 300);
+  const debouncedInstitution = useDebouncedValue(institution, 300);
+  const firstRender = useRef(true);
+
+  // Keep the list in sync when the server component refreshes its data (e.g.
+  // after the backend wakes up). Scheduled so the first update is not
+  // synchronous with the effect.
+  useEffect(() => {
+    const id = setTimeout(() => setGrants(initialGrants), 0);
+    return () => clearTimeout(id);
+  }, [initialGrants]);
+
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    let cancelled = false;
+    const id = setTimeout(() => {
+      setLoading(true);
+      const filters = buildGrantFilters({
+        search: "",
+        sponsor: debouncedSponsor,
+        institution: debouncedInstitution,
+        status,
+        order,
+      });
+      api
+        .grants(filters)
+        .then((rows) => {
+          if (cancelled) return;
+          setGrants(rows);
+          setError(null);
+        })
+        .catch(() => {
+          if (!cancelled) setError("Could not load grants from the API.");
+        })
+        .finally(() => {
+          if (!cancelled) setLoading(false);
+        });
+    }, 0);
+    return () => {
+      cancelled = true;
+      clearTimeout(id);
+    };
+  }, [debouncedSponsor, debouncedInstitution, status, order]);
+
+  const visible = grants.filter((g) => grantMatches(g, debouncedSearch));
+  const hasFilters = Boolean(
+    search.trim() || sponsor.trim() || institution.trim() || status,
+  );
+  const input =
+    "w-full rounded-md border border-neutral-800 bg-neutral-900/50 px-3 py-2 text-sm text-neutral-200 placeholder:text-neutral-500 focus:border-neutral-600 focus:outline-none";
+
+  return (
+    <div className="space-y-3">
+      <div className="space-y-2">
+        <SearchInput
+          value={search}
+          onChange={setSearch}
+          placeholder="Search by id, address, token, or status…"
+          label="Search grants"
+        />
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+          <input
+            type="text"
+            value={sponsor}
+            onChange={(e) => setSponsor(e.target.value)}
+            placeholder="Sponsor address"
+            aria-label="Filter by sponsor address"
+            className={`${input} font-mono`}
+          />
+          <input
+            type="text"
+            value={institution}
+            onChange={(e) => setInstitution(e.target.value)}
+            placeholder="Institution address"
+            aria-label="Filter by institution address"
+            className={`${input} font-mono`}
+          />
+          <select
+            value={status}
+            onChange={(e) => setStatus(e.target.value)}
+            aria-label="Filter by status"
+            className={input}
+          >
+            {GRANT_STATUS_OPTIONS.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+          <select
+            value={order}
+            onChange={(e) => setOrder(e.target.value as GrantSortOrder)}
+            aria-label="Sort grants"
+            className={input}
+          >
+            {GRANT_SORT_OPTIONS.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </div>
+        {loading && <p className="text-xs text-neutral-500">Updating…</p>}
+      </div>
+
+      {error && <p className="text-sm text-red-400">{error}</p>}
+
+      {visible.length === 0 ? (
+        <p className="text-sm text-neutral-400">
+          {debouncedSearch.trim()
+            ? `No grants match “${debouncedSearch.trim()}”.`
+            : hasFilters
+              ? "No grants match these filters."
+              : "No grants indexed yet."}
+        </p>
+      ) : (
+        <div className="space-y-3">
+          {visible.map((g) => (
+            <GrantItem key={g.grant_id} grant={g} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function GrantItem({ grant }: { grant: Grant }) {
+  const token = useTokenMetadata(grant.token);
+  return <GrantRowView grant={grant} token={token} />;
+}

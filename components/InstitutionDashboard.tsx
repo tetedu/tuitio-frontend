@@ -12,11 +12,9 @@ import { useTokenMetadataMap } from "./useTokenMetadata";
 import { escrowClient } from "@/lib/contracts";
 import { api, type Institution } from "@/lib/api";
 import { env } from "@/lib/env";
-import {
-  fallbackTokenMetadata,
-  formatTokenAmount,
-  formatTokenTotals,
-} from "@/lib/token";
+import { fallbackTokenMetadata, formatTokenTotals } from "@/lib/token";
+import { CopyButton } from "./CopyButton";
+import { TokenAmount } from "./TokenAmount";
 
 export function InstitutionDashboard() {
   const { address, connect, connecting } = useWallet();
@@ -129,9 +127,10 @@ export function InstitutionDashboard() {
               {me.status}
             </span>
           </div>
-          <p className="mt-2 text-xs text-neutral-400">
+          <p className="mt-2 inline-flex flex-wrap items-center gap-1 text-xs text-neutral-400">
             Tuition is paid to{" "}
             <span className="font-mono text-neutral-300">{me.payout}</span>
+            <CopyButton value={me.payout} label="Copy payout address" />
           </p>
           {me.status !== "verified" && (
             <p className="mt-2 text-xs text-amber-300">
@@ -168,7 +167,7 @@ export function InstitutionDashboard() {
                   </div>
                   <div className="text-xs text-neutral-400">
                     Releases{" "}
-                    {formatTokenAmount(r.grant.term_amount, grantToken)}{" "}
+                    <TokenAmount amount={r.grant.term_amount} metadata={grantToken} />{" "}
                     once the sponsor&apos;s window closes
                   </div>
                 </div>

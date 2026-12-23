@@ -1,9 +1,11 @@
 import Link from "next/link";
 import type { DueTerm } from "@/lib/api";
 import { formatTimestamp, shortAddress } from "@/lib/format";
-import { formatTokenAmount, getTokenMetadata } from "@/lib/token";
+import { getTokenMetadata } from "@/lib/token";
 import { SweepDueButton } from "./SweepDueButton";
 import { EmptyState } from "./EmptyState";
+import { CopyButton } from "./CopyButton";
+import { TokenAmount } from "./TokenAmount";
 
 // The settlement queue: every grant whose current term is releasable right now.
 // The backend derives this with the same rule as the contract's `settleable`
@@ -58,16 +60,17 @@ export async function SettlementQueue({ due }: { due: DueTerm[] }) {
                 </Link>
                 <span className="text-neutral-400">term {d.term_index + 1}</span>
                 <span className="text-neutral-500">·</span>
-                <span className="text-neutral-400">
+                <span className="inline-flex items-center gap-1 text-neutral-400">
                   to{" "}
                   <span className="font-mono text-neutral-300">
                     {shortAddress(d.institution)}
                   </span>
+                  <CopyButton value={d.institution} label="Copy institution address" />
                 </span>
               </div>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
                 <span className="font-mono text-emerald-300">
-                  {formatTokenAmount(d.term_amount, token)}
+                  <TokenAmount amount={d.term_amount} metadata={token} />
                 </span>
                 <span className="text-xs text-neutral-500">
                   window closed {formatTimestamp(d.release_after)}

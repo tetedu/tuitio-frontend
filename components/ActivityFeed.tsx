@@ -1,5 +1,11 @@
+"use client";
+
 import type { Activity } from "@/lib/api";
 import { shortAddress } from "@/lib/format";
+import { env } from "@/lib/env";
+import { CopyButton } from "./CopyButton";
+import { TokenAmount } from "./TokenAmount";
+import { useTokenMetadata } from "./useTokenMetadata";
 
 const EVENT_LABEL: Record<string, string> = {
   institution_registered: "Institution registered",
@@ -16,11 +22,24 @@ const EVENT_LABEL: Record<string, string> = {
   grant_completed: "Grant completed",
 };
 
+function GrantCreatedAmount({ payload }: { payload: Record<string, unknown> }) {
+  const tokenId =
+    typeof payload.token === "string" && payload.token ? payload.token : env.tokenContract;
+  const metadata = useTokenMetadata(tokenId);
+  const amount = Number(payload.total_funded);
+  if (!payload.total_funded || !Number.isFinite(amount)) return null;
+  return (
+    <span className="ml-1 font-mono text-neutral-300">
+      <TokenAmount amount={amount} metadata={metadata} />
+    </span>
+  );
+}
+
 function describe(a: Activity): string {
   const p = a.payload as Record<string, string | number>;
   switch (a.event) {
     case "grant_created":
-      return `Grant #${p.grant_id} funded for ${p.total_funded}`;
+      return `Grant #${p.grant_id} funded for`;
     case "term_attested":
     case "term_released":
     case "term_disputed":
@@ -47,9 +66,20 @@ export function ActivityFeed({ activity }: { activity: Activity[] }) {
         <li key={`${a.ledger}-${a.tx_hash}-${i}`} className="py-3">
           <div className="flex items-center justify-between gap-2">
             <span className="text-sm">{EVENT_LABEL[a.event] ?? a.event}</span>
-            <span className="font-mono text-xs text-neutral-500">ledger {a.ledger}</span>
+            <span className="inline-flex items-center gap-2 font-mono text-xs text-neutral-500">
+              ledger {a.ledger}
+              {a.tx_hash && (
+                <>
+                  <span>{shortAddress(a.tx_hash, 6)}</span>
+                  <CopyButton value={a.tx_hash} label="Copy transaction hash" />
+                </>
+              )}
+            </span>
           </div>
-          <div className="text-xs text-neutral-400">{describe(a)}</div>
+          <div className="text-xs text-neutral-400">
+            {describe(a)}
+            {a.event === "grant_created" && <GrantCreatedAmount payload={a.payload} />}
+          </div>
         </li>
       ))}
     </ul>

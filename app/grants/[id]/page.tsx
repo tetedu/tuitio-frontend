@@ -1,9 +1,11 @@
 import { notFound } from "next/navigation";
 import { api, ApiError } from "@/lib/api";
 import { formatTimestamp, GRANT_STATUS_LABEL, shortAddress } from "@/lib/format";
-import { formatTokenAmount, getTokenMetadata } from "@/lib/token";
+import { getTokenMetadata } from "@/lib/token";
 import { TermsTimeline } from "@/components/TermsTimeline";
 import { GrantActions } from "@/components/GrantActions";
+import { CopyButton } from "@/components/CopyButton";
+import { TokenAmount, TokenLogo } from "@/components/TokenAmount";
 
 export const dynamic = "force-dynamic";
 
@@ -47,40 +49,50 @@ export default async function GrantDetail({
       <section className="grid gap-3 sm:grid-cols-3">
         <div className="rounded-lg border border-neutral-800 bg-neutral-900/50 p-4">
           <div className="font-mono text-lg">
-            {formatTokenAmount(total, token)}
+            <TokenAmount amount={total} metadata={token} />
           </div>
           <div className="mt-1 text-xs text-neutral-400">Total committed</div>
         </div>
         <div className="rounded-lg border border-neutral-800 bg-neutral-900/50 p-4">
           <div className="font-mono text-lg">
-            {formatTokenAmount(released, token)}
+            <TokenAmount amount={released} metadata={token} />
           </div>
           <div className="mt-1 text-xs text-neutral-400">Settled so far</div>
         </div>
         <div className="rounded-lg border border-neutral-800 bg-neutral-900/50 p-4">
           <div className="font-mono text-lg">
-            {formatTokenAmount(grant.locked_amount, token)}
+            <TokenAmount amount={grant.locked_amount} metadata={token} />
           </div>
           <div className="mt-1 text-xs text-neutral-400">Still in escrow</div>
         </div>
       </section>
 
       <section className="grid gap-2 rounded-lg border border-neutral-800 bg-neutral-900/50 p-4 text-sm">
-        <div className="flex justify-between">
+        <div className="flex items-center justify-between">
           <span className="text-neutral-400">Sponsor</span>
-          <span className="font-mono">{shortAddress(grant.sponsor, 8)}</span>
+          <span className="inline-flex items-center gap-1 font-mono">
+            {shortAddress(grant.sponsor, 8)}
+            <CopyButton value={grant.sponsor} label="Copy sponsor address" />
+          </span>
         </div>
-        <div className="flex justify-between">
+        <div className="flex items-center justify-between">
           <span className="text-neutral-400">Student</span>
-          <span className="font-mono">{shortAddress(grant.beneficiary, 8)}</span>
+          <span className="inline-flex items-center gap-1 font-mono">
+            {shortAddress(grant.beneficiary, 8)}
+            <CopyButton value={grant.beneficiary} label="Copy student address" />
+          </span>
         </div>
-        <div className="flex justify-between">
+        <div className="flex items-center justify-between">
           <span className="text-neutral-400">Institution</span>
-          <span>{institution ? `${institution.name} (${institution.country})` : shortAddress(grant.institution, 8)}</span>
+          <span className="inline-flex items-center gap-1">
+            {institution ? `${institution.name} (${institution.country})` : shortAddress(grant.institution, 8)}
+            <CopyButton value={grant.institution} label="Copy institution address" />
+          </span>
         </div>
-        <div className="flex justify-between">
+        <div className="flex items-center justify-between">
           <span className="text-neutral-400">Token</span>
-          <span className="font-mono" title={grant.token}>
+          <span className="inline-flex items-center gap-1 font-mono" title={grant.token}>
+            <TokenLogo symbol={token.symbol} />
             {token.name} ({token.symbol})
           </span>
         </div>

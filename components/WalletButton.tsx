@@ -2,14 +2,16 @@
 
 import { useWallet } from "./WalletProvider";
 import { shortAddress } from "@/lib/format";
+import { CopyButton } from "./CopyButton";
 
 export function WalletButton() {
   const { address, connecting, error, connect } = useWallet();
 
   if (address) {
     return (
-      <span className="rounded-md bg-emerald-500/15 px-3 py-1.5 font-mono text-xs text-emerald-300">
+      <span className="inline-flex items-center gap-2 rounded-md bg-emerald-500/15 px-3 py-1.5 font-mono text-xs text-emerald-300">
         {shortAddress(address, 6)}
+        <CopyButton value={address} label="Copy wallet address" />
       </span>
     );
   }
