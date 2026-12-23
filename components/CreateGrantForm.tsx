@@ -11,15 +11,18 @@ import { escrowClient } from "@/lib/contracts";
 import { api, type Institution } from "@/lib/api";
 import { env } from "@/lib/env";
 import { tokenInputStep, toSmallestUnit } from "@/lib/token";
+import { validateGrantForm } from "@/lib/validation";
 import { TokenAmount } from "./TokenAmount";
 import { useExperiment } from "./useExperiment";
 import { EXPERIMENTS } from "@/lib/experiments";
 import { ANALYTICS_EVENTS, trackEvent } from "@/lib/analytics";
 import { isExpectedError } from "@/lib/errorTracking";
 import { reportError } from "@/lib/errorReporting";
+import { useOnlineStatus } from "@/lib/useOnlineStatus";
 
 export function CreateGrantForm() {
   const { address, connecting } = useWallet();
+  const online = useOnlineStatus();
   const token = useTokenMetadata(env.tokenContract);
   const experiment = useExperiment(EXPERIMENTS.grantCreationFlow.key);
   const guided = experiment.variant === "guided";
@@ -50,7 +53,21 @@ export function CreateGrantForm() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!address || !institution) return;
+    if (!address) return;
+    const check = validateGrantForm({
+      institution,
+      beneficiary,
+      termAmount,
+      termsTotal,
+      decimals: token.decimals,
+    });
+    if (!check.valid) {
+      setSuccess(null);
+      setError(
+        Object.values(check.errors)[0] ?? "Check the form values and try again.",
+      );
+      return;
+    }
     setPending(true);
     setError(null);
     setSuccess(null);
@@ -61,11 +78,11 @@ export function CreateGrantForm() {
       );
       const tx = await client.create_grant({
         sponsor: address,
-        beneficiary,
-        institution,
+        beneficiary: beneficiary.trim(),
+        institution: institution.trim(),
         token_id: env.tokenContract,
-        term_amount: toSmallestUnit(termAmount, token),
-        terms_total: Number(termsTotal),
+        term_amount: check.termAmountSmallest,
+        terms_total: check.termsTotal,
       });
       const sent = await tx.signAndSend();
       const hash = sent.sendTransactionResponse?.hash;
@@ -182,7 +199,7 @@ export function CreateGrantForm() {
       </div>
       <button
         type="submit"
-        disabled={pending || connecting || institutions.length === 0}
+        disabled={pending || connecting || institutions.length === 0 || !online}
         className="rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-500 disabled:opacity-50"
       >
         {pending
@@ -191,6 +208,11 @@ export function CreateGrantForm() {
             ? "Review and fund grant"
             : "Fund grant"}
       </button>
+      {!online && (
+        <p className="text-xs text-amber-300">
+          You are offline — funding is disabled until connectivity returns.
+        </p>
+      )}
       {txHash && (
         <TxResult
           hash={txHash}

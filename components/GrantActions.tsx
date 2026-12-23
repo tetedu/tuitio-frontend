@@ -16,11 +16,13 @@ import { api, type Grant, type Term } from "@/lib/api";
 import { ANALYTICS_EVENTS, trackEvent } from "@/lib/analytics";
 import { isExpectedError } from "@/lib/errorTracking";
 import { reportError } from "@/lib/errorReporting";
+import { useOnlineStatus } from "@/lib/useOnlineStatus";
 
 type Pending = string | null;
 
 export function GrantActions({ grant, terms }: { grant: Grant; terms: Term[] }) {
   const { address } = useWallet();
+  const online = useOnlineStatus();
   const [pending, setPending] = useState<Pending>(null);
   const [error, setError] = useState<string | null>(null);
   const [txHash, setTxHash] = useState<string | null>(null);
@@ -100,7 +102,7 @@ export function GrantActions({ grant, terms }: { grant: Grant; terms: Term[] }) 
         {canAttest && (
           <button
             className={`${button} bg-emerald-600 text-white hover:bg-emerald-500`}
-            disabled={pending !== null}
+            disabled={pending !== null || !online}
             onClick={() => invoke("attest", "attest_term", { grant_id: grant.grant_id, term_index: currentTerm.term_index })}
           >
             {pending === "attest" ? "Signing…" : `Attest term ${currentTerm.term_index}`}
@@ -109,7 +111,7 @@ export function GrantActions({ grant, terms }: { grant: Grant; terms: Term[] }) 
         {canDispute && (
           <button
             className={`${button} bg-red-600 text-white hover:bg-red-500`}
-            disabled={pending !== null}
+            disabled={pending !== null || !online}
             onClick={() => invoke("dispute", "dispute_term", { grant_id: grant.grant_id, term_index: currentTerm.term_index })}
           >
             {pending === "dispute" ? "Signing…" : "Dispute this term"}
@@ -118,7 +120,7 @@ export function GrantActions({ grant, terms }: { grant: Grant; terms: Term[] }) 
         {canRelease && (
           <button
             className={`${button} bg-sky-600 text-white hover:bg-sky-500`}
-            disabled={pending !== null}
+            disabled={pending !== null || !online}
             onClick={() => invoke("release", "release_term", { grant_id: grant.grant_id, term_index: currentTerm.term_index })}
           >
             {pending === "release" ? "Sending…" : `Release term ${currentTerm.term_index}`}
@@ -127,7 +129,7 @@ export function GrantActions({ grant, terms }: { grant: Grant; terms: Term[] }) 
         {canCancel && (
           <button
             className={`${button} border border-neutral-700 text-neutral-300 hover:bg-neutral-800`}
-            disabled={pending !== null}
+            disabled={pending !== null || !online}
             onClick={() => invoke("cancel", "cancel_grant", { grant_id: grant.grant_id })}
           >
             {pending === "cancel" ? "Signing…" : "Cancel and refund"}
@@ -139,6 +141,11 @@ export function GrantActions({ grant, terms }: { grant: Grant; terms: Term[] }) 
       {!address && (
         <p className="text-xs text-neutral-500">
           Connect the sponsor or institution wallet to act on this grant.
+        </p>
+      )}
+      {!online && (
+        <p className="text-xs text-amber-300">
+          You are offline — cached grant data is read-only until connectivity returns.
         </p>
       )}
       {currentTerm.status === "disputed" && (

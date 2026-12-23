@@ -63,7 +63,8 @@ export const env = {
   featureFlagsUrl: process.env.NEXT_PUBLIC_FEATURE_FLAGS_URL?.trim() || "",
 } as const;
 
-/// Block-explorer URL for a transaction hash.
+/// Block-explorer URL for a transaction hash. The hash is percent-encoded so
+/// an API-sourced value cannot inject path or query syntax into the link.
 export function explorerTxUrl(hash: string): string {
-  return `${env.explorerTxBase}/${hash}`;
+  return `${env.explorerTxBase}/${encodeURIComponent(hash)}`;
 }
