@@ -8,6 +8,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api, type Grant } from "@/lib/api";
 import { grantMatches } from "@/lib/search";
+import { sanitizeText } from "@/lib/validation";
 import { useDebouncedValue } from "@/lib/useDebouncedValue";
 import {
   DEFAULT_GRANT_SORT,
@@ -98,7 +99,10 @@ export function GrantsList({ initialGrants }: { initialGrants: Grant[] }) {
           <input
             type="text"
             value={sponsor}
-            onChange={(e) => setSponsor(e.target.value)}
+            onChange={(e) => setSponsor(sanitizeText(e.target.value, 56))}
+            maxLength={56}
+            autoComplete="off"
+            spellCheck={false}
             placeholder="Sponsor address"
             aria-label="Filter by sponsor address"
             className={`${input} font-mono`}
@@ -106,7 +110,10 @@ export function GrantsList({ initialGrants }: { initialGrants: Grant[] }) {
           <input
             type="text"
             value={institution}
-            onChange={(e) => setInstitution(e.target.value)}
+            onChange={(e) => setInstitution(sanitizeText(e.target.value, 56))}
+            maxLength={56}
+            autoComplete="off"
+            spellCheck={false}
             placeholder="Institution address"
             aria-label="Filter by institution address"
             className={`${input} font-mono`}

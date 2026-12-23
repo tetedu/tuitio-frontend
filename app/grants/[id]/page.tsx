@@ -6,6 +6,7 @@ import { TermsTimeline } from "@/components/TermsTimeline";
 import { GrantActions } from "@/components/GrantActions";
 import { CopyButton } from "@/components/CopyButton";
 import { TokenAmount, TokenLogo } from "@/components/TokenAmount";
+import { stripControlChars } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +16,7 @@ export default async function GrantDetail({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const grantId = Number(id);
+  const grantId = Number(stripControlChars(id).trim());
   if (!Number.isInteger(grantId) || grantId < 0) notFound();
 
   // Only a real 404 means the grant does not exist and should render the

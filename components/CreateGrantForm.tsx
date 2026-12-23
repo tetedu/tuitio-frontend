@@ -10,7 +10,17 @@ import { useTokenMetadata } from "./useTokenMetadata";
 import { escrowClient } from "@/lib/contracts";
 import { api, type Institution } from "@/lib/api";
 import { env } from "@/lib/env";
-import { tokenInputStep, toSmallestUnit } from "@/lib/token";
+import { toSmallestUnit } from "@/lib/token";
+import {
+  decimalPlaces,
+  isValidStellarAddress,
+  normalizeStellarAddress,
+  parseIntegerInRange,
+  parsePositiveAmount,
+  sanitizeDecimalInput,
+  sanitizeIntegerInput,
+  sanitizeText,
+} from "@/lib/validation";
 import { TokenAmount } from "./TokenAmount";
 
 export function CreateGrantForm() {
@@ -43,7 +53,40 @@ export function CreateGrantForm() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!address || !institution) return;
+    if (!address) {
+      setError("Connect a Freighter wallet to fund a grant.");
+      return;
+    }
+
+    const cleanInstitution = normalizeStellarAddress(institution);
+    const cleanBeneficiary = normalizeStellarAddress(beneficiary);
+    const cleanAmount = sanitizeDecimalInput(termAmount, token.decimals);
+    const cleanTerms = sanitizeIntegerInput(termsTotal, 2);
+
+    if (!isValidStellarAddress(cleanInstitution)) {
+      setError("Select a verified institution with a valid Stellar address.");
+      return;
+    }
+    if (!isValidStellarAddress(cleanBeneficiary)) {
+      setError(
+        "Enter a valid Stellar public key for the student (starts with G, 56 characters).",
+      );
+      return;
+    }
+    if (parsePositiveAmount(cleanAmount) === null) {
+      setError("Enter an amount greater than zero using digits only.");
+      return;
+    }
+    if (decimalPlaces(cleanAmount) > token.decimals) {
+      setError(`Amount supports at most ${token.decimals} decimal places.`);
+      return;
+    }
+    const terms = parseIntegerInRange(cleanTerms, 1, 12);
+    if (terms === null) {
+      setError("Number of terms must be a whole number between 1 and 12.");
+      return;
+    }
+
     setPending(true);
     setError(null);
     setSuccess(null);
@@ -54,11 +97,11 @@ export function CreateGrantForm() {
       );
       const tx = await client.create_grant({
         sponsor: address,
-        beneficiary,
-        institution,
+        beneficiary: cleanBeneficiary,
+        institution: cleanInstitution,
         token_id: env.tokenContract,
-        term_amount: toSmallestUnit(termAmount, token),
-        terms_total: Number(termsTotal),
+        term_amount: toSmallestUnit(cleanAmount, token),
+        terms_total: terms,
       });
       const sent = await tx.signAndSend();
       const hash = sent.sendTransactionResponse?.hash;
@@ -94,7 +137,12 @@ export function CreateGrantForm() {
     <form onSubmit={submit} className="space-y-4">
       <div>
         <label className="mb-1 block text-xs text-neutral-400">Institution (verified)</label>
-        <select value={institution} onChange={(e) => setInstitution(e.target.value)} className={input} required>
+        <select
+          value={institution}
+          onChange={(e) => setInstitution(sanitizeText(e.target.value, 56))}
+          className={input}
+          required
+        >
           {institutions.length === 0 && <option value="">No verified institutions</option>}
           {institutions.map((i) => (
             <option key={i.address} value={i.address}>
@@ -107,8 +155,12 @@ export function CreateGrantForm() {
         <label className="mb-1 block text-xs text-neutral-400">Student address (beneficiary)</label>
         <input
           value={beneficiary}
-          onChange={(e) => setBeneficiary(e.target.value)}
+          onChange={(e) => setBeneficiary(sanitizeText(e.target.value, 56))}
           placeholder="G…"
+          maxLength={56}
+          autoComplete="off"
+          spellCheck={false}
+          aria-invalid={beneficiary.length > 0 && !isValidStellarAddress(beneficiary)}
           className={`${input} font-mono`}
           required
         />
@@ -123,11 +175,14 @@ export function CreateGrantForm() {
             Amount per term ({token.symbol})
           </label>
           <input
-            type="number"
-            min="0"
-            step={tokenInputStep(token)}
+            type="text"
+            inputMode="decimal"
+            pattern="[0-9]+([.][0-9]+)?"
             value={termAmount}
-            onChange={(e) => setTermAmount(e.target.value)}
+            onChange={(e) =>
+              setTermAmount(sanitizeDecimalInput(e.target.value, token.decimals))
+            }
+            autoComplete="off"
             className={input}
             required
           />
@@ -135,11 +190,14 @@ export function CreateGrantForm() {
         <div>
           <label className="mb-1 block text-xs text-neutral-400">Number of terms</label>
           <input
-            type="number"
-            min="1"
-            max="12"
+            type="text"
+            inputMode="numeric"
+            pattern="[0-9]+"
             value={termsTotal}
-            onChange={(e) => setTermsTotal(e.target.value)}
+            onChange={(e) =>
+              setTermsTotal(sanitizeIntegerInput(e.target.value, 2))
+            }
+            autoComplete="off"
             className={input}
             required
           />
