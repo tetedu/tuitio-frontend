@@ -21,6 +21,7 @@ import { GrantComparison } from "./GrantComparison";
 import { MAX_COMPARE, MIN_COMPARE, toggleSelection } from "@/lib/grantCompare";
 import { SearchInput } from "./SearchInput";
 import { useTokenMetadata } from "./useTokenMetadata";
+import { VirtualList } from "./VirtualList";
 
 export function GrantsList({ initialGrants }: { initialGrants: Grant[] }) {
   const [search, setSearch] = useState("");
@@ -171,9 +172,14 @@ export function GrantsList({ initialGrants }: { initialGrants: Grant[] }) {
               : "No grants indexed yet."}
         </p>
       ) : (
-        <div className="space-y-3">
-          {visible.map((g) => (
-            <div key={g.grant_id} className="flex items-start gap-2">
+        <VirtualList
+          items={visible}
+          estimateSize={168}
+          maxHeight={720}
+          className="space-y-3"
+          getKey={(g) => g.grant_id}
+          renderItem={(g) => (
+            <div className="flex items-start gap-2">
               <input
                 type="checkbox"
                 aria-label={`Select grant #${g.grant_id} to compare`}
@@ -185,8 +191,8 @@ export function GrantsList({ initialGrants }: { initialGrants: Grant[] }) {
                 <GrantItem grant={g} />
               </div>
             </div>
-          ))}
-        </div>
+          )}
+        />
       )}
     </div>
   );
