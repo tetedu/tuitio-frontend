@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test.test('critical user flows: connect, create grant, attest, sweep', async ({ page }) => {
+test('critical user flows: connect, create grant, attest, sweep', async ({ page }) => {
   await page.goto('/');
 
   // Connect wallet
