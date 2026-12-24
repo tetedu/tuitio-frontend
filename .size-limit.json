@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Client JavaScript",
+    "path": ".next/static/chunks/**/*.js",
+    "limit": "1.7 MB",
+    "gzip": false,
+    "brotli": false
+  },
+  {
+    "name": "Client CSS",
+    "path": ".next/static/**/*.css",
+    "limit": "60 kB",
+    "gzip": false,
+    "brotli": false
+  }
+]

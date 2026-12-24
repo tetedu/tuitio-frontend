@@ -1,0 +1,19 @@
+{
+  "limits": {
+    "js": 1700000,
+    "css": 60000
+  },
+  "regression": {
+    "js": {
+      "maxIncreaseBytes": 51200,
+      "maxIncreasePercent": 5
+    },
+    "css": {
+      "maxIncreaseBytes": 8192,
+      "maxIncreasePercent": 10
+    }
+  },
+  "history": {
+    "maxEntries": 120
+  }
+}

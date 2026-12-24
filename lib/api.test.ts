@@ -9,6 +9,8 @@ import {
   isTransient,
   DEFAULT_CLIENT_RETRIES,
   DEFAULT_RETRY_BASE_MS,
+  isBackendUnavailable,
+  load,
 } from "./api";
 
 /** Installs a fetch stub that resolves with `body` and returns the spy. */
@@ -340,6 +342,52 @@ describe("timeout parsing", () => {
   });
 });
 
+describe("backend-unavailable (502) discrimination", () => {
+  it("recognises the proxy's 502 as backend-unavailable", () => {
+    expect(isBackendUnavailable(new ApiError(502, "/api/stats"))).toBe(true);
+  });
+
+  it("does not treat a 404 or a backend-emitted 5xx as backend-unavailable", () => {
+    // A 404 is a real not-found; a 503 comes from the backend itself, not the
+    // proxy's "can't reach it" path. Only the proxy's 502 is the outage signal.
+    expect(isBackendUnavailable(new ApiError(404, "/api/grants/7"))).toBe(false);
+    expect(isBackendUnavailable(new ApiError(503, "/api/stats"))).toBe(false);
+  });
+
+  it("does not treat a network failure or a non-ApiError as backend-unavailable", () => {
+    expect(isBackendUnavailable(new TypeError("fetch failed"))).toBe(false);
+    expect(isBackendUnavailable(new Error("boom"))).toBe(false);
+    expect(isBackendUnavailable(undefined)).toBe(false);
+  });
+
+  it("load() returns the data on success", async () => {
+    const stats = { grants_total: 5 };
+    mockFetch(stats);
+    await expect(load(() => api.stats())).resolves.toEqual({ ok: true, data: stats });
+  });
+
+  it("load() flags a 502 as an unavailable failure rather than an empty result", async () => {
+    mockFetch(null, { ok: false, status: 502 });
+    const result = await load(() => api.stats());
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.unavailable).toBe(true);
+      expect(result.error).toBeInstanceOf(ApiError);
+    }
+  });
+
+  it("load() reports a non-502 failure as available-but-failed", async () => {
+    // A 404 must not masquerade as an outage: unavailable is false so the
+    // caller can render not-found rather than a retry prompt.
+    mockFetch(null, { ok: false, status: 404 });
+    const result = await load(() => api.grant(7));
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.unavailable).toBe(false);
+    }
+  });
+});
+
 describe("path and query construction", () => {
   it("omits the query string entirely when no filters are given", async () => {
     const spy = mockFetch([]);
@@ -405,5 +453,37 @@ describe("path and query construction", () => {
     spy = mockFetch({ items: [], as_of: 42 });
     await api.dueGrants(42);
     expect(requestedPath(spy)).toBe("http://backend.test/api/grants/due?as_of=42");
+  });
+});
+
+describe("grant messages", () => {
+  const message = {
+    grant_id: 7,
+    sender: "GSPONSOR",
+    term_index: null,
+    body: "Hi",
+    sent_at: 100,
+    signature: "c2ln",
+  };
+
+  it("unwraps the thread for one grant", async () => {
+    const spy = mockFetch({ items: [{ id: 1 }] });
+    await expect(api.messages(7)).resolves.toEqual([{ id: 1 }]);
+    expect(requestedPath(spy)).toBe("http://backend.test/api/grants/7/messages");
+  });
+
+  it("posts the signed message as JSON", async () => {
+    const spy = mockFetch({}, { status: 201 });
+    await api.sendMessage(message);
+    expect(requestedPath(spy)).toBe("http://backend.test/api/grants/7/messages");
+    expect(spy.mock.calls[0][1].method).toBe("POST");
+    expect(JSON.parse(spy.mock.calls[0][1].body)).toEqual(message);
+  });
+
+  it("never retries a failed send, which could post it twice", async () => {
+    vi.stubGlobal("window", {});
+    const spy = mockFetch({}, { ok: false, status: 502 });
+    await expect(api.sendMessage(message)).rejects.toMatchObject({ status: 502 });
+    expect(spy).toHaveBeenCalledOnce();
   });
 });

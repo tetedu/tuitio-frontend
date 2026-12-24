@@ -8,6 +8,7 @@
 // into a disclosure menu behind a hamburger button.
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { WalletButton } from "./WalletButton";
@@ -68,8 +69,21 @@ export function SiteNav() {
               <path d={open ? "M6 6l12 12M18 6L6 18" : "M4 7h16M4 12h16M4 17h16"} />
             </svg>
           </button>
-          <Link href="/" onClick={() => setOpen(false)} className="font-semibold tracking-tight">
-            Tuitio
+          <Link
+            href="/"
+            onClick={() => setOpen(false)}
+            className="flex items-center gap-2 font-semibold tracking-tight"
+          >
+            <Image
+              src="/icons/icon-192.png"
+              alt=""
+              width={28}
+              height={28}
+              sizes="28px"
+              loading="eager"
+              className="rounded-md"
+            />
+            <span>Tuitio</span>
           </Link>
           <div className="hidden gap-4 text-sm text-neutral-400 md:flex">
             {items.map((item) => (

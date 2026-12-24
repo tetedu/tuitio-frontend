@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
-import { GET } from "./route";
+import { GET, POST } from "./route";
 
 function request(path: string, search = "") {
   return new NextRequest(`http://localhost:3000${path}${search}`);
@@ -42,6 +42,9 @@ describe("GET /api/[...path] proxy route", () => {
     );
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type")).toBe("application/json");
+    expect(res.headers.get("cache-control")).toBe(
+      "no-store, max-age=0, must-revalidate",
+    );
     expect(await res.json()).toEqual({ items: [{ grant_id: 1 }] });
   });
 
@@ -82,5 +85,47 @@ describe("GET /api/[...path] proxy route", () => {
 
     expect(res.status).toBe(502);
     expect(await res.json()).toEqual({ error: "backend unavailable" });
+  });
+});
+
+describe("POST /api/[...path] proxy route", () => {
+  const post = (path: string, body: string) =>
+    POST(
+      new NextRequest(`http://localhost:3000/api/${path}`, { method: "POST", body }),
+      params(...path.split("/")),
+    );
+
+  it("forwards a grant message and the backend's answer", async () => {
+    fetchMock.mockResolvedValue(new Response('{"id":1}', { status: 201 }));
+
+    const res = await post("grants/7/messages", '{"body":"hi"}');
+
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe("http://backend.test/api/grants/7/messages");
+    expect(init).toMatchObject({
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      signal: expect.anything(),
+    });
+    expect(new TextDecoder().decode(init.body)).toBe('{"body":"hi"}');
+    expect(res.status).toBe(201);
+  });
+
+  it.each(["grants/7", "stats", "grants/x/messages", "grants/7/messages/1"])(
+    "refuses to write to %s",
+    async (path) => {
+      expect((await post(path, "{}")).status).toBe(405);
+      expect(fetchMock).not.toHaveBeenCalled();
+    },
+  );
+
+  it("refuses an oversized body", async () => {
+    expect((await post("grants/7/messages", "x".repeat(33 * 1024))).status).toBe(413);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("returns 502 when the backend is unreachable", async () => {
+    fetchMock.mockRejectedValue(new TypeError("fetch failed"));
+    expect((await post("grants/7/messages", "{}")).status).toBe(502);
   });
 });

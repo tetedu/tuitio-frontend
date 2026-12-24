@@ -43,6 +43,33 @@ the API same-origin through its `/api/[...path]` runtime proxy — but set
 `ALLOWED_ORIGINS` to your Vercel domain(s) if other browser clients will use
 the API directly.
 
+### PR preview deployments (Vercel)
+
+`.github/workflows/preview.yml` deploys every pull request to a Vercel preview
+deployment and posts the preview URL as a PR comment (updating the same comment
+on later pushes). When the PR is merged or closed, the workflow removes that
+preview deployment.
+
+Add these repository secrets under **Settings → Secrets and variables →
+Actions**:
+
+- `VERCEL_TOKEN` — a Vercel account token
+- `VERCEL_ORG_ID` — from `vercel link` or `.vercel/project.json`
+- `VERCEL_PROJECT_ID` — from `vercel link` or `.vercel/project.json`
+
+Fork pull requests do not receive repository secrets, so the workflow skips the
+deployment cleanly for them. Preview builds use the `staging` environment
+(`VERCEL_ENV=preview`), reading `.env.staging` plus the project environment
+variables configured in Vercel.
+
+### Environment validation
+
+`next.config.ts` loads the matching env file (`.env.local` in development,
+`.env.staging` for staging/preview, `.env.production` for production) and fails
+the build with a clear list of missing or malformed required variables. Run the
+same check at any time with `pnpm check-env`. Values set in the deployment
+platform always override the committed files.
+
 ## Path B: single machine + tunnels
 
 Everything runs locally, bound to 127.0.0.1, exposed through outbound SSH
