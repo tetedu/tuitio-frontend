@@ -1,160 +1,101 @@
-// Privacy-respecting product analytics.
-//
-// Uses the Plausible Events API directly: no cookies, no cross-site tracking,
-// no personal data. The caller passes only non-identifying properties. When no
-// analytics domain is configured, or the visitor sends Do Not Track, every call
-// is a safe no-op.
+// Pure, React-free aggregation for the analytics page. The backend exposes
+// term lifecycle events through the activity feed; this folds those events into
+// a daily time series of releases, disputes, and refunds that the chart renders.
+// Keeping it here (rather than in the component) makes the bucketing logic —
+// which is easy to get subtly wrong around time zones and empty ranges — unit
+// testable on its own.
 
-import { env } from "./env";
+import type { Activity } from "./api";
 
-export type AnalyticsProperty = string | number | boolean | null | undefined;
-export type AnalyticsProps = Record<string, AnalyticsProperty>;
+export const ANALYTICS_SERIES = ["released", "disputed", "refunded"] as const;
+export type AnalyticsSeries = (typeof ANALYTICS_SERIES)[number];
 
-export const ANALYTICS_EVENTS = {
-  pageView: "page_view",
-  walletConnect: "wallet_connect",
-  walletConnectFailed: "wallet_connect_failed",
-  grantCreate: "grant_create",
-  grantCreateFailed: "grant_create_failed",
-  grantAction: "grant_action",
-  attestation: "attestation",
-  attestationFailed: "attestation_failed",
-  sweep: "sweep",
-  sweepFailed: "sweep_failed",
-  experimentExposure: "experiment_exposure",
-} as const;
+/** Activity event names that map onto a charted series. */
+const EVENT_TO_SERIES: Record<string, AnalyticsSeries> = {
+  term_released: "released",
+  term_disputed: "disputed",
+  term_refunded: "refunded",
+};
 
-const EVENT_API_PATH = "/api/event";
-const onceSent = new Set<string>();
-let pending: Promise<void>[] = [];
-
-export function isAnalyticsConfigured(): boolean {
-  return Boolean(env.analyticsDomain);
+export interface DailyCounts {
+  /** UTC day, `YYYY-MM-DD`. */
+  date: string;
+  released: number;
+  disputed: number;
+  refunded: number;
 }
 
-/** Respect the browser's Do Not Track preference (and Global Privacy Control). */
-export function isDoNotTrackEnabled(): boolean {
-  if (typeof navigator === "undefined") return false;
-  const nav = navigator as Navigator & {
-    globalPrivacyControl?: boolean;
-    msDoNotTrack?: string;
-  };
-  if (nav.doNotTrack === "1" || nav.msDoNotTrack === "1") return true;
-  if (typeof window !== "undefined") {
-    const win = window as Window & { doNotTrack?: string };
-    if (win.doNotTrack === "1") return true;
-  }
-  return nav.globalPrivacyControl === true;
+export interface SeriesTotals {
+  released: number;
+  disputed: number;
+  refunded: number;
 }
 
-function cleanProps(props?: AnalyticsProps): Record<string, string | number | boolean> | undefined {
-  if (!props) return undefined;
-  const clean: Record<string, string | number | boolean> = {};
-  for (const [key, value] of Object.entries(props)) {
-    if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
-      clean[key] = value;
-    }
-  }
-  return Object.keys(clean).length > 0 ? clean : undefined;
-}
-
-function siteUrl(path: string): string {
-  if (/^https?:\/\//i.test(path)) return path;
-  const origin =
-    typeof window !== "undefined" && window.location?.origin
-      ? window.location.origin
-      : "http://localhost";
-  return `${origin}${path.startsWith("/") ? path : `/${path}`}`;
+/** UTC calendar-day key (`YYYY-MM-DD`) for a date. */
+export function toDateKey(date: Date): string {
+  return date.toISOString().slice(0, 10);
 }
 
 /**
- * Send an event to Plausible. Returns a promise that resolves when the request
- * settles (or immediately when disabled); failures never throw.
+ * Builds a continuous daily series of release/dispute/refund counts for the
+ * `days` days ending on `end` (inclusive, UTC). Days with no events are present
+ * with zero counts so the chart's x-axis is evenly spaced rather than skipping
+ * quiet days. Events outside the window, with an unrecognised type, or with an
+ * unparseable timestamp are ignored.
  */
-export function trackEvent(name: string, props?: AnalyticsProps): Promise<void> {
-  if (!name || typeof window === "undefined") return Promise.resolve();
-  if (!isAnalyticsConfigured() || isDoNotTrackEnabled()) return Promise.resolve();
+export function buildDailySeries(
+  activities: ReadonlyArray<Pick<Activity, "event" | "seen_at">>,
+  opts: { end?: Date; days?: number } = {},
+): DailyCounts[] {
+  const days = opts.days && opts.days > 0 ? Math.floor(opts.days) : 30;
+  const end = opts.end ?? new Date();
 
-  const domain = env.analyticsDomain;
-  const host = env.analyticsHost.replace(/\/+$/, "");
-  const payload: Record<string, unknown> = {
-    n: name,
-    u: siteUrl(window.location.pathname + window.location.search),
-    d: domain,
-  };
-  const clean = cleanProps(props);
-  if (clean) payload.p = clean;
-  if (typeof document !== "undefined" && document.referrer) {
-    payload.r = document.referrer;
+  const buckets: DailyCounts[] = [];
+  const byKey = new Map<string, DailyCounts>();
+  for (let i = days - 1; i >= 0; i--) {
+    const day = new Date(
+      Date.UTC(end.getUTCFullYear(), end.getUTCMonth(), end.getUTCDate() - i),
+    );
+    const bucket: DailyCounts = {
+      date: toDateKey(day),
+      released: 0,
+      disputed: 0,
+      refunded: 0,
+    };
+    buckets.push(bucket);
+    byKey.set(bucket.date, bucket);
   }
 
-  try {
-    const request = fetch(`${host}${EVENT_API_PATH}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-      keepalive: true,
-      credentials: "omit",
-    })
-      .then(() => undefined)
-      .catch(() => undefined);
-    pending.push(request);
-    return request;
-  } catch {
-    return Promise.resolve();
+  for (const activity of activities) {
+    const series = EVENT_TO_SERIES[activity.event];
+    if (!series) continue;
+    const when = new Date(activity.seen_at);
+    if (Number.isNaN(when.getTime())) continue;
+    const bucket = byKey.get(toDateKey(when));
+    if (bucket) bucket[series] += 1;
   }
+
+  return buckets;
 }
 
-/** Record a page view for the given path (defaults to the current location). */
-export function trackPageView(path?: string, props?: AnalyticsProps): Promise<void> {
-  if (!path) return trackEvent(ANALYTICS_EVENTS.pageView, props);
-  if (typeof window === "undefined") return Promise.resolve();
-  if (!isAnalyticsConfigured() || isDoNotTrackEnabled()) return Promise.resolve();
-  const domain = env.analyticsDomain;
-  const host = env.analyticsHost.replace(/\/+$/, "");
-  const payload: Record<string, unknown> = {
-    n: ANALYTICS_EVENTS.pageView,
-    u: siteUrl(path),
-    d: domain,
-  };
-  const clean = cleanProps(props);
-  if (clean) payload.p = clean;
-  try {
-    const request = fetch(`${host}${EVENT_API_PATH}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-      keepalive: true,
-      credentials: "omit",
-    })
-      .then(() => undefined)
-      .catch(() => undefined);
-    pending.push(request);
-    return request;
-  } catch {
-    return Promise.resolve();
+/** Sums each series across the whole range. */
+export function sumSeries(series: ReadonlyArray<DailyCounts>): SeriesTotals {
+  return series.reduce<SeriesTotals>(
+    (acc, day) => {
+      acc.released += day.released;
+      acc.disputed += day.disputed;
+      acc.refunded += day.refunded;
+      return acc;
+    },
+    { released: 0, disputed: 0, refunded: 0 },
+  );
+}
+
+/** The largest single-day count across all series — the chart's y-axis ceiling. */
+export function seriesPeak(series: ReadonlyArray<DailyCounts>): number {
+  let peak = 0;
+  for (const day of series) {
+    peak = Math.max(peak, day.released, day.disputed, day.refunded);
   }
-}
-
-/**
- * Track an event at most once per browser session. Used for experiment
- * exposures so repeated renders do not inflate the cohort counts.
- */
-export function trackOnce(key: string, name: string, props?: AnalyticsProps): Promise<void> {
-  if (onceSent.has(key)) return Promise.resolve();
-  onceSent.add(key);
-  return trackEvent(name, props);
-}
-
-/** Wait for all in-flight analytics requests (useful in tests). */
-export async function flushAnalytics(): Promise<void> {
-  const requests = pending;
-  pending = [];
-  await Promise.all(requests);
-}
-
-/** Clear module state between tests. */
-export function resetAnalytics(): void {
-  onceSent.clear();
-  pending = [];
+  return peak;
 }

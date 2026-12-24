@@ -1,75 +1,110 @@
-// @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, it, expect } from "vitest";
+import {
+  ANALYTICS_SERIES,
+  buildDailySeries,
+  seriesPeak,
+  sumSeries,
+  toDateKey,
+} from "./analytics";
+import type { Activity } from "./api";
 
-const fetchMock = vi.fn();
+/** Minimal activity event fixture. */
+function event(evt: string, seen_at: string): Pick<Activity, "event" | "seen_at"> {
+  return { event: evt, seen_at };
+}
 
-beforeEach(() => {
-  vi.resetModules();
-  vi.stubEnv("NEXT_PUBLIC_PLAUSIBLE_DOMAIN", "tuitio.example");
-  vi.stubEnv("NEXT_PUBLIC_PLAUSIBLE_HOST", "https://plausible.io");
-  fetchMock.mockReset().mockResolvedValue({ ok: true });
-  vi.stubGlobal("fetch", fetchMock);
-  Object.defineProperty(navigator, "doNotTrack", { value: undefined, configurable: true });
-  Object.defineProperty(navigator, "globalPrivacyControl", { value: false, configurable: true });
+const END = new Date("2026-01-10T12:00:00Z");
+
+describe("toDateKey", () => {
+  it("returns the UTC calendar day", () => {
+    expect(toDateKey(new Date("2026-01-10T23:59:59Z"))).toBe("2026-01-10");
+  });
 });
 
-afterEach(() => {
-  vi.unstubAllEnvs();
-  vi.unstubAllGlobals();
+describe("buildDailySeries", () => {
+  it("produces a continuous, zero-filled range of the requested length ending on `end`", () => {
+    const series = buildDailySeries([], { end: END, days: 5 });
+    expect(series).toHaveLength(5);
+    expect(series.map((d) => d.date)).toEqual([
+      "2026-01-06",
+      "2026-01-07",
+      "2026-01-08",
+      "2026-01-09",
+      "2026-01-10",
+    ]);
+    expect(series.every((d) => d.released === 0 && d.disputed === 0 && d.refunded === 0)).toBe(
+      true,
+    );
+  });
+
+  it("buckets release, dispute, and refund events onto their UTC day", () => {
+    const series = buildDailySeries(
+      [
+        event("term_released", "2026-01-09T08:00:00Z"),
+        event("term_released", "2026-01-09T20:00:00Z"),
+        event("term_disputed", "2026-01-10T01:00:00Z"),
+        event("term_refunded", "2026-01-08T10:00:00Z"),
+      ],
+      { end: END, days: 5 },
+    );
+    const byDate = Object.fromEntries(series.map((d) => [d.date, d]));
+    expect(byDate["2026-01-09"].released).toBe(2);
+    expect(byDate["2026-01-10"].disputed).toBe(1);
+    expect(byDate["2026-01-08"].refunded).toBe(1);
+  });
+
+  it("ignores unrelated events, unparseable timestamps, and days outside the window", () => {
+    const series = buildDailySeries(
+      [
+        event("grant_created", "2026-01-09T08:00:00Z"), // not charted
+        event("term_released", "not-a-date"), // unparseable
+        event("term_released", "2026-01-01T08:00:00Z"), // before the window
+      ],
+      { end: END, days: 5 },
+    );
+    expect(sumSeries(series)).toEqual({ released: 0, disputed: 0, refunded: 0 });
+  });
+
+  it("defaults to a 30-day window", () => {
+    expect(buildDailySeries([], { end: END })).toHaveLength(30);
+  });
 });
 
-describe("privacy-respecting analytics (#150)", () => {
-  it("sends a page view and custom event to the Plausible Events API", async () => {
-    const analytics = await import("./analytics");
+describe("sumSeries", () => {
+  it("totals each series across the range", () => {
+    const series = buildDailySeries(
+      [
+        event("term_released", "2026-01-09T08:00:00Z"),
+        event("term_released", "2026-01-10T08:00:00Z"),
+        event("term_disputed", "2026-01-10T08:00:00Z"),
+      ],
+      { end: END, days: 5 },
+    );
+    expect(sumSeries(series)).toEqual({ released: 2, disputed: 1, refunded: 0 });
+  });
+});
 
-    await analytics.trackPageView("/sponsor");
-    await analytics.trackEvent("grant_create", { terms: 3, token: "XLM", empty: undefined });
-
-    expect(fetchMock).toHaveBeenCalledTimes(2);
-    const [url, init] = fetchMock.mock.calls[0];
-    expect(url).toBe("https://plausible.io/api/event");
-    expect(init).toMatchObject({ method: "POST", credentials: "omit" });
-    const pageBody = JSON.parse(init.body);
-    expect(pageBody).toMatchObject({
-      n: "page_view",
-      d: "tuitio.example",
-    });
-    expect(pageBody.u).toMatch(/\/sponsor$/);
-
-    const eventBody = JSON.parse(fetchMock.mock.calls[1][1].body);
-    expect(eventBody).toMatchObject({
-      n: "grant_create",
-      d: "tuitio.example",
-      p: { terms: 3, token: "XLM" },
-    });
-    expect(eventBody.p.empty).toBeUndefined();
+describe("seriesPeak", () => {
+  it("returns the largest single-day count across all series", () => {
+    const series = buildDailySeries(
+      [
+        event("term_released", "2026-01-09T08:00:00Z"),
+        event("term_released", "2026-01-09T09:00:00Z"),
+        event("term_released", "2026-01-09T10:00:00Z"),
+        event("term_disputed", "2026-01-10T08:00:00Z"),
+      ],
+      { end: END, days: 5 },
+    );
+    expect(seriesPeak(series)).toBe(3);
   });
 
-  it("does nothing when no analytics domain is configured", async () => {
-    vi.stubEnv("NEXT_PUBLIC_PLAUSIBLE_DOMAIN", "");
-    const analytics = await import("./analytics");
-    await analytics.trackEvent("wallet_connect");
-    expect(fetchMock).not.toHaveBeenCalled();
+  it("is zero for an empty range", () => {
+    expect(seriesPeak(buildDailySeries([], { end: END, days: 5 }))).toBe(0);
   });
+});
 
-  it("respects Do Not Track", async () => {
-    Object.defineProperty(navigator, "doNotTrack", { value: "1", configurable: true });
-    const analytics = await import("./analytics");
-    expect(analytics.isDoNotTrackEnabled()).toBe(true);
-    await analytics.trackEvent("wallet_connect");
-    expect(fetchMock).not.toHaveBeenCalled();
-  });
-
-  it("tracks an event at most once per key", async () => {
-    const analytics = await import("./analytics");
-    await analytics.trackOnce("exposure:grant_creation_flow:guided", "experiment_exposure", {
-      experiment: "grant_creation_flow",
-      variant: "guided",
-    });
-    await analytics.trackOnce("exposure:grant_creation_flow:guided", "experiment_exposure", {
-      experiment: "grant_creation_flow",
-      variant: "guided",
-    });
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+describe("ANALYTICS_SERIES", () => {
+  it("lists the three charted series", () => {
+    expect([...ANALYTICS_SERIES]).toEqual(["released", "disputed", "refunded"]);
   });
 });

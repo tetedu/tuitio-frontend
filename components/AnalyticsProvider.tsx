@@ -4,7 +4,7 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { trackPageView } from "@/lib/analytics";
+import { trackPageView } from "@/lib/telemetry";
 
 export function AnalyticsProvider() {
   const pathname = usePathname();

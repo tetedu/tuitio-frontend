@@ -5,7 +5,7 @@
 // re-evaluates when runtime feature flags change.
 
 import { useCallback, useEffect, useState } from "react";
-import { trackEvent, type AnalyticsProps } from "@/lib/analytics";
+import { trackEvent, type AnalyticsProps } from "@/lib/telemetry";
 import {
   assignExperiment,
   getExperiment,

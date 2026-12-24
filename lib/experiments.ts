@@ -7,7 +7,7 @@
 // conversion rates can be compared per cohort.
 
 import { getAnonymousId } from "./anonymousId";
-import { ANALYTICS_EVENTS, trackEvent, trackOnce, type AnalyticsProps } from "./analytics";
+import { ANALYTICS_EVENTS, trackEvent, trackOnce, type AnalyticsProps } from "./telemetry";
 import { getFlagVariant, FEATURE_FLAGS } from "./featureFlags";
 
 export interface ExperimentVariant {
