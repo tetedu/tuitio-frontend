@@ -8,7 +8,13 @@ async function walk(dir, files = []) {
   for (const entry of await readdir(dir, { withFileTypes: true })) {
     const fullPath = path.join(dir, entry.name);
     if (entry.isDirectory()) await walk(fullPath, files);
-    else if (/\.(tsx?|jsx?)$/.test(entry.name)) files.push(fullPath);
+    // Audit shipped source only — test files legitimately embed raw <img>
+    // strings as XSS fixtures and are never served to users.
+    else if (
+      /\.(tsx?|jsx?)$/.test(entry.name) &&
+      !/\.(test|snapshot)\./.test(entry.name)
+    )
+      files.push(fullPath);
   }
   return files;
 }
@@ -28,8 +34,13 @@ describe("image audit", () => {
   });
 
   it("ships the shared logo through next/image", async () => {
-    const layout = await readFile(path.join(ROOT, "app", "layout.tsx"), "utf8");
-    expect(layout).toContain('from "next/image"');
-    expect(layout).toContain("<Image");
+    // The header (and its logo) live in the SiteNav component that the
+    // layout renders.
+    const nav = await readFile(
+      path.join(ROOT, "components", "SiteNav.tsx"),
+      "utf8",
+    );
+    expect(nav).toContain('from "next/image"');
+    expect(nav).toContain("<Image");
   });
 });
