@@ -1,7 +1,9 @@
 // Typed client for the tuitio-backend REST API. Used by server components;
-// the backend URL is public because every endpoint is read-only.
+// the backend URL is public because every endpoint is read-only, except for
+// grant messages, which carry a wallet signature.
 
 import { retry, type BackoffOptions } from "./backoff";
+import type { GrantMessage, SignedMessage } from "./messages";
 import { enqueuePendingAction } from "./offlineQueue";
 
 export interface Institution {
@@ -134,6 +136,39 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * True when an error is the app/api proxy's "backend unavailable" signal: an
+ * {@link ApiError} with HTTP 502. The proxy (see app/api/[...path]/route.ts)
+ * returns 502 only when it cannot reach the backend at all — a cold start, a
+ * timeout, a moved tunnel. That is categorically different from the backend
+ * answering 200 with an empty list, and callers must not collapse the two into
+ * the same empty state: a 502 is retryable and should say so, an empty result
+ * is the truth. A genuine 404, a backend-emitted 5xx, or a network TypeError
+ * are deliberately not treated as this signal.
+ */
+export function isBackendUnavailable(err: unknown): boolean {
+  return err instanceof ApiError && err.status === 502;
+}
+
+/**
+ * The outcome of a data load: either the data, or a failure tagged with whether
+ * it was a backend-unavailable (502) error. Lets a server component tell a
+ * retryable outage apart from a real empty result and render the right UI,
+ * without having to catch and re-classify `ApiError` at every call site.
+ */
+export type Loaded<T> =
+  | { ok: true; data: T }
+  | { ok: false; unavailable: boolean; error: unknown };
+
+/** Runs a fetch and classifies any failure via {@link isBackendUnavailable}. */
+export async function load<T>(fn: () => Promise<T>): Promise<Loaded<T>> {
+  try {
+    return { ok: true, data: await fn() };
+  } catch (error) {
+    return { ok: false, unavailable: isBackendUnavailable(error), error };
+  }
+}
+
 /** How many times a client-side GET retries a transient failure, and the
  * backoff that spaces those retries. Tunable via NEXT_PUBLIC_API_RETRIES and
  * NEXT_PUBLIC_API_RETRY_BASE_MS; read at call time so tests can override them. */
@@ -222,6 +257,19 @@ async function get<T>(path: string): Promise<T> {
   }
 }
 
+/**
+ * Sends a JSON body once. Unlike `get` this never retries: a write that timed
+ * out may still have been stored, and repeating it could post it twice.
+ */
+async function post(path: string, body: unknown): Promise<void> {
+  const res = await fetch(`${baseUrl()}${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new ApiError(res.status, path);
+}
+
 function isPage<T>(body: unknown): body is Page<T> {
   return (
     typeof body === "object" &&
@@ -260,6 +308,10 @@ export const api = {
   },
   grant: (id: number) => get<Grant>(`/api/grants/${id}`),
   terms: (id: number) => get<Term[]>(`/api/grants/${id}/terms`),
+  // Off-chain messages between the grant's sponsor and institution.
+  messages: (id: number) => getList<GrantMessage>(`/api/grants/${id}/messages`),
+  sendMessage: (message: SignedMessage) =>
+    post(`/api/grants/${message.grant_id}/messages`, message),
   activity: (limit = 20) => getList<Activity>(`/api/activity?limit=${limit}`),
   // The settlement queue. `asOf` (unix seconds) previews what will be due at a
   // future time; omitted, the backend evaluates against now.
