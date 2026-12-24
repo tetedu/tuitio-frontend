@@ -32,6 +32,7 @@ export const en = {
 
   "wallet.connect": "Connect Freighter",
   "wallet.connecting": "Connecting…",
+  "wallet.reconnect": "Reconnect Freighter",
   "wallet.confirm": "Confirm in Freighter…",
   "wallet.noAddress": "no address returned",
   "wallet.connectFailed": "Could not connect. Is Freighter installed?",

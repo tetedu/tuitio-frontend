@@ -17,7 +17,13 @@ import { env } from "@/lib/env";
 import { createTxGate } from "@/lib/txGuard";
 import { formatTokenAmount, tokenInputStep, toSmallestUnit } from "@/lib/token";
 import { t, tRich } from "@/lib/i18n";
-import { validateGrantForm } from "@/lib/validation";
+import {
+  isValidStellarAddress,
+  sanitizeDecimalInput,
+  sanitizeIntegerInput,
+  sanitizeText,
+  validateGrantForm,
+} from "@/lib/validation";
 import { TokenAmount } from "./TokenAmount";
 import { useOnlineStatus } from "@/lib/useOnlineStatus";
 
@@ -72,7 +78,10 @@ export function CreateGrantForm() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!address) return;
+    if (!address) {
+      setError("Connect a Freighter wallet to fund a grant.");
+      return;
+    }
     const check = validateGrantForm({
       institution,
       beneficiary,
@@ -153,7 +162,7 @@ export function CreateGrantForm() {
         <label className="mb-1 block text-xs text-neutral-400">{t("createGrant.institution")}</label>
         <select
           value={institution}
-          onChange={(e) => setInstitution(e.target.value)}
+          onChange={(e) => setInstitution(sanitizeText(e.target.value, 56))}
           className={input}
           required
           aria-describedby={institutionError ? "institution-error" : undefined}
@@ -175,8 +184,12 @@ export function CreateGrantForm() {
         <label className="mb-1 block text-xs text-neutral-400">{t("createGrant.beneficiary")}</label>
         <input
           value={beneficiary}
-          onChange={(e) => setBeneficiary(e.target.value)}
+          onChange={(e) => setBeneficiary(sanitizeText(e.target.value, 56))}
           placeholder={t("createGrant.addressPlaceholder")}
+          maxLength={56}
+          autoComplete="off"
+          spellCheck={false}
+          aria-invalid={beneficiary.length > 0 && !isValidStellarAddress(beneficiary)}
           className={`${input} font-mono`}
           required
           aria-describedby={beneficiaryError ? "beneficiary-error" : undefined}
@@ -196,11 +209,14 @@ export function CreateGrantForm() {
             {t("createGrant.amount", { symbol: token.symbol })}
           </label>
           <input
-            type="number"
-            min="0"
-            step={tokenInputStep(token)}
+            type="text"
+            inputMode="decimal"
+            pattern="[0-9]+([.][0-9]+)?"
             value={termAmount}
-            onChange={(e) => setTermAmount(e.target.value)}
+            onChange={(e) =>
+              setTermAmount(sanitizeDecimalInput(e.target.value, token.decimals))
+            }
+            autoComplete="off"
             className={input}
             required
             aria-describedby={amountError ? "amount-error" : undefined}
@@ -214,11 +230,14 @@ export function CreateGrantForm() {
         <div>
           <label className="mb-1 block text-xs text-neutral-400">{t("createGrant.terms")}</label>
           <input
-            type="number"
-            min="1"
-            max="12"
+            type="text"
+            inputMode="numeric"
+            pattern="[0-9]+"
             value={termsTotal}
-            onChange={(e) => setTermsTotal(e.target.value)}
+            onChange={(e) =>
+              setTermsTotal(sanitizeIntegerInput(e.target.value, 2))
+            }
+            autoComplete="off"
             className={input}
             required
             aria-describedby={termsError ? "terms-error" : undefined}

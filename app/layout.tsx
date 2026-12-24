@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { WalletProvider } from "@/components/WalletProvider";
 import { SiteNav } from "@/components/SiteNav";
+import { SessionBanner } from "@/components/SessionBanner";
 import { BackendStatus } from "@/components/BackendStatus";
 import { CommandPalette } from "@/components/CommandPalette";
 import { buildRootMetadata } from "@/lib/metadata";
@@ -66,6 +67,7 @@ export default function RootLayout({
             <TestnetBanner />
             <ServiceWorkerRegistrar />
             <OfflineIndicator />
+            <SessionBanner />
             <AnalyticsProvider />
             <BackendStatus />
             <header className="border-b border-neutral-800">

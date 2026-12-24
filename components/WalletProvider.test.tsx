@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import * as freighter from "@stellar/freighter-api";
+import { isSessionActive } from "@/lib/session";
 import { WalletProvider, useWallet, freighterSigner } from "./WalletProvider";
 
 vi.mock("@stellar/freighter-api", () => ({
@@ -12,9 +13,23 @@ vi.mock("@stellar/freighter-api", () => ({
   signTransaction: vi.fn(),
 }));
 
+// The session timer and the signing-boundary guards have their own unit suites
+// (session.test.ts, walletSecurity.test.ts). Here we keep the session active and
+// let the structural XDR checks pass so the orchestration can be exercised with
+// a dummy XDR string.
+vi.mock("@/lib/session", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/session")>()),
+  isSessionActive: vi.fn(() => true),
+}));
+vi.mock("@/lib/walletSecurity", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/walletSecurity")>()),
+  assertNetworkMatches: vi.fn(),
+  assertSigningRequest: vi.fn(),
+}));
+
 const TESTNET = "Test SDF Network ; September 2015";
 const MAINNET = "Public Global Stellar Network ; September 2015";
-const ADDRESS = "GWALLET";
+const ADDRESS = "GAAZI4TCR3TY5OJHCTJC2A4QSY6CJWJH5IAJTGKIN2ER7LBNVKOCCWN7";
 
 const api = vi.mocked(freighter);
 
@@ -33,6 +48,9 @@ const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, 0)))
 
 beforeEach(() => {
   vi.resetAllMocks();
+  // resetAllMocks drops the module-mock implementations; restore the ones the
+  // signer depends on. The structural XDR guards stay as no-op vi.fn()s.
+  vi.mocked(isSessionActive).mockReturnValue(true);
   api.isConnected.mockResolvedValue({ isConnected: false });
   api.getAddress.mockResolvedValue({ address: ADDRESS });
   api.requestAccess.mockResolvedValue({ address: ADDRESS });
@@ -176,6 +194,12 @@ describe("freighterSigner", () => {
   it("throws when Freighter returns no signature", async () => {
     api.signTransaction.mockResolvedValue({ signedTxXdr: "", signerAddress: "" });
 
-    await expect(freighterSigner(TESTNET, null)("xdr")).rejects.toThrow("declined to sign");
+    await expect(freighterSigner(TESTNET, ADDRESS)("xdr")).rejects.toThrow("declined to sign");
+  });
+
+  it("refuses to sign without a connected wallet", async () => {
+    await expect(freighterSigner(TESTNET, null)("xdr")).rejects.toThrow(
+      "Connect a valid Stellar wallet before signing.",
+    );
   });
 });
