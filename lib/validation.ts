@@ -258,3 +258,85 @@ export function validateAdminAction(input: AdminActionInput): AdminValidation {
     release: typeof input.release === "boolean" ? input.release : false,
   };
 }
+
+// --- Input sanitization helpers (PR #173: security hardening) ---
+// These strip control characters and cap/clean input as the user types, and
+// re-validate on submit, so untrusted text never reaches the backend or a
+// Soroban contract. They complement the submit-time validators above.
+
+/// C0 control characters, DEL, and C1 control characters.
+// eslint-disable-next-line no-control-regex
+const CONTROL_CHARS = /[\u0000-\u001F\u007F-\u009F]/g;
+
+/// Stellar contract / C-address (Soroban): 56 characters, `C` + base32.
+const STELLAR_CONTRACT_ID = /^C[A-Z2-7]{55}$/;
+
+/// Removes control characters from any free-text input.
+export function stripControlChars(value: string): string {
+  return value.replace(CONTROL_CHARS, "");
+}
+
+/// Strips control characters and caps the length so a single field cannot
+/// grow without bound. Trimming is left to the caller when a submit happens.
+export function sanitizeText(value: string, maxLength = 256): string {
+  const clean = stripControlChars(value);
+  return maxLength > 0 ? clean.slice(0, maxLength) : clean;
+}
+
+/// True when `value` is a syntactically valid Soroban contract ID.
+export function isValidStellarContractId(value: string): boolean {
+  return STELLAR_CONTRACT_ID.test(value.trim());
+}
+
+/// Normalizes an address field to the exact form accepted by the contracts.
+export function normalizeStellarAddress(value: string): string {
+  return stripControlChars(value).trim();
+}
+
+/// Keeps only digits and at most one decimal point, capping fractional digits
+/// to the token precision so extra digits are rejected as they are typed.
+export function sanitizeDecimalInput(value: string, maxDecimals = 18): string {
+  const stripped = stripControlChars(value).replace(/[^\d.]/g, "");
+  const dot = stripped.indexOf(".");
+  if (dot === -1) return stripped;
+
+  const whole = stripped.slice(0, dot);
+  const fraction = stripped.slice(dot + 1).replace(/\./g, "");
+  const cappedFraction = maxDecimals > 0 ? fraction.slice(0, maxDecimals) : "";
+  if (maxDecimals <= 0) return whole;
+  return `${whole}.${cappedFraction}`;
+}
+
+/// Keeps only digits, capped to `maxLength` characters.
+export function sanitizeIntegerInput(value: string, maxLength = 3): string {
+  return stripControlChars(value).replace(/\D/g, "").slice(0, maxLength);
+}
+
+/// Parses a positive decimal amount string. Returns null for empty, zero,
+/// negative, non-numeric, or out-of-range values.
+export function parsePositiveAmount(value: string): number | null {
+  const trimmed = stripControlChars(value).trim();
+  if (!/^\d+(\.\d+)?$/.test(trimmed)) return null;
+  const parsed = Number(trimmed);
+  if (!Number.isFinite(parsed) || parsed <= 0) return null;
+  return parsed;
+}
+
+/// Number of digits after the decimal point in a validated decimal string.
+export function decimalPlaces(value: string): number {
+  const dot = value.indexOf(".");
+  return dot === -1 ? 0 : value.length - dot - 1;
+}
+
+/// Parses an integer string only when it is fully inside `[min, max]`.
+export function parseIntegerInRange(
+  value: string,
+  min: number,
+  max: number,
+): number | null {
+  const trimmed = stripControlChars(value).trim();
+  if (!/^\d+$/.test(trimmed)) return null;
+  const parsed = Number(trimmed);
+  if (!Number.isSafeInteger(parsed) || parsed < min || parsed > max) return null;
+  return parsed;
+}

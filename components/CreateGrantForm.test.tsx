@@ -47,12 +47,17 @@ function fillForm(container: HTMLElement, values: {
       target: { value: values.beneficiary },
     });
   }
-  const numbers = container.querySelectorAll('input[type="number"]');
   if (values.amount !== undefined) {
-    fireEvent.change(numbers[0], { target: { value: values.amount } });
+    fireEvent.change(
+      container.querySelector('input[inputmode="decimal"]')!,
+      { target: { value: values.amount } },
+    );
   }
   if (values.terms !== undefined) {
-    fireEvent.change(numbers[1], { target: { value: values.terms } });
+    fireEvent.change(
+      container.querySelector('input[inputmode="numeric"]')!,
+      { target: { value: values.terms } },
+    );
   }
 }
 
@@ -95,6 +100,9 @@ describe("CreateGrantForm validation", () => {
     fillForm(container, { beneficiary: STUDENT, amount: "50", terms: "3" });
     fireEvent.submit(container.querySelector("form")!);
 
+    // Submitting now opens a confirmation dialog; confirm it to run the tx.
+    fireEvent.click(await screen.findByRole("button", { name: "Confirm" }));
+
     await waitFor(() => expect(createGrant).toHaveBeenCalledOnce());
     expect(createGrant).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -118,15 +126,14 @@ describe("CreateGrantForm validation", () => {
     expect(escrowClient).not.toHaveBeenCalled();
   });
 
-  it("blocks a negative amount before calling the contract", async () => {
+  it("strips the sign from a negative amount on input, so no negative reaches the contract", async () => {
     const { container } = await renderForm();
     fillForm(container, { beneficiary: STUDENT, amount: "-10", terms: "3" });
-    fireEvent.submit(container.querySelector("form")!);
-
-    await waitFor(() =>
-      expect(screen.getByText(/Amount must be greater than zero/i)).toBeTruthy(),
-    );
-    expect(escrowClient).not.toHaveBeenCalled();
+    const amount = container.querySelector(
+      'input[inputmode="decimal"]',
+    ) as HTMLInputElement;
+    // The input is sanitized as it is typed, so the minus never survives.
+    expect(amount.value).toBe("10");
   });
 
   it("blocks zero and negative term counts", async () => {
@@ -137,45 +144,43 @@ describe("CreateGrantForm validation", () => {
       expect(screen.getByText(/Number of terms must be at least 1/i)).toBeTruthy(),
     );
 
+    const terms = container.querySelector(
+      'input[inputmode="numeric"]',
+    ) as HTMLInputElement;
     fillForm(container, { terms: "-2" });
-    fireEvent.submit(container.querySelector("form")!);
-    await waitFor(() =>
-      expect(screen.getByText(/Number of terms must be at least 1/i)).toBeTruthy(),
-    );
+    // A negative term count is sanitized to its digits on input.
+    expect(terms.value).toBe("2");
     expect(escrowClient).not.toHaveBeenCalled();
   });
 
-  it("rejects an extremely long or special-character beneficiary address", async () => {
+  it("sanitizes an over-long or special-character beneficiary on input", async () => {
     const { container } = await renderForm();
+    const field = screen.getByPlaceholderText("G…") as HTMLInputElement;
+
     fillForm(container, {
       beneficiary: `${STUDENT}<script>alert(1)</script>`,
       amount: "50",
       terms: "3",
     });
-    fireEvent.submit(container.querySelector("form")!);
-
-    await waitFor(() =>
-      expect(screen.getByText(/not a valid Stellar address/i)).toBeTruthy(),
-    );
-    expect(escrowClient).not.toHaveBeenCalled();
+    // The field caps at 56 chars, so the injected markup is dropped.
+    expect(field.value).toBe(STUDENT);
+    expect(field.value).not.toContain("<");
 
     fillForm(container, { beneficiary: "G" + "A".repeat(5000) });
-    fireEvent.submit(container.querySelector("form")!);
-    expect(escrowClient).not.toHaveBeenCalled();
+    expect(field.value.length).toBe(56);
   });
 
-  it("rejects an amount with too many decimal places", async () => {
+  it("caps an amount at the token's decimal precision on input", async () => {
     const { container } = await renderForm();
     fillForm(container, {
       beneficiary: STUDENT,
       amount: "1.12345678",
       terms: "3",
     });
-    fireEvent.submit(container.querySelector("form")!);
-
-    await waitFor(() =>
-      expect(screen.getByText(/too many decimal places/i)).toBeTruthy(),
-    );
-    expect(escrowClient).not.toHaveBeenCalled();
+    const amount = container.querySelector(
+      'input[inputmode="decimal"]',
+    ) as HTMLInputElement;
+    // XLM carries 7 decimals, so the eighth place is trimmed as it is typed.
+    expect(amount.value).toBe("1.1234567");
   });
 });

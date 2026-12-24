@@ -37,6 +37,13 @@ acknowledgement within 72 hours and a status update within 7 days.
 Out of scope: issues in dependencies themselves (report upstream), and
 compromises of keys held by deployers or users.
 
+## Frontend security documentation
+
+- `docs/WALLET_SECURITY.md` — wallet connection and signing threat model.
+- `docs/SESSION_TIMEOUT.md` — inactivity timeout and stale wallet handling.
+- `docs/LOCALSTORAGE.md` — browser storage audit and cleanup utility.
+- `docs/INPUT_SANITIZATION.md` — form input sanitization audit.
+
 ## Disclosure
 
 Once a fix ships we will credit the reporter unless they prefer to remain

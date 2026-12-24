@@ -17,6 +17,13 @@ import {
 
 export type StreamStatus = "connecting" | "live" | "reconnecting";
 
+/**
+ * Subscribes to the activity SSE stream with auto-reconnect.
+ *
+ * @param initial - Server-rendered rows used as the initial list.
+ * @param path - SSE endpoint. Defaults to `ACTIVITY_STREAM_PATH` (`/api/stream/activity`).
+ * @returns `{ activity, status }`; `status` is "connecting", "live", or "reconnecting".
+ */
 export function useActivityStream(initial: Activity[], path: string = ACTIVITY_STREAM_PATH) {
   const [activity, setActivity] = useState<Activity[]>(initial);
   const [status, setStatus] = useState<StreamStatus>("connecting");
@@ -32,26 +39,31 @@ export function useActivityStream(initial: Activity[], path: string = ACTIVITY_S
     const connect = () => {
       if (closed) return;
       setStatus(attempt === 0 ? "connecting" : "reconnecting");
-      source = new EventSource(path);
+      const es = new EventSource(path);
+      source = es;
 
-      source.onopen = () => {
+      es.onopen = () => {
+        if (closed) return;
         attempt = 0; // a clean connection resets the backoff
         setStatus("live");
       };
 
-      source.onmessage = (event) => {
+      es.onmessage = (event) => {
+        if (closed) return;
         const parsed = parseActivityEvent(event.data);
         if (parsed) setActivity((current) => mergeActivities(current, [parsed]));
       };
 
-      source.onerror = () => {
+      es.onerror = () => {
         // The browser retries some errors itself, but a dropped backend or a
         // non-2xx leaves the source CLOSED. Close and reconnect explicitly with
         // backoff so recovery is bounded and predictable.
-        source?.close();
+        es.close();
+        if (source === es) source = null;
         if (closed) return;
         attempt += 1;
         setStatus("reconnecting");
+        if (reconnectTimer) clearTimeout(reconnectTimer);
         reconnectTimer = setTimeout(connect, reconnectDelay(attempt));
       };
     };
@@ -61,7 +73,15 @@ export function useActivityStream(initial: Activity[], path: string = ACTIVITY_S
     return () => {
       closed = true;
       if (reconnectTimer) clearTimeout(reconnectTimer);
-      source?.close();
+      if (source) {
+        // Drop handlers before closing so a late error event cannot schedule a
+        // reconnect after the effect has unmounted (#146).
+        source.onopen = null;
+        source.onmessage = null;
+        source.onerror = null;
+        source.close();
+        source = null;
+      }
     };
   }, [path]);
 

@@ -10,6 +10,13 @@ import { TokenAmount } from "./TokenAmount";
 // GrantRow, or by the useTokenMetadata hook in client lists) so every amount
 // renders with the same symbol, decimals and logo. GrantLink prefetches the
 // detail route and data on hover/focus/touch (#143).
+/**
+ * Presentational grant row shared by server and client lists.
+ *
+ * @param props.grant - Grant record.
+ * @param props.token - Token symbol and decimals used to format amounts.
+ * @remarks Uses a `<dl>` for labelled fields; copy button is labelled for sponsors.
+ */
 export function GrantRowView({
   grant,
   token,
