@@ -4,11 +4,7 @@
 // gating UI. The provider renders nothing of its own.
 
 import { useEffect, useSyncExternalStore, type ReactNode } from "react";
-import {
-  isFeatureEnabled,
-  loadFeatureFlags,
-  subscribeFeatureFlags,
-} from "@/lib/featureFlags";
+import { isFeatureEnabled, loadFeatureFlags, subscribeFeatureFlags } from "@/lib/featureFlags";
 
 export function FeatureFlagProvider({ children }: { children: ReactNode }) {
   useEffect(() => {

@@ -33,10 +33,7 @@ function hasControlChars(value: string): boolean {
  * through a JavaScript float. Returns null for negative, non-numeric, empty or
  * over-precise inputs.
  */
-export function parseDecimalToSmallest(
-  raw: string,
-  decimals: number,
-): bigint | null {
+export function parseDecimalToSmallest(raw: string, decimals: number): bigint | null {
   if (!Number.isInteger(decimals) || decimals < 0) return null;
   const trimmed = raw.trim();
   if (!/^\d+(?:\.\d+)?$/.test(trimmed)) return null;
@@ -329,11 +326,7 @@ export function decimalPlaces(value: string): number {
 }
 
 /// Parses an integer string only when it is fully inside `[min, max]`.
-export function parseIntegerInRange(
-  value: string,
-  min: number,
-  max: number,
-): number | null {
+export function parseIntegerInRange(value: string, min: number, max: number): number | null {
   const trimmed = stripControlChars(value).trim();
   if (!/^\d+$/.test(trimmed)) return null;
   const parsed = Number(trimmed);

@@ -13,9 +13,8 @@ export default function OfflinePage() {
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Offline — cached grants</h1>
         <p className="mt-2 max-w-2xl text-sm text-neutral-400">
-          This is a read-only copy of grants you have viewed on this device.
-          Actions such as funding, attesting, disputing and releasing are
-          disabled until you reconnect.
+          This is a read-only copy of grants you have viewed on this device. Actions such as
+          funding, attesting, disputing and releasing are disabled until you reconnect.
         </p>
       </div>
       <OfflineGrants />

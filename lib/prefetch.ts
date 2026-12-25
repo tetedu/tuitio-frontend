@@ -28,10 +28,7 @@ export function grantDetailKey(grantId: number): string {
 }
 
 /** Returns a cached value while its TTL is still valid. */
-export function getPrefetched<T>(
-  key: string,
-  now: number = Date.now(),
-): T | undefined {
+export function getPrefetched<T>(key: string, now: number = Date.now()): T | undefined {
   const entry = cache.get(key);
   if (!entry) return undefined;
   if (entry.expiresAt <= now) {

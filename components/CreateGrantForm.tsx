@@ -60,7 +60,9 @@ export function CreateGrantForm() {
       .then((list) => {
         const live = list.filter((i) => i.status === "verified");
         setInstitutions(live);
-        setDraft((d) => (d.institution || live.length === 0 ? d : { ...d, institution: live[0].address }));
+        setDraft((d) =>
+          d.institution || live.length === 0 ? d : { ...d, institution: live[0].address },
+        );
       })
       .catch(() => {
         setInstitutions([]);
@@ -72,8 +74,8 @@ export function CreateGrantForm() {
     return (
       <div className="space-y-3">
         <p className="text-sm text-neutral-400">
-          Connect a Stellar wallet to fund a grant. The wallet must hold the
-          tuition token ({token.name} — {token.symbol}).
+          Connect a Stellar wallet to fund a grant. The wallet must hold the tuition token (
+          {token.name} — {token.symbol}).
         </p>
         <button
           onClick={connect}
@@ -170,8 +172,8 @@ export function CreateGrantForm() {
       <div className="space-y-4">
         <h2 className="text-lg font-medium">Grant submitted</h2>
         <p className="text-sm text-neutral-400">
-          <TokenAmount amount={totalSmallest} metadata={token} /> is moving into
-          escrow for {chosen?.name ?? "the institution"}. It will appear in{" "}
+          <TokenAmount amount={totalSmallest} metadata={token} /> is moving into escrow for{" "}
+          {chosen?.name ?? "the institution"}. It will appear in{" "}
           <a href="/portfolio" className="text-emerald-300 hover:underline">
             My grants
           </a>{" "}
@@ -220,8 +222,8 @@ export function CreateGrantForm() {
         <fieldset className="space-y-3">
           <legend className="text-lg font-medium">Which institution receives the tuition?</legend>
           <p className="text-sm text-neutral-400">
-            Only institutions verified by the registry admin can be named. Funds
-            only ever pay out to the institution&apos;s registered payout address.
+            Only institutions verified by the registry admin can be named. Funds only ever pay out
+            to the institution&apos;s registered payout address.
           </p>
           {institutions === null ? (
             <p className="text-sm text-neutral-400">Loading institutions…</p>
@@ -283,8 +285,8 @@ export function CreateGrantForm() {
               autoFocus
             />
             <p id="beneficiary-help" className={help}>
-              The student can never withdraw the funds — the address only
-              records who the grant is for.
+              The student can never withdraw the funds — the address only records who the grant is
+              for.
             </p>
             <FieldError id="beneficiary-error" message={shownErrors.beneficiary} />
           </div>
@@ -304,8 +306,8 @@ export function CreateGrantForm() {
               aria-describedby="terms-help termsTotal-error"
             />
             <p id="terms-help" className={help}>
-              Each term releases separately: the institution attests the term is
-              complete, then you get a dispute window before the money moves.
+              Each term releases separately: the institution attests the term is complete, then you
+              get a dispute window before the money moves.
             </p>
             <FieldError id="termsTotal-error" message={shownErrors.termsTotal} />
           </div>
@@ -340,8 +342,8 @@ export function CreateGrantForm() {
             </span>{" "}
             ({terms} × <TokenAmount amount={Number(perTermSmallest)} metadata={token} />)
             <p className={help}>
-              The whole amount transfers into escrow when you submit. Unspent
-              terms come back to you if you cancel the grant.
+              The whole amount transfers into escrow when you submit. Unspent terms come back to you
+              if you cancel the grant.
             </p>
           </div>
         </fieldset>
@@ -370,8 +372,8 @@ export function CreateGrantForm() {
             </ReviewRow>
           </dl>
           <p className="text-xs text-neutral-500">
-            Your wallet will ask you to sign one transaction that creates the
-            grant and moves the total into the escrow contract.
+            Your wallet will ask you to sign one transaction that creates the grant and moves the
+            total into the escrow contract.
           </p>
         </section>
       )}

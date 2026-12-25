@@ -6,14 +6,7 @@
 // configured network and the known Tuitio contracts (the security layer added
 // for #134/#135), so multi-wallet support never bypasses those guards.
 
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import {
   getActiveWallet,
   getWallet,
@@ -136,8 +129,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
         return;
       }
       const expectedPassphrase =
-        process.env.NEXT_PUBLIC_NETWORK_PASSPHRASE?.trim() ||
-        "Test SDF Network ; September 2015";
+        process.env.NEXT_PUBLIC_NETWORK_PASSPHRASE?.trim() || "Test SDF Network ; September 2015";
       setWrongNetwork(passphrase !== expectedPassphrase);
     } catch {
       setNetwork(null);

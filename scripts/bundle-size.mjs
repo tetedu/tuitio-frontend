@@ -130,14 +130,10 @@ function evaluate(metrics, baseline, config) {
     }
     if (regression && delta !== null) {
       if (delta > regression.maxIncreaseBytes) {
-        reasons.push(
-          `increase exceeds ${formatBytes(regression.maxIncreaseBytes)}`,
-        );
+        reasons.push(`increase exceeds ${formatBytes(regression.maxIncreaseBytes)}`);
       }
       if (percent !== null && percent > regression.maxIncreasePercent) {
-        reasons.push(
-          `increase exceeds ${regression.maxIncreasePercent}% vs baseline`,
-        );
+        reasons.push(`increase exceeds ${regression.maxIncreasePercent}% vs baseline`);
       }
     }
 
@@ -160,11 +156,7 @@ function evaluate(metrics, baseline, config) {
 }
 
 function buildMarkdown(report, baseline, metrics, config) {
-  const lines = [
-    "<!-- bundle-size-report -->",
-    "## Bundle size report",
-    "",
-  ];
+  const lines = ["<!-- bundle-size-report -->", "## Bundle size report", ""];
   if (baseline) {
     const commit = baseline.commit ? `\`${baseline.commit.slice(0, 12)}\`` : "unknown";
     const date = baseline.date ?? "unknown";

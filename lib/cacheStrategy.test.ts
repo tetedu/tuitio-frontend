@@ -12,16 +12,12 @@ describe("cache header policy", () => {
   it("marks hashed build assets as immutable for a year", () => {
     // Next.js emits this built-in header for /_next/static/*; we do not add a
     // competing rule because Next.js warns on custom rules for that path.
-    expect(CACHE_CONTROL.immutableAsset).toBe(
-      "public, max-age=31536000, immutable",
-    );
+    expect(CACHE_CONTROL.immutableAsset).toBe("public, max-age=31536000, immutable");
     expect(cacheControlFor("/_next/static/:path*")).toBeUndefined();
   });
 
   it("caches HTML at the CDN briefly and always revalidates in the browser", () => {
-    expect(CACHE_CONTROL.html).toBe(
-      "public, max-age=0, s-maxage=30, stale-while-revalidate=60",
-    );
+    expect(CACHE_CONTROL.html).toBe("public, max-age=0, s-maxage=30, stale-while-revalidate=60");
     for (const route of ["/", "/grants/:path*", "/institutions", "/portfolio", "/help/:path*"]) {
       expect(cacheControlFor(route)).toBe(CACHE_CONTROL.html);
     }
@@ -44,8 +40,6 @@ describe("cache header policy", () => {
     const sources = cacheHeaderRules().map((rule) => rule.source);
     expect(sources).not.toContain("/:path*");
     expect(sources.some((source) => source.startsWith("/_next"))).toBe(false);
-    expect(sources.indexOf("/api/stream/:path*")).toBeLessThan(
-      sources.indexOf("/api/:path*"),
-    );
+    expect(sources.indexOf("/api/stream/:path*")).toBeLessThan(sources.indexOf("/api/:path*"));
   });
 });

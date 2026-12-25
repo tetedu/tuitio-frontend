@@ -127,7 +127,10 @@ export function computePortfolioAnalytics(
     cancelledGrants: rows.filter((r) => r.grant.status === "cancelled").length,
     funded: rows.map((r) => ({ token: r.grant.token, amount: String(committed(r.grant)) })),
     released: rows.map((r) => ({ token: r.grant.token, amount: String(releasedAmount(r)) })),
-    escrowed: rows.map((r) => ({ token: r.grant.token, amount: String(Number(r.grant.locked_amount)) })),
+    escrowed: rows.map((r) => ({
+      token: r.grant.token,
+      amount: String(Number(r.grant.locked_amount)),
+    })),
     refunded: rows.map((r) => ({ token: r.grant.token, amount: String(refundedAmount(r)) })),
     termsTotal: rows.reduce((acc, r) => acc + r.grant.terms_total, 0),
     termsReleased: rows.reduce(

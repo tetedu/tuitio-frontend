@@ -26,9 +26,30 @@ vi.mock("./TxResult", () => ({
 vi.mock("@/lib/api", () => ({
   api: {
     institutions: vi.fn().mockResolvedValue([
-      { address: SCHOOL_A, payout: SCHOOL_A, name: "Alpha College", country: "NG", status: "verified", registered_at: 1 },
-      { address: SCHOOL_B, payout: SCHOOL_B, name: "Beta Institute", country: "KE", status: "verified", registered_at: 1 },
-      { address: "GPENDING", payout: "GPENDING", name: "Pending School", country: "GH", status: "pending", registered_at: 1 },
+      {
+        address: SCHOOL_A,
+        payout: SCHOOL_A,
+        name: "Alpha College",
+        country: "NG",
+        status: "verified",
+        registered_at: 1,
+      },
+      {
+        address: SCHOOL_B,
+        payout: SCHOOL_B,
+        name: "Beta Institute",
+        country: "KE",
+        status: "verified",
+        registered_at: 1,
+      },
+      {
+        address: "GPENDING",
+        payout: "GPENDING",
+        name: "Pending School",
+        country: "GH",
+        status: "pending",
+        registered_at: 1,
+      },
     ]),
     grants: vi.fn().mockResolvedValue([]),
   },
@@ -50,7 +71,9 @@ describe("CreateGrantForm wizard", () => {
     await screen.findByText("Alpha College");
     expect(screen.getByText("Beta Institute")).toBeTruthy();
     expect(screen.queryByText("Pending School")).toBeNull();
-    expect((screen.getByRole("radio", { name: /Alpha College/ }) as HTMLInputElement).checked).toBe(true);
+    expect((screen.getByRole("radio", { name: /Alpha College/ }) as HTMLInputElement).checked).toBe(
+      true,
+    );
     expect(screen.getByText("Step 1 of 4")).toBeTruthy();
   });
 
@@ -79,10 +102,14 @@ describe("CreateGrantForm wizard", () => {
     // Step 3, then back to step 2 and step 1: nothing is lost.
     expect(screen.getByText("Step 3 of 4")).toBeTruthy();
     back();
-    expect((screen.getByLabelText("Student address (beneficiary)") as HTMLInputElement).value).toBe(STUDENT);
+    expect((screen.getByLabelText("Student address (beneficiary)") as HTMLInputElement).value).toBe(
+      STUDENT,
+    );
     expect((screen.getByLabelText("Number of terms") as HTMLInputElement).value).toBe("4");
     back();
-    expect((screen.getByRole("radio", { name: /Beta Institute/ }) as HTMLInputElement).checked).toBe(true);
+    expect(
+      (screen.getByRole("radio", { name: /Beta Institute/ }) as HTMLInputElement).checked,
+    ).toBe(true);
     cont();
     cont();
 

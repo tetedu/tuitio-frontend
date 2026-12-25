@@ -1,11 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import {
-  backoffDelay,
-  backoffSchedule,
-  withJitter,
-  retry,
-  DEFAULT_BACKOFF,
-} from "./backoff";
+import { backoffDelay, backoffSchedule, withJitter, retry, DEFAULT_BACKOFF } from "./backoff";
 
 describe("backoffDelay", () => {
   it("grows geometrically from the base by the factor", () => {
@@ -37,9 +31,7 @@ describe("backoffDelay", () => {
 
 describe("backoffSchedule", () => {
   it("lists one delay per retry", () => {
-    expect(backoffSchedule(3, { baseMs: 100, factor: 2, maxMs: 10_000 })).toEqual([
-      100, 200, 400,
-    ]);
+    expect(backoffSchedule(3, { baseMs: 100, factor: 2, maxMs: 10_000 })).toEqual([100, 200, 400]);
   });
 
   it("returns an empty schedule for zero or negative retries", () => {

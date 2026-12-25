@@ -10,10 +10,7 @@ const isProduction = process.env.NODE_ENV === "production";
 Sentry.init({
   dsn: env.sentryDsn,
   environment: env.sentryEnvironment || process.env.NODE_ENV,
-  tracesSampleRate: parseSampleRate(
-    env.sentryTracesSampleRate,
-    isProduction ? 0.1 : 1.0,
-  ),
+  tracesSampleRate: parseSampleRate(env.sentryTracesSampleRate, isProduction ? 0.1 : 1.0),
   integrations: [Sentry.consoleLoggingIntegration({ levels: ["warn", "error"] })],
   // Drop expected failures such as wallet rejections before they leave the app.
   beforeSend(event) {

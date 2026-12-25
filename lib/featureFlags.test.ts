@@ -65,10 +65,9 @@ describe("feature flag system (#151)", () => {
     const flags = await import("./featureFlags");
 
     const loaded = await flags.loadFeatureFlags({ force: true });
-    expect(fetchMock).toHaveBeenCalledWith(
-      "https://flags.example/flags.json",
-      { cache: "no-store" },
-    );
+    expect(fetchMock).toHaveBeenCalledWith("https://flags.example/flags.json", {
+      cache: "no-store",
+    });
     expect(loaded.new_admin).toBe(false);
     expect(flags.isFeatureEnabled("remote_only")).toBe(true);
     expect(flags.isFeatureEnabled("new_admin")).toBe(false);

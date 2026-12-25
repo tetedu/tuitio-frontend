@@ -26,9 +26,7 @@ describe("skeleton loading states (#50)", () => {
   });
 
   it("renders list page skeletons for institutions and grants", () => {
-    const institutions = renderToStaticMarkup(
-      <ListPageSkeleton label="Loading institutions" />,
-    );
+    const institutions = renderToStaticMarkup(<ListPageSkeleton label="Loading institutions" />);
     expect(institutions).toContain('aria-label="Loading institutions"');
     expect(institutions).toContain("animate-pulse");
 

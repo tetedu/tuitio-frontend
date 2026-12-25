@@ -41,10 +41,7 @@ async function installProbe(context: BrowserContext): Promise<void> {
     try {
       new PerformanceObserver((list) => {
         for (const entry of list.getEntries()) {
-          probe.longTaskEndMs = Math.max(
-            probe.longTaskEndMs,
-            entry.startTime + entry.duration,
-          );
+          probe.longTaskEndMs = Math.max(probe.longTaskEndMs, entry.startTime + entry.duration);
         }
       }).observe({ type: "longtask", buffered: true });
     } catch {
@@ -70,8 +67,7 @@ async function measureRoute(page: Page, route: string): Promise<RouteMetrics> {
     const probe = (window as unknown as { __perfProbe?: PerfProbe }).__perfProbe;
     const paints = performance.getEntriesByName("first-contentful-paint");
     const nav = performance.getEntriesByType("navigation")[0] as
-      | PerformanceNavigationTiming
-      | undefined;
+      PerformanceNavigationTiming | undefined;
     const fcp =
       probe?.fcpMs ??
       (paints[0] as PerformanceEntry | undefined)?.startTime ??

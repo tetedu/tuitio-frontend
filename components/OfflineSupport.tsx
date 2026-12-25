@@ -68,9 +68,7 @@ export function ServiceWorkerRegistrar() {
       if (before === 0) return;
       const result = await flushPendingActions();
       if (result.synced > 0 || result.remaining !== before) {
-        window.dispatchEvent(
-          new CustomEvent("tuitio:sync", { detail: { synced: result.synced } }),
-        );
+        window.dispatchEvent(new CustomEvent("tuitio:sync", { detail: { synced: result.synced } }));
       }
       if ("serviceWorker" in navigator) {
         navigator.serviceWorker.controller?.postMessage({ type: "FLUSH_PENDING" });
@@ -111,7 +109,8 @@ export function OfflineIndicator() {
         className="border-b border-amber-500/30 bg-amber-500/10 px-6 py-2 text-center text-sm text-amber-200"
       >
         You&apos;re offline — showing cached grants in read-only mode.
-        {pending > 0 && ` ${pending} pending update${pending === 1 ? "" : "s"} will sync when you reconnect.`}
+        {pending > 0 &&
+          ` ${pending} pending update${pending === 1 ? "" : "s"} will sync when you reconnect.`}
       </div>
     );
   }

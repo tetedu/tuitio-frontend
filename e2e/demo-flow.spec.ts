@@ -134,9 +134,7 @@ test("grant detail shows released and pending terms", async ({ page }) => {
   const grant = grantWithTermStates as Grant;
 
   await page.goto(`/grants/${grant.grant_id}`);
-  await expect(
-    page.getByRole("heading", { name: `Grant #${grant.grant_id}` }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: `Grant #${grant.grant_id}` })).toBeVisible();
   await expect(page.getByText("Released to institution").first()).toBeVisible();
   await expect(page.getByText("Awaiting attestation").first()).toBeVisible();
 });

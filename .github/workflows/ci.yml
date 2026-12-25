@@ -16,7 +16,7 @@ env:
 
 jobs:
   build:
-    name: Lint and build
+    name: Lint, test and build
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -44,8 +44,14 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --prefer-offline
 
+      - name: Check formatting
+        run: pnpm format:check
+
       - name: Lint
         run: pnpm lint
+
+      - name: Type-check
+        run: pnpm typecheck
 
       - name: Test
         run: pnpm test
@@ -107,7 +113,6 @@ jobs:
         with:
           node-version: "22"
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
       - uses: actions/upload-artifact@v4
@@ -116,3 +121,26 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 7
+
+  # Informational Storybook build and Lighthouse CI (#81, #82). Kept as a
+  # separate job, like the e2e smoke, so they never block unrelated PRs: they
+  # run only on manual dispatch or a PR labelled `devtools`.
+  devtools:
+    name: Storybook build and Lighthouse
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'devtools')
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm build-storybook
+      - run: pnpm lighthouse
+        env:
+          LHCI_BUILD_CONTEXT__COMMIT_SHA: ${{ github.sha }}
+          LHCI_BUILD_CONTEXT__CURRENT_BRANCH: ${{ github.head_ref || github.ref_name }}

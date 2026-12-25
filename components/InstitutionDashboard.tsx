@@ -36,9 +36,7 @@ export function InstitutionDashboard() {
   const { address, connect, connecting, wrongNetwork } = useWallet();
   const online = useOnlineStatus();
   const { rows, error, reload } = useRoleGrants("institution", address);
-  const metadataByToken = useTokenMetadataMap(
-    (rows ?? []).map((r) => r.grant.token),
-  );
+  const metadataByToken = useTokenMetadataMap((rows ?? []).map((r) => r.grant.token));
   // null while unknown, false once we know the wallet is not registered.
   const [me, setMe] = useState<Institution | null>(null);
   const [registered, setRegistered] = useState<boolean | null>(null);
@@ -84,9 +82,8 @@ export function InstitutionDashboard() {
           Wrong network — please switch Freighter to &ldquo;Test SDF Network&rdquo;
         </p>
         <p className="mt-2 text-neutral-400">
-          This app only works on the Stellar testnet. Open Freighter, go to
-          Settings, and select &ldquo;Test SDF Network&rdquo;. Write actions are disabled
-          until you switch.
+          This app only works on the Stellar testnet. Open Freighter, go to Settings, and select
+          &ldquo;Test SDF Network&rdquo;. Write actions are disabled until you switch.
         </p>
       </div>
     );
@@ -96,9 +93,7 @@ export function InstitutionDashboard() {
     return (
       <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-6 text-sm">
         <p className="text-amber-300">{t("institution.unregistered")}</p>
-        <p className="mt-2 text-neutral-400">
-          {t("institution.unregisteredHint")}
-        </p>
+        <p className="mt-2 text-neutral-400">{t("institution.unregisteredHint")}</p>
         <Link
           href="/institution/onboard"
           className="mt-4 inline-block rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-800"
@@ -115,10 +110,7 @@ export function InstitutionDashboard() {
     setTxHash(null);
     try {
       // The payout address lives on the registry contract, not the escrow.
-      const client = await registryClient(
-        address,
-        walletSigner(env.networkPassphrase, address),
-      );
+      const client = await registryClient(address, walletSigner(env.networkPassphrase, address));
       const tx = await client.update_payout({
         institution: address,
         new_payout: newPayout,
@@ -127,9 +119,7 @@ export function InstitutionDashboard() {
       const hash = sent.sendTransactionResponse?.hash;
       if (hash) setTxHash(hash);
     } catch (e) {
-      setActionError(
-        e instanceof Error ? e.message : "Transaction failed or was declined.",
-      );
+      setActionError(e instanceof Error ? e.message : "Transaction failed or was declined.");
     } finally {
       setPending(null);
     }
@@ -163,9 +153,7 @@ export function InstitutionDashboard() {
       });
       setPending(null);
     } catch (e) {
-      setActionError(
-        e instanceof Error ? e.message : t("tx.failedOrDeclined"),
-      );
+      setActionError(e instanceof Error ? e.message : t("tx.failedOrDeclined"));
     } finally {
       gate.current.release();
       setPending(null);
@@ -195,8 +183,8 @@ export function InstitutionDashboard() {
     <div className="space-y-6">
       {!online && (
         <p className="rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
-          Offline — showing cached grants in read-only mode. Attestation is disabled
-          until connectivity returns.
+          Offline — showing cached grants in read-only mode. Attestation is disabled until
+          connectivity returns.
         </p>
       )}
       {me && (
@@ -226,54 +214,48 @@ export function InstitutionDashboard() {
             })}
           </p>
           {me.status !== "verified" && (
-            <p className="mt-2 text-xs text-amber-300">
-              {t("institution.unverifiedHint")}
-            </p>
+            <p className="mt-2 text-xs text-amber-300">{t("institution.unverifiedHint")}</p>
           )}
-        {me.status === "verified" && (
-          <div className="mt-4 p-4 rounded-lg border border-neutral-700 bg-neutral-900/50">
-            <h3 className="font-medium text-sm mb-3">Update payout address</h3>
-            <p className="text-xs text-neutral-400 mb-3">
-              Future grants will pay out to this address. Enter a new G-address
-              (starting with G) to update the institution&apos;s payout.
-            </p>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                const input = e.currentTarget.elements.namedItem(
-                  "newPayout",
-                ) as HTMLInputElement;
-                const newPayout = input.value.trim();
-                if (newPayout && /^G[A-Za-z0-9]{56}$/.test(newPayout)) {
-                  updatePayout(newPayout);
-                  input.value = "";
-                } else {
-                  setActionError("Invalid G-address format.");
-                }
-              }}
-            >
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  name="newPayout"
-                  placeholder="G-address..."
-                  required
-                  className="flex-1 rounded-md border border-neutral-700 bg-neutral-900 p-2 text-sm text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-500 "
-                  autoComplete="off"
-                />
-                <button
-                  type="submit"
-                  className="rounded-md bg-emerald-700 px-4 py-2 text-xs font-medium text-white hover:bg-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:opacity-50"
-                >
-                  Update
-                </button>
-              </div>
-              {actionError && (
-                <p className="mt-2 text-sm text-red-400">{actionError}</p>
-              )}
-            </form>
-          </div>
-        )}
+          {me.status === "verified" && (
+            <div className="mt-4 p-4 rounded-lg border border-neutral-700 bg-neutral-900/50">
+              <h3 className="font-medium text-sm mb-3">Update payout address</h3>
+              <p className="text-xs text-neutral-400 mb-3">
+                Future grants will pay out to this address. Enter a new G-address (starting with G)
+                to update the institution&apos;s payout.
+              </p>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const input = e.currentTarget.elements.namedItem("newPayout") as HTMLInputElement;
+                  const newPayout = input.value.trim();
+                  if (newPayout && /^G[A-Za-z0-9]{56}$/.test(newPayout)) {
+                    updatePayout(newPayout);
+                    input.value = "";
+                  } else {
+                    setActionError("Invalid G-address format.");
+                  }
+                }}
+              >
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    name="newPayout"
+                    placeholder="G-address..."
+                    required
+                    className="flex-1 rounded-md border border-neutral-700 bg-neutral-900 p-2 text-sm text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-500 "
+                    autoComplete="off"
+                  />
+                  <button
+                    type="submit"
+                    className="rounded-md bg-emerald-700 px-4 py-2 text-xs font-medium text-white hover:bg-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:opacity-50"
+                  >
+                    Update
+                  </button>
+                </div>
+                {actionError && <p className="mt-2 text-sm text-red-400">{actionError}</p>}
+              </form>
+            </div>
+          )}
         </div>
       )}
 
@@ -310,7 +292,9 @@ export function InstitutionDashboard() {
                 </div>
                 <button
                   onClick={() => attest(r.grant.grant_id, term.term_index)}
-                  disabled={pending !== null || me?.status !== "verified" || wrongNetwork || !online}
+                  disabled={
+                    pending !== null || me?.status !== "verified" || wrongNetwork || !online
+                  }
                   aria-busy={pending === key}
                   className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:opacity-40"
                 >
@@ -329,16 +313,21 @@ export function InstitutionDashboard() {
             const refreshed = await api.grants({ institution: address });
             // Any grant advancing or its term leaving "pending" means the
             // attestation has been indexed.
-            return refreshed.some((g) => {
-              const before = rows.find((r) => r.grant.grant_id === g.grant_id);
-              return before && g.next_term !== before.grant.next_term;
-            }) || (await anyTermAttested(address));
+            return (
+              refreshed.some((g) => {
+                const before = rows.find((r) => r.grant.grant_id === g.grant_id);
+                return before && g.next_term !== before.grant.next_term;
+              }) || (await anyTermAttested(address))
+            );
           }}
           onIndexed={reload}
         />
       )}
-      {actionError &&
-        <p role="alert" className="text-sm text-red-400">{actionError}</p>}
+      {actionError && (
+        <p role="alert" className="text-sm text-red-400">
+          {actionError}
+        </p>
+      )}
       <TxStatusLive
         message={
           pending !== null

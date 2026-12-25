@@ -12,10 +12,7 @@ import { buildRootMetadata } from "@/lib/metadata";
 import { AnalyticsProvider } from "@/components/AnalyticsProvider";
 import { FeatureFlagProvider } from "@/components/FeatureFlagProvider";
 import { TestnetBanner } from "@/components/TestnetBanner";
-import {
-  OfflineIndicator,
-  ServiceWorkerRegistrar,
-} from "@/components/OfflineSupport";
+import { OfflineIndicator, ServiceWorkerRegistrar } from "@/components/OfflineSupport";
 import { siteUrl } from "@/lib/brand";
 import { locale, t } from "@/lib/i18n";
 
@@ -58,11 +55,12 @@ export const viewport: Viewport = {
   themeColor: "#0a0a0a",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang={locale} className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+    <html
+      lang={locale}
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+    >
       <body className="min-h-full bg-neutral-950 text-neutral-100">
         <WalletProvider>
           <FeatureFlagProvider>

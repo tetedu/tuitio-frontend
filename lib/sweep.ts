@@ -27,11 +27,7 @@ export interface SweepSummary {
 
 /// True when a grant is active and its next unsettled term is attested with a
 /// dispute window that has already closed (`release_after <= nowSec`).
-export function isGrantDue(
-  grant: Grant,
-  terms: readonly Term[],
-  nowSec: number,
-): boolean {
+export function isGrantDue(grant: Grant, terms: readonly Term[], nowSec: number): boolean {
   if (grant.status !== "active") return false;
   if (grant.next_term < 0 || grant.next_term >= grant.terms_total) return false;
 
@@ -43,10 +39,7 @@ export function isGrantDue(
 
 /// Returns unique grant IDs whose current term can be released right now,
 /// preserving the order in which grants were supplied.
-export function dueGrantIds(
-  entries: readonly GrantTermsEntry[],
-  nowSec: number,
-): number[] {
+export function dueGrantIds(entries: readonly GrantTermsEntry[], nowSec: number): number[] {
   const seen = new Set<number>();
   const due: number[] = [];
 
@@ -126,9 +119,7 @@ export function unwrapSweepCount(raw: unknown): number {
 }
 
 /// Aggregates settled versus skipped counts across one or more `sweep` batches.
-export function summarizeSweepBatches(
-  batches: readonly SweepBatchOutcome[],
-): SweepSummary {
+export function summarizeSweepBatches(batches: readonly SweepBatchOutcome[]): SweepSummary {
   let requested = 0;
   let settled = 0;
   let skipped = 0;

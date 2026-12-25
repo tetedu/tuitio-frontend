@@ -11,9 +11,7 @@ import { serverTimeoutMs } from "@/lib/api";
 import { CACHE_CONTROL } from "@/lib/cacheStrategy";
 
 const backendBase = () =>
-  process.env.API_URL?.trim() ||
-  process.env.NEXT_PUBLIC_API_URL?.trim() ||
-  "http://127.0.0.1:8080";
+  process.env.API_URL?.trim() || process.env.NEXT_PUBLIC_API_URL?.trim() || "http://127.0.0.1:8080";
 
 async function forward(target: string, init: RequestInit = {}) {
   try {
@@ -40,10 +38,7 @@ async function forward(target: string, init: RequestInit = {}) {
   }
 }
 
-export async function GET(
-  req: NextRequest,
-  { params }: { params: Promise<{ path: string[] }> },
-) {
+export async function GET(req: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
   const { path } = await params;
   const target = `${backendBase()}/api/${path.join("/")}${req.nextUrl.search}`;
   return forward(target);
@@ -54,10 +49,7 @@ export async function GET(
 const WRITABLE_PATH = /^grants\/\d+\/messages$/;
 const MAX_BODY_BYTES = 32 * 1024;
 
-export async function POST(
-  req: NextRequest,
-  { params }: { params: Promise<{ path: string[] }> },
-) {
+export async function POST(req: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
   const path = (await params).path.join("/");
   if (!WRITABLE_PATH.test(path)) {
     return NextResponse.json({ error: "method not allowed" }, { status: 405 });

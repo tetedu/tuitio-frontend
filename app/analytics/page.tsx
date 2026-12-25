@@ -8,8 +8,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Analytics — Tuitio",
-  description:
-    "Releases, disputes, and refunds over time across every grant on the network.",
+  description: "Releases, disputes, and refunds over time across every grant on the network.",
 };
 
 const WINDOW_DAYS = 30;
@@ -38,8 +37,7 @@ export default async function AnalyticsPage() {
   const stats = statsResult.ok ? statsResult.data : null;
   const series = buildDailySeries(activity, { days: WINDOW_DAYS });
   const windowTotals = sumSeries(series);
-  const hasEvents =
-    windowTotals.released + windowTotals.disputed + windowTotals.refunded > 0;
+  const hasEvents = windowTotals.released + windowTotals.disputed + windowTotals.refunded > 0;
 
   return (
     <div className="space-y-8">
@@ -73,9 +71,8 @@ function Header() {
     <div>
       <h1 className="text-2xl font-semibold tracking-tight">Analytics</h1>
       <p className="mt-2 max-w-2xl text-sm text-neutral-400">
-        How escrowed funds have moved over time — terms released to institutions,
-        disputes raised by sponsors, and refunds returned — across every grant on
-        the network.
+        How escrowed funds have moved over time — terms released to institutions, disputes raised by
+        sponsors, and refunds returned — across every grant on the network.
       </p>
     </div>
   );

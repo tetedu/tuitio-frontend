@@ -1,6 +1,14 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { cacheGrantDetail, cacheRoleGrants, clearOfflineCache, getCachedGrantDetail, getCachedRoleGrants, listCachedGrants, OFFLINE_CACHE_KEY } from "./offlineCache";
+import {
+  cacheGrantDetail,
+  cacheRoleGrants,
+  clearOfflineCache,
+  getCachedGrantDetail,
+  getCachedRoleGrants,
+  listCachedGrants,
+  OFFLINE_CACHE_KEY,
+} from "./offlineCache";
 import type { Grant, Institution, Term } from "./api";
 
 const grant = (id = 1): Grant => ({

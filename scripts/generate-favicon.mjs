@@ -75,4 +75,7 @@ sizes.forEach((size, i) => {
   directory.writeUInt32LE(offset, at + 12);
   offset += images[i].length;
 });
-writeFileSync(new URL("../app/favicon.ico", import.meta.url), Buffer.concat([directory, ...images]));
+writeFileSync(
+  new URL("../app/favicon.ico", import.meta.url),
+  Buffer.concat([directory, ...images]),
+);

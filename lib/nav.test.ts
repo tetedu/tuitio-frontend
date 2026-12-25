@@ -1,12 +1,6 @@
 import { describe, it, expect } from "vitest";
 import type { Grant } from "./api";
-import {
-  NAV_ITEMS,
-  visibleNavItems,
-  deriveRoles,
-  detectRoles,
-  type Role,
-} from "./nav";
+import { NAV_ITEMS, visibleNavItems, deriveRoles, detectRoles, type Role } from "./nav";
 
 const roles = (...r: Role[]) => new Set<Role>(r);
 const labels = (items: { label: string }[]) => items.map((i) => i.label);
@@ -94,21 +88,21 @@ describe("deriveRoles", () => {
   });
 
   it("marks a wallet that has funded at least one grant a sponsor", () => {
-    expect(
-      deriveRoles({ isAdmin: false, isInstitution: false, sponsorGrantCount: 1 }),
-    ).toEqual(roles("sponsor"));
+    expect(deriveRoles({ isAdmin: false, isInstitution: false, sponsorGrantCount: 1 })).toEqual(
+      roles("sponsor"),
+    );
   });
 
   it("does not mark a sponsor when the grant count is zero", () => {
-    expect(
-      deriveRoles({ isAdmin: false, isInstitution: true, sponsorGrantCount: 0 }),
-    ).toEqual(roles("institution"));
+    expect(deriveRoles({ isAdmin: false, isInstitution: true, sponsorGrantCount: 0 })).toEqual(
+      roles("institution"),
+    );
   });
 
   it("combines every matching role", () => {
-    expect(
-      deriveRoles({ isAdmin: true, isInstitution: true, sponsorGrantCount: 3 }),
-    ).toEqual(roles("sponsor", "institution", "admin"));
+    expect(deriveRoles({ isAdmin: true, isInstitution: true, sponsorGrantCount: 3 })).toEqual(
+      roles("sponsor", "institution", "admin"),
+    );
   });
 });
 

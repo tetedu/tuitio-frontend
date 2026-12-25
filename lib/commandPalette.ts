@@ -125,8 +125,7 @@ export function fuzzyScore(query: string, candidate: string): number | null {
 
   const index = c.indexOf(q);
   if (index !== -1) {
-    const boundary =
-      index === 0 || /[\s#/_-]/.test(c[index - 1]) ? 120 : 0;
+    const boundary = index === 0 || /[\s#/_-]/.test(c[index - 1]) ? 120 : 0;
     return 800 + boundary - index * 2 - (c.length - q.length) * 0.1;
   }
 
@@ -159,8 +158,8 @@ export function commandScore(query: string, entry: CommandEntry): number | null 
   const q = normalize(query);
   if (!q) return 0;
 
-  const fields = [entry.label, entry.keywords, entry.description].filter(
-    (field): field is string => Boolean(field),
+  const fields = [entry.label, entry.keywords, entry.description].filter((field): field is string =>
+    Boolean(field),
   );
   const tokens = q.split(/\s+/).filter(Boolean);
   let total = 0;
@@ -185,8 +184,7 @@ export function filterCommands(entries: CommandEntry[], query: string): CommandE
   return entries
     .map((entry, index) => ({ entry, index, score: commandScore(q, entry) }))
     .filter(
-      (item): item is { entry: CommandEntry; index: number; score: number } =>
-        item.score !== null,
+      (item): item is { entry: CommandEntry; index: number; score: number } => item.score !== null,
     )
     .sort(
       (a, b) =>

@@ -42,9 +42,7 @@ describe("GET /api/[...path] proxy route", () => {
     );
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type")).toBe("application/json");
-    expect(res.headers.get("cache-control")).toBe(
-      "no-store, max-age=0, must-revalidate",
-    );
+    expect(res.headers.get("cache-control")).toBe("no-store, max-age=0, must-revalidate");
     expect(await res.json()).toEqual({ items: [{ grant_id: 1 }] });
   });
 
@@ -77,9 +75,7 @@ describe("GET /api/[...path] proxy route", () => {
   });
 
   it("returns 502 when the backend fetch times out", async () => {
-    fetchMock.mockRejectedValue(
-      new DOMException("The operation timed out.", "TimeoutError"),
-    );
+    fetchMock.mockRejectedValue(new DOMException("The operation timed out.", "TimeoutError"));
 
     const res = await GET(request("/api/stats"), params("stats"));
 

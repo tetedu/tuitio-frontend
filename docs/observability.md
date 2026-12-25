@@ -8,12 +8,12 @@ and edge runtime (`sentry.edge.config.ts`).
 
 Environment variables:
 
-| Variable | Purpose |
-| --- | --- |
-| `NEXT_PUBLIC_SENTRY_DSN` | Project DSN. Empty disables reporting. |
-| `NEXT_PUBLIC_SENTRY_ENVIRONMENT` / `SENTRY_ENVIRONMENT` | Environment label (`production`, `preview`, …). |
-| `NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE` | Trace sample rate in `[0, 1]`. Defaults to `0.1` in production, `1.0` elsewhere. |
-| `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN` | Source-map upload during `next build`. Without them the build still succeeds and upload is skipped. |
+| Variable                                                | Purpose                                                                                             |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SENTRY_DSN`                                | Project DSN. Empty disables reporting.                                                              |
+| `NEXT_PUBLIC_SENTRY_ENVIRONMENT` / `SENTRY_ENVIRONMENT` | Environment label (`production`, `preview`, …).                                                     |
+| `NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE`                 | Trace sample rate in `[0, 1]`. Defaults to `0.1` in production, `1.0` elsewhere.                    |
+| `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN`     | Source-map upload during `next build`. Without them the build still succeeds and upload is skipped. |
 
 Source maps are uploaded during the build by `withSentryConfig` in
 `next.config.ts`, then deleted from the build output. Stack traces in Sentry
@@ -37,10 +37,10 @@ cookies, no cross-site identifiers, and no personal data. Calls are no-ops when
 `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` is empty or when the browser sends Do Not Track
 or Global Privacy Control.
 
-| Variable | Purpose |
-| --- | --- |
+| Variable                       | Purpose                                                        |
+| ------------------------------ | -------------------------------------------------------------- |
 | `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` | Site domain registered in Plausible. Empty disables analytics. |
-| `NEXT_PUBLIC_PLAUSIBLE_HOST` | Plausible host, default `https://plausible.io`. |
+| `NEXT_PUBLIC_PLAUSIBLE_HOST`   | Plausible host, default `https://plausible.io`.                |
 
 Tracked events: `page_view` (on every route change), `wallet_connect` /
 `wallet_connect_failed`, `grant_create` / `grant_create_failed`, `attestation`

@@ -1,0 +1,12 @@
+node_modules
+.next
+out
+build
+coverage
+storybook-static
+pnpm-lock.yaml
+package-lock.json
+next-env.d.ts
+public
+.freebuff
+*.tsbuildinfo

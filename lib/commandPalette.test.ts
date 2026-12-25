@@ -87,9 +87,7 @@ describe("command palette search", () => {
 
   it("finds static pages and actions", () => {
     expect(filterCommands(entries, "fund grant").map((e) => e.href)).toContain("/sponsor");
-    expect(filterCommands(entries, "copy link").map((e) => e.actionId)).toContain(
-      "copy-link",
-    );
+    expect(filterCommands(entries, "copy link").map((e) => e.actionId)).toContain("copy-link");
   });
 
   it("returns no results for an unrelated query", () => {

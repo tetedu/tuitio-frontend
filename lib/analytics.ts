@@ -53,9 +53,7 @@ export function buildDailySeries(
   const buckets: DailyCounts[] = [];
   const byKey = new Map<string, DailyCounts>();
   for (let i = days - 1; i >= 0; i--) {
-    const day = new Date(
-      Date.UTC(end.getUTCFullYear(), end.getUTCMonth(), end.getUTCDate() - i),
-    );
+    const day = new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth(), end.getUTCDate() - i));
     const bucket: DailyCounts = {
       date: toDateKey(day),
       released: 0,

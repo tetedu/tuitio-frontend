@@ -55,8 +55,8 @@ export function SponsorSettlementAlert() {
         {grants}
       </span>
       <span>
-        {grants === 1 ? "One of your grants has" : `${grants} of your ${noun} have`} a
-        term ready to release.
+        {grants === 1 ? "One of your grants has" : `${grants} of your ${noun} have`} a term ready to
+        release.
       </span>
       <span className="text-emerald-300/80 underline-offset-2 hover:underline">
         View your portfolio →

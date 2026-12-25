@@ -249,7 +249,8 @@ export const en = {
 
   "help.title": "Help and FAQ",
   "help.description": "How Tuitio's escrow, attestation, dispute windows and roles work.",
-  "help.intro": "Tuition money is held by a smart contract and paid out one term at a time. This page explains who can do what, and when.",
+  "help.intro":
+    "Tuition money is held by a smart contract and paid out one term at a time. This page explains who can do what, and when.",
   "help.rolesTitle": "Who does what?",
   "help.role.sponsor.name": "Sponsor",
   "help.role.sponsor.body":

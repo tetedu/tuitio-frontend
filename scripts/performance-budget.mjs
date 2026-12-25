@@ -131,11 +131,8 @@ export function formatBudgetReport(report) {
         : row.unit === "bytes"
           ? formatBytes(row.actual)
           : `${Math.round(row.actual)} ms`;
-    const limit =
-      row.unit === "bytes" ? formatBytes(row.limit) : `${Math.round(row.limit)} ms`;
-    lines.push(
-      `| ${row.label} | ${measured} | ${limit} | ${row.passed ? "✅ pass" : "❌ fail"} |`,
-    );
+    const limit = row.unit === "bytes" ? formatBytes(row.limit) : `${Math.round(row.limit)} ms`;
+    lines.push(`| ${row.label} | ${measured} | ${limit} | ${row.passed ? "✅ pass" : "❌ fail"} |`);
   }
   lines.push("");
   if (report.failures.length > 0) {
@@ -173,7 +170,9 @@ export async function measureBundle(root = ROOT) {
   const nextStatic = path.join(root, ".next", "static");
   const nextChunks = path.join(nextStatic, "chunks");
   if (!existsSync(nextStatic)) {
-    throw new Error(".next/static not found. Run `pnpm build` before checking performance budgets.");
+    throw new Error(
+      ".next/static not found. Run `pnpm build` before checking performance budgets.",
+    );
   }
   const jsFiles = await walk(nextChunks, (file) => file.endsWith(".js"));
   const cssFiles = await walk(nextStatic, (file) => file.endsWith(".css"));

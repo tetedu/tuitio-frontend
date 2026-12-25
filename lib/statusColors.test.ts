@@ -23,9 +23,7 @@ function palette(selector: string): Map<string, string> {
   const css = read("app/globals.css");
   const blocks = css.split("}").filter((block) => block.includes(`${selector} {`));
   const entries = blocks.flatMap((block) =>
-    [...block.matchAll(/--status-([\w-]+):\s*(#[0-9a-f]{6});/g)].map(
-      (m) => [m[1], m[2]] as const,
-    ),
+    [...block.matchAll(/--status-([\w-]+):\s*(#[0-9a-f]{6});/g)].map((m) => [m[1], m[2]] as const),
   );
   return new Map(entries);
 }

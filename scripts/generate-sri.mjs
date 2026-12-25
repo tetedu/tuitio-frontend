@@ -48,7 +48,7 @@ async function readConfig(configPath) {
   }
   const parsed = JSON.parse(raw);
   if (!parsed || !Array.isArray(parsed.assets)) {
-    throw new Error("sri.config.json must contain an \"assets\" array");
+    throw new Error('sri.config.json must contain an "assets" array');
   }
   return parsed.assets.map((entry) => {
     if (typeof entry === "string") return { url: entry };
@@ -99,9 +99,7 @@ async function main() {
       throw new Error(`Failed to fetch ${url} for SRI hashing: ${error}`);
     }
     if (!response.ok) {
-      throw new Error(
-        `Failed to fetch ${url} for SRI hashing: HTTP ${response.status}`,
-      );
+      throw new Error(`Failed to fetch ${url} for SRI hashing: HTTP ${response.status}`);
     }
     const content = new Uint8Array(await response.arrayBuffer());
     manifest[url] = sriHash(content);
@@ -115,9 +113,7 @@ async function main() {
   const missingIntegrity = discovered.filter((asset) => !asset.hasIntegrity);
   if (missingIntegrity.length > 0) {
     for (const asset of missingIntegrity) {
-      console.error(
-        `External ${asset.kind} without integrity in ${asset.file}: ${asset.url}`,
-      );
+      console.error(`External ${asset.kind} without integrity in ${asset.file}: ${asset.url}`);
     }
     console.error(
       "Add integrity={sriFor(url)} from @/lib/sri (or an explicit integrity attribute) before building.",

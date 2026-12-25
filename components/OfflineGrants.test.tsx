@@ -63,8 +63,6 @@ describe("offline grant viewing (#141)", () => {
 
   it("explains when nothing has been cached yet", async () => {
     render(<OfflineGrants />);
-    await waitFor(() =>
-      expect(screen.getByText(/No grants have been cached/)).toBeTruthy(),
-    );
+    await waitFor(() => expect(screen.getByText(/No grants have been cached/)).toBeTruthy());
   });
 });

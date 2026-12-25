@@ -123,9 +123,7 @@ describe("key page markup snapshots", () => {
   });
 
   it("grant detail", async () => {
-    const html = await renderPage(
-      await GrantDetail({ params: Promise.resolve({ id: "7" }) }),
-    );
+    const html = await renderPage(await GrantDetail({ params: Promise.resolve({ id: "7" }) }));
     expect(html).toMatchSnapshot();
   });
 

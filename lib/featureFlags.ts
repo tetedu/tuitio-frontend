@@ -106,9 +106,7 @@ export function parseFeatureFlags(raw: string | undefined): FeatureFlagMap {
 
 function normalizeRemotePayload(body: unknown): FeatureFlagMap {
   const source =
-    body && typeof body === "object" && "flags" in body
-      ? (body as { flags: unknown }).flags
-      : body;
+    body && typeof body === "object" && "flags" in body ? (body as { flags: unknown }).flags : body;
   if (!source || typeof source !== "object" || Array.isArray(source)) return {};
   return source as FeatureFlagMap;
 }
@@ -160,11 +158,7 @@ export function isFeatureEnabled(flag: string, userId?: string): boolean {
  * disabled for this user. Flag-level variant weights (if any) override the
  * experiment definition's equal weights.
  */
-export function getFlagVariant(
-  flag: string,
-  variantIds: string[],
-  userId?: string,
-): string | null {
+export function getFlagVariant(flag: string, variantIds: string[], userId?: string): string | null {
   if (variantIds.length === 0) return null;
   if (!isFeatureEnabled(flag, userId)) return null;
   const id = userId ?? getAnonymousId();
@@ -220,10 +214,7 @@ function readCachedRemote(): { flags: FeatureFlagMap; fetchedAt: number } | null
 function writeCachedRemote(flags: FeatureFlagMap, fetchedAt: number): void {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(
-      REMOTE_CACHE_KEY,
-      JSON.stringify({ flags, fetchedAt }),
-    );
+    window.localStorage.setItem(REMOTE_CACHE_KEY, JSON.stringify({ flags, fetchedAt }));
   } catch {
     // Storage may be unavailable (private mode); flags still live in memory.
   }

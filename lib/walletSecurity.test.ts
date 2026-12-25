@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  Account,
-  Networks,
-  Operation,
-  TransactionBuilder,
-} from "@stellar/stellar-sdk";
+import { Account, Networks, Operation, TransactionBuilder } from "@stellar/stellar-sdk";
 import {
   WalletSecurityError,
   assertNetworkMatches,
@@ -36,38 +31,32 @@ function buildInvokeXdr(contract: string, source = ADDRESS): string {
 
 describe("network matching", () => {
   it("accepts the configured passphrase and rejects mismatches or missing data", () => {
-    expect(() =>
-      assertNetworkMatches(Networks.TESTNET, Networks.TESTNET),
-    ).not.toThrow();
-    expect(() =>
-      assertNetworkMatches(Networks.PUBLIC, Networks.TESTNET),
-    ).toThrow(/Network mismatch/);
-    expect(() => assertNetworkMatches(undefined, Networks.TESTNET)).toThrow(
-      WalletSecurityError,
+    expect(() => assertNetworkMatches(Networks.TESTNET, Networks.TESTNET)).not.toThrow();
+    expect(() => assertNetworkMatches(Networks.PUBLIC, Networks.TESTNET)).toThrow(
+      /Network mismatch/,
     );
+    expect(() => assertNetworkMatches(undefined, Networks.TESTNET)).toThrow(WalletSecurityError);
   });
 });
 
 describe("signing request inspection", () => {
   it("accepts an invoke transaction from the connected address to an allowed contract", () => {
     const xdr = buildInvokeXdr(ESCROW);
-    expect(() =>
-      assertSigningRequest(xdr, Networks.TESTNET, ADDRESS, [ESCROW]),
-    ).not.toThrow();
+    expect(() => assertSigningRequest(xdr, Networks.TESTNET, ADDRESS, [ESCROW])).not.toThrow();
   });
 
   it("rejects a transaction from another source account", () => {
     const xdr = buildInvokeXdr(ESCROW, OTHER_ADDRESS);
-    expect(() =>
-      assertSigningRequest(xdr, Networks.TESTNET, ADDRESS, [ESCROW]),
-    ).toThrow(/source does not match/);
+    expect(() => assertSigningRequest(xdr, Networks.TESTNET, ADDRESS, [ESCROW])).toThrow(
+      /source does not match/,
+    );
   });
 
   it("rejects a transaction targeting an unknown contract", () => {
     const xdr = buildInvokeXdr(OTHER_CONTRACT);
-    expect(() =>
-      assertSigningRequest(xdr, Networks.TESTNET, ADDRESS, [ESCROW]),
-    ).toThrow(/unrecognised contract/);
+    expect(() => assertSigningRequest(xdr, Networks.TESTNET, ADDRESS, [ESCROW])).toThrow(
+      /unrecognised contract/,
+    );
   });
 
   it("rejects non-contract operations and invalid XDR", () => {
@@ -79,34 +68,28 @@ describe("signing request inspection", () => {
       .addOperation(Operation.bumpSequence({ bumpTo: "2" }))
       .setTimeout(30)
       .build();
-    expect(() =>
-      assertSigningRequest(tx.toXDR(), Networks.TESTNET, ADDRESS, [ESCROW]),
-    ).toThrow(/unexpected operation/);
-    expect(() =>
-      assertSigningRequest("not-an-xdr", Networks.TESTNET, ADDRESS, [ESCROW]),
-    ).toThrow(/could not be decoded/);
+    expect(() => assertSigningRequest(tx.toXDR(), Networks.TESTNET, ADDRESS, [ESCROW])).toThrow(
+      /unexpected operation/,
+    );
+    expect(() => assertSigningRequest("not-an-xdr", Networks.TESTNET, ADDRESS, [ESCROW])).toThrow(
+      /could not be decoded/,
+    );
   });
 });
 
 describe("signer response validation", () => {
   it("accepts a signed XDR from the connected signer", () => {
     expect(() =>
-      assertSignerResult(
-        { signedTxXdr: "AAAA", signerAddress: ADDRESS },
-        ADDRESS,
-      ),
+      assertSignerResult({ signedTxXdr: "AAAA", signerAddress: ADDRESS }, ADDRESS),
     ).not.toThrow();
   });
 
   it("rejects missing signatures, errors, and a different signer", () => {
+    expect(() => assertSignerResult({ signedTxXdr: "", signerAddress: ADDRESS }, ADDRESS)).toThrow(
+      /declined/,
+    );
     expect(() =>
-      assertSignerResult({ signedTxXdr: "", signerAddress: ADDRESS }, ADDRESS),
-    ).toThrow(/declined/);
-    expect(() =>
-      assertSignerResult(
-        { signedTxXdr: "AAAA", signerAddress: OTHER_ADDRESS },
-        ADDRESS,
-      ),
+      assertSignerResult({ signedTxXdr: "AAAA", signerAddress: OTHER_ADDRESS }, ADDRESS),
     ).toThrow(/does not match/);
     expect(() =>
       assertSignerResult(

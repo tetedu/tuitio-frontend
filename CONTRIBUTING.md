@@ -10,10 +10,13 @@ a share of the wave's reward pool.
 Stack: TypeScript / Next.js 16 / Tailwind 4 (pnpm).
 
 ```bash
-pnpm lint && pnpm build
+pnpm format:check && pnpm lint && pnpm typecheck && pnpm test
+pnpm build && pnpm build-storybook
 ```
 
-All three checks must pass before a PR is reviewable.
+All checks must pass before a PR is reviewable. Run `pnpm format` to fix
+formatting. Add or update stories in `components/*.stories.tsx` when you change
+a component's states, and review them with `pnpm storybook`.
 
 ## Workflow
 

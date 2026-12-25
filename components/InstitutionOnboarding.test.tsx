@@ -96,8 +96,8 @@ describe("InstitutionOnboarding", () => {
     await screen.findByText("Step 3 of 4");
     fireEvent.click(screen.getByRole("button", { name: "I understand" }));
     expect(screen.getByText(/registered and awaiting verification/)).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Go to institution dashboard" }).getAttribute("href")).toBe(
-      "/institution",
-    );
+    expect(
+      screen.getByRole("link", { name: "Go to institution dashboard" }).getAttribute("href"),
+    ).toBe("/institution");
   });
 });

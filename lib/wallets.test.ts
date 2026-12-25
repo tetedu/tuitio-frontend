@@ -83,7 +83,10 @@ describe("adapters", () => {
     expect(await xbull.connect()).toBe("GXBULL");
     expect(sdk.connect).toHaveBeenCalledWith({ canRequestPublicKey: true, canRequestSign: true });
     expect(
-      await xbull.signTransaction("xdr", { networkPassphrase: Networks.TESTNET, address: "GXBULL" }),
+      await xbull.signTransaction("xdr", {
+        networkPassphrase: Networks.TESTNET,
+        address: "GXBULL",
+      }),
     ).toBe("signed-xdr");
     expect(sdk.signXDR).toHaveBeenCalledWith("xdr", {
       network: Networks.TESTNET,

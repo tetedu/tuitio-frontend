@@ -17,7 +17,9 @@ describe("TermsTimeline (#113)", () => {
   it("labels and marks every status, and counts released terms", () => {
     render(
       <TermsTimeline
-        terms={["released", "attested", "disputed", "pending", "refunded"].map((s, i) => term(i, s))}
+        terms={["released", "attested", "disputed", "pending", "refunded"].map((s, i) =>
+          term(i, s),
+        )}
         currentTerm={1}
       />,
     );
@@ -41,9 +43,7 @@ describe("TermsTimeline (#113)", () => {
   });
 
   it("rings only the marker whose status changed", () => {
-    const { rerender } = render(
-      <TermsTimeline terms={[term(0, "pending"), term(1, "pending")]} />,
-    );
+    const { rerender } = render(<TermsTimeline terms={[term(0, "pending"), term(1, "pending")]} />);
     expect(screen.queryByTestId("milestone-ring")).toBeNull();
 
     rerender(<TermsTimeline terms={[term(0, "attested"), term(1, "pending")]} />);

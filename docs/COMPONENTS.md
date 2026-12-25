@@ -16,35 +16,35 @@ Conventions:
 
 ## Summary
 
-| Component | Type | Purpose |
-|---|---|---|
-| `ActivityFeed` | Client | Renders a list of indexed activity rows |
-| `AdminPanel` | Client | Dispute resolution for the escrow admin |
-| `BackendStatus` | Client | Shows a "waking up" notice while the backend is unreachable |
-| `CopyButton` | Client | Copies a value to the clipboard with confirmation |
-| `CreateGrantForm` | Client | Sponsor form to fund a new grant |
-| `DisputeWindow` | Client | Live countdown to the end of a dispute window |
-| `GrantActions` | Client | Role-gated actions on the current term |
-| `GrantRow` | Server | Fetches token metadata and renders `GrantRowView` |
-| `GrantRowView` | Presentational | Grant row with amount, term count, sponsor, escrow |
-| `GrantsList` | Client | Filterable, sortable, searchable grant list |
-| `InstitutionDashboard` | Client | Institution view: status, owed totals, attest actions |
-| `InstitutionsList` | Client | Searchable list of registered institutions |
-| `KeyboardShortcuts` | Client | Global G-chords, `?` help overlay, and accessible shortcut trigger |
-| `LiveActivityFeed` | Client | SSE-backed live wrapper around `ActivityFeed` |
-| `RoleGrants` | Client hook + components | Shared sponsor/institution grant loading and cards |
-| `SearchInput` | Client | Controlled search input |
-| `SettlementQueue` | Server | Lists due terms and mounts `SweepDueButton` |
-| `SponsorPortfolio` | Client | Sponsor totals, open claims, and grant search |
-| `StatCard` | Presentational | Label and numeric value card |
-| `SweepDueButton` | Client | Batched permissionless settlement of due terms |
-| `TermsTimeline` | Presentational | Ordered term status timeline |
-| `TokenAmount` / `TokenLogo` / `TokenSymbol` | Presentational | Shared token logo, symbol, and formatted amount |
-| `TxResult` | Client | Transaction hash link, copy, and indexer confirmation status |
-| `WalletButton` | Client | Connect button or connected address badge |
-| `WalletProvider` | Client context | Holds the connected wallet address and signer helpers |
-| `useActivityStream` | Client hook | SSE subscription with reconnect and merge |
-| `useTokenMetadata` / `useTokenMetadataMap` | Client hooks | Resolve token metadata with fallback |
+| Component                                   | Type                     | Purpose                                                            |
+| ------------------------------------------- | ------------------------ | ------------------------------------------------------------------ |
+| `ActivityFeed`                              | Client                   | Renders a list of indexed activity rows                            |
+| `AdminPanel`                                | Client                   | Dispute resolution for the escrow admin                            |
+| `BackendStatus`                             | Client                   | Shows a "waking up" notice while the backend is unreachable        |
+| `CopyButton`                                | Client                   | Copies a value to the clipboard with confirmation                  |
+| `CreateGrantForm`                           | Client                   | Sponsor form to fund a new grant                                   |
+| `DisputeWindow`                             | Client                   | Live countdown to the end of a dispute window                      |
+| `GrantActions`                              | Client                   | Role-gated actions on the current term                             |
+| `GrantRow`                                  | Server                   | Fetches token metadata and renders `GrantRowView`                  |
+| `GrantRowView`                              | Presentational           | Grant row with amount, term count, sponsor, escrow                 |
+| `GrantsList`                                | Client                   | Filterable, sortable, searchable grant list                        |
+| `InstitutionDashboard`                      | Client                   | Institution view: status, owed totals, attest actions              |
+| `InstitutionsList`                          | Client                   | Searchable list of registered institutions                         |
+| `KeyboardShortcuts`                         | Client                   | Global G-chords, `?` help overlay, and accessible shortcut trigger |
+| `LiveActivityFeed`                          | Client                   | SSE-backed live wrapper around `ActivityFeed`                      |
+| `RoleGrants`                                | Client hook + components | Shared sponsor/institution grant loading and cards                 |
+| `SearchInput`                               | Client                   | Controlled search input                                            |
+| `SettlementQueue`                           | Server                   | Lists due terms and mounts `SweepDueButton`                        |
+| `SponsorPortfolio`                          | Client                   | Sponsor totals, open claims, and grant search                      |
+| `StatCard`                                  | Presentational           | Label and numeric value card                                       |
+| `SweepDueButton`                            | Client                   | Batched permissionless settlement of due terms                     |
+| `TermsTimeline`                             | Presentational           | Ordered term status timeline                                       |
+| `TokenAmount` / `TokenLogo` / `TokenSymbol` | Presentational           | Shared token logo, symbol, and formatted amount                    |
+| `TxResult`                                  | Client                   | Transaction hash link, copy, and indexer confirmation status       |
+| `WalletButton`                              | Client                   | Connect button or connected address badge                          |
+| `WalletProvider`                            | Client context           | Holds the connected wallet address and signer helpers              |
+| `useActivityStream`                         | Client hook              | SSE subscription with reconnect and merge                          |
+| `useTokenMetadata` / `useTokenMetadataMap`  | Client hooks             | Resolve token metadata with fallback                               |
 
 ---
 
@@ -57,8 +57,8 @@ number, truncated transaction hash, and copy button.
 <ActivityFeed activity={activity} />
 ```
 
-| Prop | Type | Default | Description |
-|---|---|---|---|
+| Prop       | Type         | Default  | Description                                                       |
+| ---------- | ------------ | -------- | ----------------------------------------------------------------- |
 | `activity` | `Activity[]` | required | Rows to display, normally from `api.activity()` or the SSE stream |
 
 **Accessibility:** uses a semantic `<ul>` and `<li>` list. Copy buttons have
@@ -76,8 +76,8 @@ inline confirmation before resolving.
 ```
 
 | Prop | Type | Default | Description |
-|---|---|---|---|
-| — | — | — | No props |
+| ---- | ---- | ------- | ----------- |
+| —    | —    | —       | No props    |
 
 **Accessibility:** connect and action buttons are native `<button>` elements
 with visible text. Errors use red text; confirmation copy states that the
@@ -95,8 +95,8 @@ status banner and polls every 5 seconds. After recovery it calls
 ```
 
 | Prop | Type | Default | Description |
-|---|---|---|---|
-| — | — | — | No props |
+| ---- | ---- | ------- | ----------- |
+| —    | —    | —       | No props    |
 
 **Accessibility:** the banner uses `role="status"` and `aria-live="polite"`.
 It renders nothing when the backend is reachable.
@@ -111,11 +111,11 @@ clipboard API is unavailable.
 <CopyButton value={address} label="Copy sponsor address" />
 ```
 
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `value` | `string` | required | Text to copy |
-| `label` | `string` | `"Copy"` | Accessible name and title before copying |
-| `className` | `string` | built-in small button classes | Override styling |
+| Prop        | Type     | Default                       | Description                              |
+| ----------- | -------- | ----------------------------- | ---------------------------------------- |
+| `value`     | `string` | required                      | Text to copy                             |
+| `label`     | `string` | `"Copy"`                      | Accessible name and title before copying |
+| `className` | `string` | built-in small button classes | Override styling                         |
 
 **Accessibility:** `aria-label` and `title` change to "Copied" after a
 successful copy. The button text changes from "Copy" to "Copied".
@@ -131,8 +131,8 @@ escrow contract. Requires a connected wallet.
 ```
 
 | Prop | Type | Default | Description |
-|---|---|---|---|
-| — | — | — | No props |
+| ---- | ---- | ------- | ----------- |
+| —    | —    | —       | No props    |
 
 Defaults: amount per term `"50"`, number of terms `"3"`.
 
@@ -151,8 +151,8 @@ passed. Returns `null` when `releaseAfter` is zero.
 <DisputeWindow releaseAfter={term.release_after} />
 ```
 
-| Prop | Type | Default | Description |
-|---|---|---|---|
+| Prop           | Type     | Default  | Description                                                |
+| -------------- | -------- | -------- | ---------------------------------------------------------- |
 | `releaseAfter` | `number` | required | Unix timestamp, in seconds, when the dispute window closes |
 
 **Accessibility:** countdown text is plain visible text. The clock starts
@@ -170,9 +170,9 @@ Disputed terms link to `/admin` for the escrow admin.
 <GrantActions grant={grant} terms={terms} />
 ```
 
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `grant` | `Grant` | required | Grant record |
+| Prop    | Type     | Default  | Description                                      |
+| ------- | -------- | -------- | ------------------------------------------------ |
+| `grant` | `Grant`  | required | Grant record                                     |
 | `terms` | `Term[]` | required | All terms for the grant, indexed by `term_index` |
 
 **Accessibility:** all actions are native buttons with visible labels and
@@ -188,8 +188,8 @@ renders `GrantRowView`.
 <GrantRow grant={grant} />
 ```
 
-| Prop | Type | Default | Description |
-|---|---|---|---|
+| Prop    | Type    | Default  | Description      |
+| ------- | ------- | -------- | ---------------- |
 | `grant` | `Grant` | required | Grant to display |
 
 Server components that render many rows should prefer resolving token
@@ -205,9 +205,9 @@ sponsor address, and amount in escrow.
 <GrantRowView grant={grant} token={{ symbol: "XLM", decimals: 7 }} />
 ```
 
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `grant` | `Grant` | required | Grant record |
+| Prop    | Type                                          | Default  | Description            |
+| ------- | --------------------------------------------- | -------- | ---------------------- |
+| `grant` | `Grant`                                       | required | Grant record           |
 | `token` | `Pick<TokenMetadata, "symbol" \| "decimals">` | required | Token display metadata |
 
 **Accessibility:** uses a `<dl>` for labelled fields. The grant link has
@@ -223,8 +223,8 @@ with `initialGrants`.
 <GrantsList initialGrants={grants} />
 ```
 
-| Prop | Type | Default | Description |
-|---|---|---|---|
+| Prop            | Type      | Default  | Description                       |
+| --------------- | --------- | -------- | --------------------------------- |
 | `initialGrants` | `Grant[]` | required | Initial rows from the server page |
 
 Defaults: debounce 300 ms; sort order `DEFAULT_GRANT_SORT` (`"newest"`);
@@ -246,8 +246,8 @@ connected wallet is not registered.
 ```
 
 | Prop | Type | Default | Description |
-|---|---|---|---|
-| — | — | — | No props |
+| ---- | ---- | ------- | ----------- |
+| —    | —    | —       | No props    |
 
 **Accessibility:** connect and attest buttons are native buttons with
 disabled states. Status is shown as visible text as well as colour. Copy
@@ -262,8 +262,8 @@ country, address, payout, and status. The server page passes the full list.
 <InstitutionsList institutions={institutions} />
 ```
 
-| Prop | Type | Default | Description |
-|---|---|---|---|
+| Prop           | Type            | Default  | Description                            |
+| -------------- | --------------- | -------- | -------------------------------------- |
 | `institutions` | `Institution[]` | required | Institutions from `api.institutions()` |
 
 Default debounce: 300 ms.
@@ -282,8 +282,8 @@ dot with text ("Connecting…", "Live", "Reconnecting…").
 <LiveActivityFeed initialActivity={activity} />
 ```
 
-| Prop | Type | Default | Description |
-|---|---|---|---|
+| Prop              | Type         | Default  | Description                                            |
+| ----------------- | ------------ | -------- | ------------------------------------------------------ |
 | `initialActivity` | `Activity[]` | required | Server-rendered activity rows used as the initial list |
 
 **Accessibility:** status text accompanies the colour dot; the dot is
@@ -297,18 +297,18 @@ Shared client module exporting a hook and a card component.
 
 Loads grants for the connected sponsor or institution, including terms.
 
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `role` | `"sponsor" \| "institution"` | required | Which API filter to apply |
-| `address` | `string \| null` | required | Connected wallet address; no request when null |
+| Parameter | Type                         | Default  | Description                                    |
+| --------- | ---------------------------- | -------- | ---------------------------------------------- |
+| `role`    | `"sponsor" \| "institution"` | required | Which API filter to apply                      |
+| `address` | `string \| null`             | required | Connected wallet address; no request when null |
 
 Returns `{ rows: GrantWithTerms[] | null, error: string | null, reload: () => Promise<void> }`.
 
 ### `GrantCard`
 
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `row` | `GrantWithTerms` | required | Grant and its terms |
+| Prop        | Type                      | Default   | Description                     |
+| ----------- | ------------------------- | --------- | ------------------------------- |
+| `row`       | `GrantWithTerms`          | required  | Grant and its terms             |
 | `highlight` | `(term: Term) => boolean` | undefined | Marks terms that need attention |
 
 **Accessibility:** uses native links and a `<dl>`. Highlighted terms are
@@ -323,12 +323,12 @@ Controlled search box. Debouncing belongs in the consumer via
 <SearchInput value={query} onChange={setQuery} label="Search grants" />
 ```
 
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `value` | `string` | required | Current input value |
-| `onChange` | `(value: string) => void` | required | Called on each change |
-| `label` | `string` | required | Accessible name (`aria-label`) |
-| `placeholder` | `string` | undefined | Placeholder text |
+| Prop          | Type                      | Default   | Description                    |
+| ------------- | ------------------------- | --------- | ------------------------------ |
+| `value`       | `string`                  | required  | Current input value            |
+| `onChange`    | `(value: string) => void` | required  | Called on each change          |
+| `label`       | `string`                  | required  | Accessible name (`aria-label`) |
+| `placeholder` | `string`                  | undefined | Placeholder text               |
 
 **Accessibility:** `type="search"` with a required `label` mapped to
 `aria-label`.
@@ -342,8 +342,8 @@ Async Server Component. Lists grants whose current term is due and mounts
 <SettlementQueue due={due} />
 ```
 
-| Prop | Type | Default | Description |
-|---|---|---|---|
+| Prop  | Type        | Default  | Description                      |
+| ----- | ----------- | -------- | -------------------------------- |
 | `due` | `DueTerm[]` | required | Due terms from `api.dueGrants()` |
 
 **Accessibility:** uses a semantic list. Links have visible grant text.
@@ -360,8 +360,8 @@ claims), a debounced search, and grant cards with dispute-window countdowns.
 ```
 
 | Prop | Type | Default | Description |
-|---|---|---|---|
-| — | — | — | No props |
+| ---- | ---- | ------- | ----------- |
+| —    | —    | —       | No props    |
 
 Default debounce: 300 ms.
 
@@ -376,10 +376,10 @@ Presentational stat card.
 <StatCard label="Grants" value={stats.grants_total} />
 ```
 
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `label` | `string` | required | Caption under the value |
-| `value` | `string \| number` | required | Main value |
+| Prop    | Type               | Default  | Description             |
+| ------- | ------------------ | -------- | ----------------------- |
+| `label` | `string`           | required | Caption under the value |
+| `value` | `string \| number` | required | Main value              |
 
 **Accessibility:** plain text; no interactive elements. Tabular numbers are
 used for values.
@@ -394,9 +394,9 @@ progress, and summarises settled/skipped counts with explorer links.
 <SweepDueButton initialDueGrantIds={[3, 7]} />
 ```
 
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `initialDueGrantIds` | `number[]` | `[]` | Grant IDs known to be due; refreshed from the API on mount |
+| Prop                 | Type       | Default | Description                                                |
+| -------------------- | ---------- | ------- | ---------------------------------------------------------- |
+| `initialDueGrantIds` | `number[]` | `[]`    | Grant IDs known to be due; refreshed from the API on mount |
 
 **Accessibility:** buttons use native elements and state progress in text.
 Explorer links open in a new tab with `rel="noreferrer"`. Errors and summary
@@ -410,8 +410,8 @@ Ordered list of terms with status badge and attestation/release timestamps.
 <TermsTimeline terms={terms} />
 ```
 
-| Prop | Type | Default | Description |
-|---|---|---|---|
+| Prop    | Type     | Default  | Description          |
+| ------- | -------- | -------- | -------------------- |
 | `terms` | `Term[]` | required | Terms in index order |
 
 **Accessibility:** uses a semantic `<ol>` and `<li>` list. Status text is
@@ -429,27 +429,27 @@ Shared token rendering.
 
 ### `TokenLogo`
 
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `symbol` | `string` | required | Token ticker; first letter is drawn in a coloured circle |
-| `className` | `string` | `"h-3.5 w-3.5"` | Size/utility classes |
+| Prop        | Type     | Default         | Description                                              |
+| ----------- | -------- | --------------- | -------------------------------------------------------- |
+| `symbol`    | `string` | required        | Token ticker; first letter is drawn in a coloured circle |
+| `className` | `string` | `"h-3.5 w-3.5"` | Size/utility classes                                     |
 
 **Accessibility:** the logo is `aria-hidden`; the symbol is shown as text
 beside it.
 
 ### `TokenSymbol`
 
-| Prop | Type | Default | Description |
-|---|---|---|---|
+| Prop       | Type                            | Default  | Description    |
+| ---------- | ------------------------------- | -------- | -------------- |
 | `metadata` | `Pick<TokenMetadata, "symbol">` | required | Token metadata |
 
 ### `TokenAmount`
 
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `amount` | `number` | required | Smallest-unit integer amount |
-| `metadata` | `Pick<TokenMetadata, "symbol" \| "decimals">` | required | Token metadata |
-| `className` | `string` | `""` | Extra classes |
+| Prop        | Type                                          | Default  | Description                  |
+| ----------- | --------------------------------------------- | -------- | ---------------------------- |
+| `amount`    | `number`                                      | required | Smallest-unit integer amount |
+| `metadata`  | `Pick<TokenMetadata, "symbol" \| "decimals">` | required | Token metadata               |
+| `className` | `string`                                      | `""`     | Extra classes                |
 
 **Accessibility:** amount text is rendered with the symbol; the logo is
 decorative.
@@ -464,11 +464,11 @@ true or 45 seconds pass (`TX_CONFIRM_DEADLINE_MS`).
 <TxResult hash={hash} confirm={async () => true} onIndexed={reload} />
 ```
 
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `hash` | `string` | required | Transaction hash |
-| `confirm` | `() => Promise<boolean>` | undefined | Poll until the indexer reflects the write; no polling if omitted |
-| `onIndexed` | `() => void` | undefined | Called once when `confirm()` first returns true |
+| Prop        | Type                     | Default   | Description                                                      |
+| ----------- | ------------------------ | --------- | ---------------------------------------------------------------- |
+| `hash`      | `string`                 | required  | Transaction hash                                                 |
+| `confirm`   | `() => Promise<boolean>` | undefined | Poll until the indexer reflects the write; no polling if omitted |
+| `onIndexed` | `() => void`             | undefined | Called once when `confirm()` first returns true                  |
 
 **Accessibility:** phase text is visible ("pending", "confirmed and indexed",
 or timeout); a spinner is paired with text. The hash link opens in a new tab
@@ -484,8 +484,8 @@ copy button.
 ```
 
 | Prop | Type | Default | Description |
-|---|---|---|---|
-| — | — | — | No props |
+| ---- | ---- | ------- | ----------- |
+| —    | —    | —       | No props    |
 
 **Accessibility:** native button with text "Connect Freighter" and disabled
 state while connecting. The connected address has a labelled copy button.
@@ -501,8 +501,8 @@ Wraps the app in `app/layout.tsx`. Restores an already-authorised address on
 mount using `freighterApi.isConnected()` and `getAddress()`. Does not persist
 anything in localStorage.
 
-| Prop | Type | Default | Description |
-|---|---|---|---|
+| Prop       | Type        | Default  | Description |
+| ---------- | ----------- | -------- | ----------- |
 | `children` | `ReactNode` | required | App subtree |
 
 ### `useWallet()`
@@ -522,19 +522,19 @@ jittered backoff, merges de-duplicated rows newest-first, and caps the list
 at 50. Returns `{ activity, status }` where `status` is `"connecting"`,
 `"live"`, or `"reconnecting"`.
 
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `initial` | `Activity[]` | required | Initial server-rendered activity rows |
-| `path` | `string` | `ACTIVITY_STREAM_PATH` (`/api/stream/activity`) | SSE endpoint |
+| Parameter | Type         | Default                                         | Description                           |
+| --------- | ------------ | ----------------------------------------------- | ------------------------------------- |
+| `initial` | `Activity[]` | required                                        | Initial server-rendered activity rows |
+| `path`    | `string`     | `ACTIVITY_STREAM_PATH` (`/api/stream/activity`) | SSE endpoint                          |
 
 ## `useTokenMetadata(contractId)` and `useTokenMetadataMap(contractIds)`
 
 Resolve token metadata from the contract with env fallback.
 
-| Hook | Parameter | Returns |
-|---|---|---|
-| `useTokenMetadata` | `contractId: string` | `TokenMetadata` (`{ name, symbol, decimals }`); env fallback on first render, then resolved value |
-| `useTokenMetadataMap` | `contractIds: readonly string[]` | `ReadonlyMap<string, TokenMetadata>` keyed by contract ID |
+| Hook                  | Parameter                        | Returns                                                                                           |
+| --------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `useTokenMetadata`    | `contractId: string`             | `TokenMetadata` (`{ name, symbol, decimals }`); env fallback on first render, then resolved value |
+| `useTokenMetadataMap` | `contractIds: readonly string[]` | `ReadonlyMap<string, TokenMetadata>` keyed by contract ID                                         |
 
 Both hooks cancel state updates after unmount and resolve through the
 in-memory cache in `lib/token.ts`.

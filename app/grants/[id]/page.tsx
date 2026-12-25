@@ -66,7 +66,11 @@ export default async function GrantDetail({ params }: Props) {
 
   // Filter activity to this grant via payload.grant_id
   const grantActivityEvents = grantActivity.filter(
-    (ev) => ev.payload && typeof ev.payload === "object" && "grant_id" in ev.payload && (ev.payload as { grant_id?: unknown }).grant_id === grantId,
+    (ev) =>
+      ev.payload &&
+      typeof ev.payload === "object" &&
+      "grant_id" in ev.payload &&
+      (ev.payload as { grant_id?: unknown }).grant_id === grantId,
   );
 
   return (
@@ -81,7 +85,9 @@ export default async function GrantDetail({ params }: Props) {
 
       <OfflineRecorder grant={grant} terms={terms} institution={institution} />
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold tracking-tight">{t("common.grantNumber", { grant: grant.grant_id })}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">
+          {t("common.grantNumber", { grant: grant.grant_id })}
+        </h1>
         <span className="rounded-full bg-neutral-800 px-3 py-1 text-xs text-neutral-300">
           {GRANT_STATUS_LABEL[grant.status] ?? grant.status}
         </span>
@@ -176,7 +182,10 @@ export default async function GrantDetail({ params }: Props) {
                     .join(" | ")
                 : "";
               return (
-                <li key={ev.ledger} className="flex flex-col gap-1 rounded-lg border border-neutral-800 bg-neutral-900/50 p-4 sm:flex-row sm:items-center sm:justify-between">
+                <li
+                  key={ev.ledger}
+                  className="flex flex-col gap-1 rounded-lg border border-neutral-800 bg-neutral-900/50 p-4 sm:flex-row sm:items-center sm:justify-between"
+                >
                   <div>
                     <span className="font-medium">{eventLabel}</span>
                   </div>

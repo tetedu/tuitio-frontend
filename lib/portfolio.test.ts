@@ -30,7 +30,11 @@ const rows: GrantWithTerms[] = [
   // Active: 1 of 4 released, 300 locked.
   {
     grant: grant({ grant_id: 1, next_term: 1, locked_amount: "300", created_at: NOW - 10 * DAY }),
-    terms: [term(1, 0, "released", NOW - 5 * DAY), term(1, 1, "attested", NOW - DAY), term(1, 2, "pending")],
+    terms: [
+      term(1, 0, "released", NOW - 5 * DAY),
+      term(1, 1, "attested", NOW - DAY),
+      term(1, 2, "pending"),
+    ],
   },
   // Completed: 2 of 2 released over 30 days.
   {
@@ -60,7 +64,14 @@ const rows: GrantWithTerms[] = [
   },
   // Another token: excluded from the charts but counted in totals.
   {
-    grant: grant({ grant_id: 4, token: "CUSDC", term_amount: "7", terms_total: 1, created_at: NOW - DAY, locked_amount: "7" }),
+    grant: grant({
+      grant_id: 4,
+      token: "CUSDC",
+      term_amount: "7",
+      terms_total: 1,
+      created_at: NOW - DAY,
+      locked_amount: "7",
+    }),
     terms: [term(4, 0, "pending")],
   },
 ];
@@ -85,7 +96,12 @@ describe("computePortfolioAnalytics", () => {
   const a = computePortfolioAnalytics(rows, NOW);
 
   it("counts grants by status", () => {
-    expect(a).toMatchObject({ grantsTotal: 4, activeGrants: 2, completedGrants: 1, cancelledGrants: 1 });
+    expect(a).toMatchObject({
+      grantsTotal: 4,
+      activeGrants: 2,
+      completedGrants: 1,
+      cancelledGrants: 1,
+    });
   });
 
   it("totals per token", () => {
@@ -112,7 +128,12 @@ describe("computePortfolioAnalytics", () => {
     expect(a.primaryToken).toBe("CXLM");
     expect(a.otherTokenGrants).toBe(1);
     const { released, escrowed, refunded, funded } = a.primaryBreakdown;
-    expect({ released, escrowed, refunded, funded }).toEqual({ released: 210, escrowed: 300, refunded: 20, funded: 530 });
+    expect({ released, escrowed, refunded, funded }).toEqual({
+      released: 210,
+      escrowed: 300,
+      refunded: 20,
+      funded: 530,
+    });
     expect(released + escrowed + refunded).toBe(funded);
   });
 

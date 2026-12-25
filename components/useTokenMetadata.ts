@@ -45,28 +45,28 @@ export function useTokenMetadata(contractId: string): TokenMetadata {
 export function useTokenMetadataMap(
   contractIds: readonly string[],
 ): ReadonlyMap<string, TokenMetadata> {
-  const [byToken, setByToken] = useState<ReadonlyMap<string, TokenMetadata>>(
-    () => {
-      const initial = new Map<string, TokenMetadata>();
-      for (const id of contractIds) {
-        const cached = peekTokenMetadata(id);
-        if (cached) initial.set(id, cached);
-      }
-      return initial;
-    },
-  );
-  const key = Array.from(new Set(contractIds.filter(Boolean))).sort().join(",");
+  const [byToken, setByToken] = useState<ReadonlyMap<string, TokenMetadata>>(() => {
+    const initial = new Map<string, TokenMetadata>();
+    for (const id of contractIds) {
+      const cached = peekTokenMetadata(id);
+      if (cached) initial.set(id, cached);
+    }
+    return initial;
+  });
+  const key = Array.from(new Set(contractIds.filter(Boolean)))
+    .sort()
+    .join(",");
 
   useEffect(() => {
     const unique = key ? key.split(",") : [];
     if (unique.length === 0) return;
     let cancelled = false;
 
-    void Promise.all(
-      unique.map(async (id) => [id, await resolveTokenMetadata(id)] as const),
-    ).then((entries) => {
-      if (!cancelled) setByToken(new Map(entries));
-    });
+    void Promise.all(unique.map(async (id) => [id, await resolveTokenMetadata(id)] as const)).then(
+      (entries) => {
+        if (!cancelled) setByToken(new Map(entries));
+      },
+    );
 
     return () => {
       cancelled = true;

@@ -59,9 +59,7 @@ export class EnvValidationError extends Error {
  * problem at once so a build fails with one actionable list instead of one
  * missing variable at a time (#148).
  */
-export function validateEnv(
-  source: Record<string, string | undefined> = process.env,
-): string[] {
+export function validateEnv(source: Record<string, string | undefined> = process.env): string[] {
   const errors: string[] = [];
   for (const [key, description] of Object.entries(REQUIRED_ENV_VARS)) {
     const value = source[key];
@@ -107,9 +105,7 @@ export function assertValidEnv(
 }
 
 /** Determine the active env name from APP_ENV, Vercel, or NODE_ENV. */
-export function resolveAppEnv(
-  source: Record<string, string | undefined> = process.env,
-): AppEnv {
+export function resolveAppEnv(source: Record<string, string | undefined> = process.env): AppEnv {
   const explicit = source.APP_ENV?.trim().toLowerCase();
   if (
     explicit === "development" ||
@@ -135,12 +131,9 @@ export function resolveAppEnv(
 export const env = {
   appEnv: resolveAppEnv(),
   apiUrl: process.env.NEXT_PUBLIC_API_URL?.trim() || "http://localhost:8080",
-  rpcUrl:
-    process.env.NEXT_PUBLIC_RPC_URL?.trim() ||
-    "https://soroban-testnet.stellar.org",
+  rpcUrl: process.env.NEXT_PUBLIC_RPC_URL?.trim() || "https://soroban-testnet.stellar.org",
   networkPassphrase:
-    process.env.NEXT_PUBLIC_NETWORK_PASSPHRASE?.trim() ||
-    "Test SDF Network ; September 2015",
+    process.env.NEXT_PUBLIC_NETWORK_PASSPHRASE?.trim() || "Test SDF Network ; September 2015",
   registryContract:
     process.env.NEXT_PUBLIC_REGISTRY_CONTRACT?.trim() ||
     "CCTZVSPMIYEA4X2Z6UP5IPIO2HBIZWHLV37OUDBV32YUCP64JNIPBCPO",
@@ -164,12 +157,10 @@ export const env = {
     process.env.NEXT_PUBLIC_SENTRY_ENVIRONMENT?.trim() ||
     process.env.SENTRY_ENVIRONMENT?.trim() ||
     "",
-  sentryTracesSampleRate:
-    process.env.NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE?.trim() || "",
+  sentryTracesSampleRate: process.env.NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE?.trim() || "",
   // Privacy-respecting analytics (Plausible Events API). Empty domain disables.
   analyticsDomain: process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN?.trim() || "",
-  analyticsHost:
-    process.env.NEXT_PUBLIC_PLAUSIBLE_HOST?.trim() || "https://plausible.io",
+  analyticsHost: process.env.NEXT_PUBLIC_PLAUSIBLE_HOST?.trim() || "https://plausible.io",
   // Feature flags: static env list and optional runtime JSON endpoint.
   featureFlags: process.env.NEXT_PUBLIC_FEATURE_FLAGS?.trim() || "",
   featureFlagsUrl: process.env.NEXT_PUBLIC_FEATURE_FLAGS_URL?.trim() || "",

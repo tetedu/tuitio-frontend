@@ -1,9 +1,4 @@
-import {
-  GrantListSkeleton,
-  PageHeaderSkeleton,
-  Skeleton,
-  StatCardsSkeleton,
-} from "./Skeleton";
+import { GrantListSkeleton, PageHeaderSkeleton, Skeleton, StatCardsSkeleton } from "./Skeleton";
 
 /** Placeholder shown while a detail view fetches its server data (#50). */
 export function DetailPageSkeleton({ label = "Loading details" }: { label?: string }) {

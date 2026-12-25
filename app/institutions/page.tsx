@@ -12,9 +12,7 @@ export default async function Institutions() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">{t("institutions.title")}</h1>
-        <p className="mt-2 max-w-2xl text-sm text-neutral-400">
-          {t("institutions.intro")}
-        </p>
+        <p className="mt-2 max-w-2xl text-sm text-neutral-400">{t("institutions.intro")}</p>
         <Link
           href="/institution/onboard"
           className="mt-3 inline-block text-sm text-emerald-300 hover:underline"

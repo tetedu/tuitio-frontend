@@ -23,7 +23,9 @@ export function toggleSelection(selected: number[], id: number): number[] {
 
 export function compareRows(grants: Grant[]): CompareRow[] {
   const pct = (g: Grant) =>
-    g.terms_total > 0 ? `${g.next_term}/${g.terms_total} terms (${Math.round((g.next_term / g.terms_total) * 100)}%)` : "—";
+    g.terms_total > 0
+      ? `${g.next_term}/${g.terms_total} terms (${Math.round((g.next_term / g.terms_total) * 100)}%)`
+      : "—";
   const defs: Array<[string, string, (g: Grant) => string]> = [
     ["status", "Status", (g) => GRANT_STATUS_LABEL[g.status] ?? g.status],
     ["institution", "Institution", (g) => shortAddress(g.institution)],

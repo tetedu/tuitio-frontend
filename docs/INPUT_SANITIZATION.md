@@ -12,16 +12,16 @@ Shared helpers live in `lib/validation.ts`:
 
 ## Form input inventory
 
-| Location | Field | Rule |
-| --- | --- | --- |
-| `components/CreateGrantForm.tsx` | Institution select | Control characters stripped; checked as a Stellar public key before submit. |
-| `components/CreateGrantForm.tsx` | Student beneficiary address | Control characters stripped, capped at 56 chars; must be a valid Stellar public key before submit. |
-| `components/CreateGrantForm.tsx` | Amount per term | Digits and one decimal point only, capped to token decimals; positive amount required before submit. |
-| `components/CreateGrantForm.tsx` | Number of terms | Digits only; integer from 1 to 12 required before submit. |
-| `components/SearchInput.tsx` | Search boxes (grants, portfolio, institutions) | Control characters stripped and capped at 128 chars. |
-| `components/GrantsList.tsx` | Sponsor / institution filter inputs | Control characters stripped and capped at 56 chars. |
-| `components/GrantsList.tsx` | Status / sort selects | Values come from fixed option lists. |
-| `app/grants/[id]/page.tsx` | Grant id route parameter | Control characters stripped before integer validation. |
+| Location                         | Field                                          | Rule                                                                                                 |
+| -------------------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `components/CreateGrantForm.tsx` | Institution select                             | Control characters stripped; checked as a Stellar public key before submit.                          |
+| `components/CreateGrantForm.tsx` | Student beneficiary address                    | Control characters stripped, capped at 56 chars; must be a valid Stellar public key before submit.   |
+| `components/CreateGrantForm.tsx` | Amount per term                                | Digits and one decimal point only, capped to token decimals; positive amount required before submit. |
+| `components/CreateGrantForm.tsx` | Number of terms                                | Digits only; integer from 1 to 12 required before submit.                                            |
+| `components/SearchInput.tsx`     | Search boxes (grants, portfolio, institutions) | Control characters stripped and capped at 128 chars.                                                 |
+| `components/GrantsList.tsx`      | Sponsor / institution filter inputs            | Control characters stripped and capped at 56 chars.                                                  |
+| `components/GrantsList.tsx`      | Status / sort selects                          | Values come from fixed option lists.                                                                 |
+| `app/grants/[id]/page.tsx`       | Grant id route parameter                       | Control characters stripped before integer validation.                                               |
 
 All values sent to the backend through `lib/api.ts` are trimmed and encoded
 with `URLSearchParams`. Contract calls receive validated, normalized values

@@ -98,7 +98,10 @@ describe("grantMatches", () => {
 });
 
 describe("filterGrants", () => {
-  const items = [grant({ grant_id: 1, status: "active" }), grant({ grant_id: 2, status: "completed" })];
+  const items = [
+    grant({ grant_id: 1, status: "active" }),
+    grant({ grant_id: 2, status: "completed" }),
+  ];
 
   it("returns the original list for an empty query", () => {
     expect(filterGrants(items, "")).toBe(items);

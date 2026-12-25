@@ -52,9 +52,7 @@ export function AdminPanel() {
   const [txHash, setTxHash] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const gate = useRef(createTxGate());
-  const metadataByToken = useTokenMetadataMap(
-    (disputed ?? []).map((d) => d.grant.token),
-  );
+  const metadataByToken = useTokenMetadataMap((disputed ?? []).map((d) => d.grant.token));
   const fallbackToken = fallbackTokenMetadata();
 
   // The contract is the authority on who may resolve a dispute.
@@ -63,10 +61,7 @@ export function AdminPanel() {
     let cancelled = false;
     (async () => {
       try {
-        const client = await escrowClient(
-          address,
-          walletSigner(env.networkPassphrase, address),
-        );
+        const client = await escrowClient(address, walletSigner(env.networkPassphrase, address));
         const tx = await client.get_config();
         if (!cancelled) setAdmin(tx.result.admin);
       } catch {
@@ -115,10 +110,7 @@ export function AdminPanel() {
     setActionError(null);
     setTxHash(null);
     try {
-      const client = await escrowClient(
-        address,
-        walletSigner(env.networkPassphrase, address),
-      );
+      const client = await escrowClient(address, walletSigner(env.networkPassphrase, address));
       const tx = await client.resolve_dispute({
         grant_id: check.grantId,
         term_index: check.termIndex,
@@ -183,17 +175,17 @@ export function AdminPanel() {
   }
 
   const confirmingEntry = confirming
-    ? disputed.find(
+    ? (disputed.find(
         ({ grant, term }) => `${grant.grant_id}:${term.term_index}:true` === confirming,
       ) ??
       disputed.find(
         ({ grant, term }) => `${grant.grant_id}:${term.term_index}:false` === confirming,
       ) ??
-      null
+      null)
     : null;
   const confirmingRelease = confirming?.endsWith(":true") ?? false;
   const confirmingToken = confirmingEntry
-    ? metadataByToken.get(confirmingEntry.grant.token) ?? fallbackToken
+    ? (metadataByToken.get(confirmingEntry.grant.token) ?? fallbackToken)
     : fallbackToken;
   const confirmingAmount = confirmingEntry
     ? formatTokenAmount(confirmingEntry.grant.term_amount, confirmingToken)
@@ -243,9 +235,7 @@ export function AdminPanel() {
               </div>
               <div>
                 <dt className="inline">{t("admin.attestedLabel")} </dt>
-                <dd className="inline text-neutral-300">
-                  {formatTimestamp(term.attested_at)}
-                </dd>
+                <dd className="inline text-neutral-300">{formatTimestamp(term.attested_at)}</dd>
               </div>
             </dl>
 
@@ -259,11 +249,7 @@ export function AdminPanel() {
                 <div className="mt-3 flex gap-2">
                   <button
                     onClick={() =>
-                      resolve(
-                        grant.grant_id,
-                        term.term_index,
-                        confirming === releaseKey,
-                      )
+                      resolve(grant.grant_id, term.term_index, confirming === releaseKey)
                     }
                     disabled={busy || !online}
                     className="rounded-md bg-white px-3 py-1.5 font-medium text-black disabled:opacity-40"
@@ -358,8 +344,11 @@ export function AdminPanel() {
           onIndexed={loadDisputed}
         />
       )}
-      {actionError &&
-        <p role="alert" className="text-sm text-red-400">{actionError}</p>}
+      {actionError && (
+        <p role="alert" className="text-sm text-red-400">
+          {actionError}
+        </p>
+      )}
       <TxStatusLive
         message={
           pending !== null

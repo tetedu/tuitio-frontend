@@ -20,8 +20,7 @@ export function GrantProgress({
   token: Pick<TokenMetadata, "decimals" | "symbol">;
   className?: string;
 }) {
-  const { released, locked, releasedPercent, termsSettled, termsTotal } =
-    grantProgress(grant);
+  const { released, locked, releasedPercent, termsSettled, termsTotal } = grantProgress(grant);
 
   const releasedLabel = formatTokenAmount(released, token);
   const lockedLabel = formatTokenAmount(locked, token);

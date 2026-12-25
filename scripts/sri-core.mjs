@@ -30,12 +30,9 @@ function decodeEntities(value) {
 function parseAttributes(tag) {
   const attrs = {};
   const body = tag.replace(/^<\s*[a-zA-Z][\w:-]*/, "").replace(/\/?\s*>$/, "");
-  const pattern =
-    /([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/g;
+  const pattern = /([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/g;
   for (const match of body.matchAll(pattern)) {
-    attrs[match[1].toLowerCase()] = decodeEntities(
-      match[2] ?? match[3] ?? match[4] ?? "",
-    );
+    attrs[match[1].toLowerCase()] = decodeEntities(match[2] ?? match[3] ?? match[4] ?? "");
   }
   return attrs;
 }

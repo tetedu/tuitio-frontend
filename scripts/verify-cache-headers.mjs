@@ -32,12 +32,7 @@ async function check(label, path, name, expected, { allowErrorStatus = false } =
 }
 
 async function main() {
-  const html = await check(
-    "html",
-    "/",
-    "cache-control",
-    "s-maxage=30, stale-while-revalidate=60",
-  );
+  const html = await check("html", "/", "cache-control", "s-maxage=30, stale-while-revalidate=60");
 
   // Find one content-hashed build asset referenced by the HTML.
   const body = await html.text();
@@ -45,7 +40,12 @@ async function main() {
   if (!asset) throw new Error("Could not find a /_next/static asset in / HTML");
   await check("immutable asset", asset, "cache-control", "max-age=31536000, immutable");
 
-  await check("static icon", "/icons/icon-192.png", "cache-control", "stale-while-revalidate=604800");
+  await check(
+    "static icon",
+    "/icons/icon-192.png",
+    "cache-control",
+    "stale-while-revalidate=604800",
+  );
   await check("manifest", "/manifest.webmanifest", "cache-control", "max-age=3600");
   // The backend may be cold or absent locally; the proxy's 502 must still be
   // uncached, so check the header regardless of status.

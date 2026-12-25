@@ -2,14 +2,15 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { Grant, Institution, Term } from "@/lib/api";
 
-const { grantMock, termsMock, institutionMock, grantsMock, getTokenMetadataMock } =
-  vi.hoisted(() => ({
+const { grantMock, termsMock, institutionMock, grantsMock, getTokenMetadataMock } = vi.hoisted(
+  () => ({
     grantMock: vi.fn(),
     termsMock: vi.fn(),
     institutionMock: vi.fn(),
     grantsMock: vi.fn(),
     getTokenMetadataMock: vi.fn(),
-  }));
+  }),
+);
 
 vi.mock("next/navigation", () => ({
   notFound: () => {
@@ -141,8 +142,8 @@ describe("detail page metadata and breadcrumbs", () => {
       url: `/institutions/${institution.address}`,
     });
 
-    await expect(
-      TermDetail({ params: Promise.resolve({ id: "7", index: "99" }) }),
-    ).rejects.toThrow("NEXT_NOT_FOUND");
+    await expect(TermDetail({ params: Promise.resolve({ id: "7", index: "99" }) })).rejects.toThrow(
+      "NEXT_NOT_FOUND",
+    );
   });
 });

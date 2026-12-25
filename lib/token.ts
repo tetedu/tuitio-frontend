@@ -36,9 +36,7 @@ export function peekTokenMetadata(contractId: string): TokenMetadata | null {
 export function fallbackTokenMetadata(): TokenMetadata {
   const symbol = env.tokenSymbol || "XLM";
   const decimals =
-    Number.isInteger(env.tokenDecimals) && env.tokenDecimals >= 0
-      ? env.tokenDecimals
-      : 7;
+    Number.isInteger(env.tokenDecimals) && env.tokenDecimals >= 0 ? env.tokenDecimals : 7;
   return { symbol, decimals, name: symbol };
 }
 
@@ -69,8 +67,7 @@ export function normalizeTokenMetadata(raw: {
     throw new Error("Token contract returned an empty or invalid symbol");
   }
 
-  const numericDecimals =
-    typeof rawDecimals === "bigint" ? Number(rawDecimals) : rawDecimals;
+  const numericDecimals = typeof rawDecimals === "bigint" ? Number(rawDecimals) : rawDecimals;
   if (
     typeof numericDecimals !== "number" ||
     !Number.isInteger(numericDecimals) ||
@@ -86,20 +83,14 @@ export function normalizeTokenMetadata(raw: {
   const symbol = trimmedSymbol === "native" ? "XLM" : trimmedSymbol;
   const trimmedName = typeof rawName === "string" ? rawName.trim() : "";
   const name =
-    trimmedName.length === 0
-      ? symbol
-      : trimmedName === "native"
-        ? "Stellar Lumens"
-        : trimmedName;
+    trimmedName.length === 0 ? symbol : trimmedName === "native" ? "Stellar Lumens" : trimmedName;
 
   return { symbol, decimals: numericDecimals, name };
 }
 
 /// Simulates `symbol()`, `decimals()`, and `name()` against a token contract
 /// via the `stellar-sdk` `contract.Client` and the SAC spec.
-export async function readSacTokenMetadata(
-  contractId: string,
-): Promise<TokenMetadata> {
+export async function readSacTokenMetadata(contractId: string): Promise<TokenMetadata> {
   const [sdk, { SAC_METADATA_SPEC }] = await Promise.all([
     import("@stellar/stellar-sdk"),
     import("./token-spec"),
@@ -133,9 +124,7 @@ export async function resolveTokenMetadata(
   const key = contractId.trim();
   if (!key) {
     const fb = fallbackTokenMetadata();
-    console.warn(
-      "[tuitio] Empty token contract address; using fallback token metadata.",
-    );
+    console.warn("[tuitio] Empty token contract address; using fallback token metadata.");
     return fb;
   }
 
@@ -179,9 +168,7 @@ export async function resolveTokenMetadata(
 
 /// React `cache`-wrapped accessor for Server Components rendering multiple
 /// grants that share a token contract within the same request.
-export const getTokenMetadata = cache((contractId: string) =>
-  resolveTokenMetadata(contractId),
-);
+export const getTokenMetadata = cache((contractId: string) => resolveTokenMetadata(contractId));
 
 /// Clears the in-memory token metadata cache (intended for unit tests).
 export function clearTokenMetadataCache(): void {
@@ -223,7 +210,9 @@ export function tokenInputStep(metadata: Pick<TokenMetadata, "decimals">): strin
 /// portfolio spans multiple assets.
 export function formatTokenTotals(
   items: ReadonlyArray<{ token: string; amount: bigint | string }>,
-  metadataByToken: ReadonlyMap<string, Pick<TokenMetadata, "decimals" | "symbol">> | Record<string, Pick<TokenMetadata, "decimals" | "symbol">>,
+  metadataByToken:
+    | ReadonlyMap<string, Pick<TokenMetadata, "decimals" | "symbol">>
+    | Record<string, Pick<TokenMetadata, "decimals" | "symbol">>,
   fallback: Pick<TokenMetadata, "decimals" | "symbol"> = fallbackTokenMetadata(),
 ): string {
   if (items.length === 0) {
@@ -234,7 +223,10 @@ export function formatTokenTotals(
     if ("get" in metadataByToken && typeof metadataByToken.get === "function") {
       return metadataByToken.get(token) ?? fallback;
     }
-    return (metadataByToken as Record<string, Pick<TokenMetadata, "decimals" | "symbol">>)[token] ?? fallback;
+    return (
+      (metadataByToken as Record<string, Pick<TokenMetadata, "decimals" | "symbol">>)[token] ??
+      fallback
+    );
   };
 
   // Sum amounts per token using bigint arithmetic to avoid Number precision loss.
@@ -248,7 +240,5 @@ export function formatTokenTotals(
   const nonZero = entries.filter(([, total]) => total !== BigInt(0));
   const visible = nonZero.length > 0 ? nonZero : [entries[0]];
 
-  return visible
-    .map(([token, total]) => formatTokenAmount(total, lookup(token)))
-    .join(" · ");
+  return visible.map(([token, total]) => formatTokenAmount(total, lookup(token))).join(" · ");
 }

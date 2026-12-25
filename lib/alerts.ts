@@ -17,9 +17,7 @@ export function sponsorDueTerms(
 
 /// How many distinct grants a list of due entries covers. A grant can in
 /// principle appear more than once, so the badge counts grants, not rows.
-export function distinctGrantCount(
-  entries: readonly { grant_id: number }[],
-): number {
+export function distinctGrantCount(entries: readonly { grant_id: number }[]): number {
   return new Set(entries.map((e) => e.grant_id)).size;
 }
 

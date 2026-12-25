@@ -9,11 +9,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Modal } from "./Modal";
-import {
-  KEYBOARD_SHORTCUTS,
-  chordDestination,
-  isEditableTarget,
-} from "@/lib/keyboardShortcuts";
+import { KEYBOARD_SHORTCUTS, chordDestination, isEditableTarget } from "@/lib/keyboardShortcuts";
 
 const CHORD_TIMEOUT_MS = 1000;
 
@@ -52,11 +48,7 @@ export function KeyboardShortcuts() {
         return;
       }
 
-      if (
-        !unexpectedModifier &&
-        !event.shiftKey &&
-        event.key.toLowerCase() === "g"
-      ) {
+      if (!unexpectedModifier && !event.shiftKey && event.key.toLowerCase() === "g") {
         pendingChord.current = setTimeout(() => {
           pendingChord.current = null;
         }, CHORD_TIMEOUT_MS);
@@ -98,24 +90,14 @@ export function KeyboardShortcuts() {
         <Modal title="Keyboard shortcuts" onClose={() => setOpen(false)}>
           <ul className="space-y-3">
             {KEYBOARD_SHORTCUTS.map((shortcut) => (
-              <li
-                key={shortcut.id}
-                className="flex items-start justify-between gap-4"
-              >
+              <li key={shortcut.id} className="flex items-start justify-between gap-4">
                 <div>
-                  <div className="font-medium text-neutral-100">
-                    {shortcut.label}
-                  </div>
-                  <div className="text-xs text-neutral-400">
-                    {shortcut.description}
-                  </div>
+                  <div className="font-medium text-neutral-100">{shortcut.label}</div>
+                  <div className="text-xs text-neutral-400">{shortcut.description}</div>
                 </div>
                 <span className="flex shrink-0 items-center gap-1">
                   {shortcut.keys.map((key, index) => (
-                    <span
-                      key={`${shortcut.id}-${key}`}
-                      className="inline-flex items-center gap-1"
-                    >
+                    <span key={`${shortcut.id}-${key}`} className="inline-flex items-center gap-1">
                       {index > 0 && (
                         <span aria-hidden="true" className="text-neutral-600">
                           {"+"}

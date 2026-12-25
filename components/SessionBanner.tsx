@@ -15,9 +15,7 @@ export function SessionBanner() {
       role="alert"
       className="flex flex-wrap items-center justify-center gap-3 border-b border-amber-500/30 bg-amber-500/10 px-6 py-2 text-xs text-amber-200"
     >
-      <span>
-        Your wallet session timed out after inactivity. Reconnect to continue.
-      </span>
+      <span>Your wallet session timed out after inactivity. Reconnect to continue.</span>
       <button
         type="button"
         onClick={connect}

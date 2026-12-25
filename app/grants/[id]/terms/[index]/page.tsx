@@ -2,7 +2,13 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { api, ApiError } from "@/lib/api";
-import { formatTimestamp, GRANT_STATUS_LABEL, shortAddress, TERM_STATUS_LABEL, TERM_STATUS_STYLE } from "@/lib/format";
+import {
+  formatTimestamp,
+  GRANT_STATUS_LABEL,
+  shortAddress,
+  TERM_STATUS_LABEL,
+  TERM_STATUS_STYLE,
+} from "@/lib/format";
 import { getTokenMetadata } from "@/lib/token";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { CopyButton } from "@/components/CopyButton";
@@ -15,12 +21,7 @@ type Props = { params: Promise<{ id: string; index: string }> };
 function parseParams(id: string, index: string) {
   const grantId = Number(id);
   const termIndex = Number(index);
-  if (
-    !Number.isInteger(grantId) ||
-    grantId < 0 ||
-    !Number.isInteger(termIndex) ||
-    termIndex < 0
-  ) {
+  if (!Number.isInteger(grantId) || grantId < 0 || !Number.isInteger(termIndex) || termIndex < 0) {
     return null;
   }
   return { grantId, termIndex };
@@ -65,9 +66,7 @@ export default async function TermDetail({ params }: Props) {
   const term = terms.find((t) => t.term_index === termIndex);
   if (!term) notFound();
 
-  const institutionLabel = institution
-    ? institution.name
-    : shortAddress(grant.institution, 8);
+  const institutionLabel = institution ? institution.name : shortAddress(grant.institution, 8);
 
   return (
     <div className="space-y-8">
@@ -119,10 +118,7 @@ export default async function TermDetail({ params }: Props) {
           <span className="text-neutral-400">Institution</span>
           <span className="inline-flex items-center gap-1">
             {institution ? (
-              <Link
-                href={`/institutions/${institution.address}`}
-                className="hover:underline"
-              >
+              <Link href={`/institutions/${institution.address}`} className="hover:underline">
                 {institutionLabel} ({institution.country})
               </Link>
             ) : (

@@ -12,7 +12,9 @@ vi.mock("./WalletProvider", () => ({
 }));
 vi.mock("./RoleGrants", () => ({
   useRoleGrants: () => ({ rows: rowsRef.current, error: null, reload: vi.fn() }),
-  GrantCard: ({ row }: { row: { grant: { grant_id: number } } }) => <div>card {row.grant.grant_id}</div>,
+  GrantCard: ({ row }: { row: { grant: { grant_id: number } } }) => (
+    <div>card {row.grant.grant_id}</div>
+  ),
 }));
 vi.mock("./useTokenMetadata", () => ({
   useTokenMetadataMap: () => new Map([["CXLM", { symbol: "XLM", decimals: 0, name: "XLM" }]]),
@@ -63,7 +65,9 @@ describe("SponsorPortfolio analytics", () => {
 
     expect(screen.getByText("Where your funding is")).toBeTruthy();
     expect(screen.getByText("Funding over time")).toBeTruthy();
-    expect(screen.getByRole("row", { name: /Released to institutions/ }).textContent).toContain("63%");
+    expect(screen.getByRole("row", { name: /Released to institutions/ }).textContent).toContain(
+      "63%",
+    );
     expect(screen.getByText("card 1")).toBeTruthy();
     expect(screen.getByText("card 2")).toBeTruthy();
   });

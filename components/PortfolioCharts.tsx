@@ -18,7 +18,15 @@ const SERIES = {
 
 type SegmentKey = keyof typeof SERIES;
 
-function Card({ title, caption, children }: { title: string; caption?: string; children: React.ReactNode }) {
+function Card({
+  title,
+  caption,
+  children,
+}: {
+  title: string;
+  caption?: string;
+  children: React.ReactNode;
+}) {
   return (
     <figure className="rounded-lg border border-neutral-800 bg-neutral-900/50 p-4">
       <figcaption className="mb-3">
@@ -49,11 +57,17 @@ export function FundsBreakdownChart({
   const visible = keys.filter((k) => breakdown[k] > 0);
 
   return (
-    <Card title="Where your funding is" caption={`Share of the ${formatTokenAmount(whole, token)} committed`}>
+    <Card
+      title="Where your funding is"
+      caption={`Share of the ${formatTokenAmount(whole, token)} committed`}
+    >
       <div className="relative">
         {/* 2px surface gap between fills; rounded only at the outer ends. */}
-        <div className="flex h-3 w-full gap-[2px] overflow-hidden rounded" role="img"
-          aria-label={keys.map((k) => `${SERIES[k].label}: ${pct(breakdown[k], whole)}`).join(", ")}>
+        <div
+          className="flex h-3 w-full gap-[2px] overflow-hidden rounded"
+          role="img"
+          aria-label={keys.map((k) => `${SERIES[k].label}: ${pct(breakdown[k], whole)}`).join(", ")}
+        >
           {whole <= 0 || visible.length === 0 ? (
             <div className="h-full w-full bg-neutral-800" />
           ) : (
@@ -78,10 +92,16 @@ export function FundsBreakdownChart({
           )}
         </div>
         {hover && (
-          <div role="tooltip"
-            className="pointer-events-none absolute left-1/2 top-5 z-10 -translate-x-1/2 whitespace-nowrap rounded-md border border-neutral-700 bg-neutral-950 px-2 py-1 text-xs shadow">
-            <span className="mr-1.5 inline-block h-2 w-2 rounded-full" style={{ background: SERIES[hover].color }} />
-            {SERIES[hover].label}: <span className="font-mono">{formatTokenAmount(breakdown[hover], token)}</span>{" "}
+          <div
+            role="tooltip"
+            className="pointer-events-none absolute left-1/2 top-5 z-10 -translate-x-1/2 whitespace-nowrap rounded-md border border-neutral-700 bg-neutral-950 px-2 py-1 text-xs shadow"
+          >
+            <span
+              className="mr-1.5 inline-block h-2 w-2 rounded-full"
+              style={{ background: SERIES[hover].color }}
+            />
+            {SERIES[hover].label}:{" "}
+            <span className="font-mono">{formatTokenAmount(breakdown[hover], token)}</span>{" "}
             <span className="text-neutral-400">({pct(breakdown[hover], whole)})</span>
           </div>
         )}
@@ -92,11 +112,18 @@ export function FundsBreakdownChart({
           {keys.map((k) => (
             <tr key={k}>
               <th scope="row" className="py-0.5 text-left font-normal text-neutral-400">
-                <span className="mr-2 inline-block h-2 w-2 rounded-full align-middle" style={{ background: SERIES[k].color }} />
+                <span
+                  className="mr-2 inline-block h-2 w-2 rounded-full align-middle"
+                  style={{ background: SERIES[k].color }}
+                />
                 {SERIES[k].label}
               </th>
-              <td className="py-0.5 text-right font-mono text-neutral-200">{formatTokenAmount(breakdown[k], token)}</td>
-              <td className="w-12 py-0.5 text-right tabular-nums text-neutral-400">{pct(breakdown[k], whole)}</td>
+              <td className="py-0.5 text-right font-mono text-neutral-200">
+                {formatTokenAmount(breakdown[k], token)}
+              </td>
+              <td className="w-12 py-0.5 text-right tabular-nums text-neutral-400">
+                {pct(breakdown[k], whole)}
+              </td>
             </tr>
           ))}
         </tbody>
@@ -139,7 +166,8 @@ export function FundingTimelineChart({
   const last = points[points.length - 1].at;
   const span = Math.max(1, last - first);
   const max = Math.max(1, points[points.length - 1].cumulative);
-  const x = (at: number) => (points.length === 1 ? W / 2 : PAD + ((at - first) / span) * (W - PAD * 2));
+  const x = (at: number) =>
+    points.length === 1 ? W / 2 : PAD + ((at - first) / span) * (W - PAD * 2);
   const y = (v: number) => H - PAD - (v / max) * (H - PAD * 2);
 
   // A cumulative total only jumps when a grant is funded, so draw it as steps.
@@ -170,7 +198,10 @@ export function FundingTimelineChart({
   const total = points[points.length - 1].cumulative;
 
   return (
-    <Card title="Funding over time" caption={`Cumulative commitment · ${formatTokenAmount(total, token)} across ${points.length} grant${points.length === 1 ? "" : "s"}`}>
+    <Card
+      title="Funding over time"
+      caption={`Cumulative commitment · ${formatTokenAmount(total, token)} across ${points.length} grant${points.length === 1 ? "" : "s"}`}
+    >
       <div className="relative">
         <svg
           ref={svgRef}
@@ -185,11 +216,35 @@ export function FundingTimelineChart({
           onBlur={() => setActive(null)}
           onKeyDown={onKey}
         >
-          <line x1={PAD} x2={W - PAD} y1={H - PAD} y2={H - PAD} stroke="#404040" strokeWidth={1} vectorEffect="non-scaling-stroke" />
+          <line
+            x1={PAD}
+            x2={W - PAD}
+            y1={H - PAD}
+            y2={H - PAD}
+            stroke="#404040"
+            strokeWidth={1}
+            vectorEffect="non-scaling-stroke"
+          />
           <path d={area} fill="#338ced" opacity={0.12} />
-          <path d={d} fill="none" stroke="#338ced" strokeWidth={2} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+          <path
+            d={d}
+            fill="none"
+            stroke="#338ced"
+            strokeWidth={2}
+            vectorEffect="non-scaling-stroke"
+            strokeLinejoin="round"
+          />
           {current && (
-            <line x1={x(current.at)} x2={x(current.at)} y1={PAD} y2={H - PAD} stroke="#a3a3a3" strokeWidth={1} strokeDasharray="2 2" vectorEffect="non-scaling-stroke" />
+            <line
+              x1={x(current.at)}
+              x2={x(current.at)}
+              y1={PAD}
+              y2={H - PAD}
+              stroke="#a3a3a3"
+              strokeWidth={1}
+              strokeDasharray="2 2"
+              vectorEffect="non-scaling-stroke"
+            />
           )}
         </svg>
         {current && (
@@ -197,7 +252,10 @@ export function FundingTimelineChart({
             {/* HTML marker keeps a round 8px dot despite the stretched viewBox. */}
             <span
               className="pointer-events-none absolute h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-neutral-950 bg-[#338ced]"
-              style={{ left: `${(x(current.at) / W) * 100}%`, top: `${(y(current.cumulative) / H) * 100}%` }}
+              style={{
+                left: `${(x(current.at) / W) * 100}%`,
+                top: `${(y(current.cumulative) / H) * 100}%`,
+              }}
             />
             <div
               role="tooltip"
@@ -207,7 +265,9 @@ export function FundingTimelineChart({
                 transform: `translate(${x(current.at) > W * 0.66 ? "-100%" : x(current.at) < W * 0.33 ? "0" : "-50%"}, -100%)`,
               }}
             >
-              <div className="text-neutral-400">{formatDate(current.at)} · Grant #{current.grantId}</div>
+              <div className="text-neutral-400">
+                {formatDate(current.at)} · Grant #{current.grantId}
+              </div>
               <div className="font-mono">{formatTokenAmount(current.cumulative, token)} total</div>
             </div>
           </>
@@ -218,7 +278,9 @@ export function FundingTimelineChart({
         {points.length > 1 && <span>{formatDate(last)}</span>}
       </div>
       <details className="mt-2 text-xs">
-        <summary className="cursor-pointer text-neutral-400 hover:text-neutral-200">Show as table</summary>
+        <summary className="cursor-pointer text-neutral-400 hover:text-neutral-200">
+          Show as table
+        </summary>
         <table className="mt-2 w-full">
           <thead>
             <tr className="text-neutral-500">
@@ -232,7 +294,9 @@ export function FundingTimelineChart({
               <tr key={p.grantId}>
                 <td className="py-0.5 text-neutral-400">{formatDate(p.at)}</td>
                 <td className="py-0.5 text-neutral-400">#{p.grantId}</td>
-                <td className="py-0.5 text-right font-mono">{formatTokenAmount(p.cumulative, token)}</td>
+                <td className="py-0.5 text-right font-mono">
+                  {formatTokenAmount(p.cumulative, token)}
+                </td>
               </tr>
             ))}
           </tbody>

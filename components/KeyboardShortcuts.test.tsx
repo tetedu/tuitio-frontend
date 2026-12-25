@@ -112,9 +112,7 @@ describe("KeyboardShortcuts (#120)", () => {
     trigger.focus();
     fireEvent.click(trigger);
     expect(screen.getByRole("dialog", { name: "Keyboard shortcuts" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Close" })).toBe(
-      document.activeElement,
-    );
+    expect(screen.getByRole("button", { name: "Close" })).toBe(document.activeElement);
 
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
     expect(screen.queryByRole("dialog")).toBeNull();

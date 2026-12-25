@@ -57,8 +57,7 @@ describe("buildGrantMetadata (#49)", () => {
   it("includes the grant id, institution name and status in OG and Twitter tags", () => {
     const meta = buildGrantMetadata(grant(), institution());
     const title = "Grant #42 · Example University (NG) — Tuitio";
-    const description =
-      "Active tuition grant #42 for Example University (NG): 1/4 terms settled.";
+    const description = "Active tuition grant #42 for Example University (NG): 1/4 terms settled.";
 
     expect(meta.title).toBe(title);
     expect(meta.description).toBe(description);

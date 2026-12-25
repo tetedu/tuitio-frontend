@@ -109,8 +109,8 @@ describe("QuickActions", () => {
   it("marks the action for the current page", () => {
     nav.pathname = "/sponsor";
     render(<QuickActions />);
-    expect(
-      screen.getByRole("link", { name: "Create grant" }).getAttribute("aria-current"),
-    ).toBe("page");
+    expect(screen.getByRole("link", { name: "Create grant" }).getAttribute("aria-current")).toBe(
+      "page",
+    );
   });
 });

@@ -116,9 +116,9 @@ export interface Page<T> {
 // URL the backend sits behind.
 const baseUrl = () =>
   typeof window === "undefined"
-    ? (process.env.API_URL?.trim() ||
-        process.env.NEXT_PUBLIC_API_URL?.trim() ||
-        "http://127.0.0.1:8080")
+    ? process.env.API_URL?.trim() ||
+      process.env.NEXT_PUBLIC_API_URL?.trim() ||
+      "http://127.0.0.1:8080"
     : "";
 
 // A server-side render must never hang waiting on the backend. On a free-tier
@@ -177,9 +177,7 @@ export function isBackendUnavailable(err: unknown): boolean {
  * retryable outage apart from a real empty result and render the right UI,
  * without having to catch and re-classify `ApiError` at every call site.
  */
-export type Loaded<T> =
-  | { ok: true; data: T }
-  | { ok: false; unavailable: boolean; error: unknown };
+export type Loaded<T> = { ok: true; data: T } | { ok: false; unavailable: boolean; error: unknown };
 
 /** Runs a fetch and classifies any failure via {@link isBackendUnavailable}. */
 export async function load<T>(fn: () => Promise<T>): Promise<Loaded<T>> {
@@ -234,9 +232,7 @@ async function fetchOnce<T>(path: string): Promise<T> {
     cache: "no-store",
     // Only the server render is at risk of a 504; in the browser the request
     // is same-origin through the proxy, which carries its own timeout.
-    ...(typeof window === "undefined"
-      ? { signal: AbortSignal.timeout(serverTimeoutMs) }
-      : {}),
+    ...(typeof window === "undefined" ? { signal: AbortSignal.timeout(serverTimeoutMs) } : {}),
   });
   if (!res.ok) {
     throw new ApiError(res.status, path);
@@ -266,12 +262,8 @@ async function get<T>(path: string): Promise<T> {
     // connection returns, rather than silently losing the user's intent. A
     // 5xx from a reachable (just cold) backend is not queued this way; the
     // normal retry/refresh paths recover it.
-    const offline =
-      typeof navigator !== "undefined" && navigator.onLine === false;
-    if (
-      typeof window !== "undefined" &&
-      (offline || error instanceof TypeError)
-    ) {
+    const offline = typeof navigator !== "undefined" && navigator.onLine === false;
+    if (typeof window !== "undefined" && (offline || error instanceof TypeError)) {
       enqueuePendingAction(path);
     }
     throw error;
@@ -293,9 +285,7 @@ async function post(path: string, body: unknown): Promise<void> {
 
 function isPage<T>(body: unknown): body is Page<T> {
   return (
-    typeof body === "object" &&
-    body !== null &&
-    Array.isArray((body as { items?: unknown }).items)
+    typeof body === "object" && body !== null && Array.isArray((body as { items?: unknown }).items)
   );
 }
 

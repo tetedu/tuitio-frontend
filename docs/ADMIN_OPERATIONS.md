@@ -12,12 +12,12 @@ each action.
 Tuitio deliberately splits administration across separate keys so that no
 single key can both admit an institution and settle claims against it.
 
-| Role | Contract | Held by | Powers |
-|---|---|---|---|
-| **Registry admin** | `institution-registry` | One Stellar account | `verify`, `suspend`, `propose_admin`, `cancel_admin_proposal` |
-| **Escrow admin** | `tuition-escrow` | A different Stellar account | `resolve_dispute` |
-| **Institution admin** | `institution-registry` | The institution's own registered account | `register`, `update_payout` |
-| **Sponsor** | `tuition-escrow` | Grant creator | `create_grant`, `dispute_term`, `cancel_grant` |
+| Role                  | Contract               | Held by                                  | Powers                                                        |
+| --------------------- | ---------------------- | ---------------------------------------- | ------------------------------------------------------------- |
+| **Registry admin**    | `institution-registry` | One Stellar account                      | `verify`, `suspend`, `propose_admin`, `cancel_admin_proposal` |
+| **Escrow admin**      | `tuition-escrow`       | A different Stellar account              | `resolve_dispute`                                             |
+| **Institution admin** | `institution-registry` | The institution's own registered account | `register`, `update_payout`                                   |
+| **Sponsor**           | `tuition-escrow`       | Grant creator                            | `create_grant`, `dispute_term`, `cancel_grant`                |
 
 The deployed addresses are configured in `.env`:
 
@@ -46,13 +46,13 @@ what the contract will accept.
 
 ### What the frontend exposes today
 
-| Action | Frontend UI | Alternative |
-|---|---|---|
-| Resolve a dispute | `/admin` (Dispute resolution page) | Stellar CLI `resolve_dispute` |
-| Verify or suspend an institution | Not exposed | Stellar CLI on `institution-registry` |
-| Admin handover | Not exposed | Stellar CLI `propose_admin` / `accept_admin` |
-| Circuit breaker / global pause | Not implemented in the deployed contracts | Registry suspension + sponsor dispute |
-| Protocol fees | Not implemented in the deployed contracts | None (no fee parameter exists) |
+| Action                           | Frontend UI                               | Alternative                                  |
+| -------------------------------- | ----------------------------------------- | -------------------------------------------- |
+| Resolve a dispute                | `/admin` (Dispute resolution page)        | Stellar CLI `resolve_dispute`                |
+| Verify or suspend an institution | Not exposed                               | Stellar CLI on `institution-registry`        |
+| Admin handover                   | Not exposed                               | Stellar CLI `propose_admin` / `accept_admin` |
+| Circuit breaker / global pause   | Not implemented in the deployed contracts | Registry suspension + sponsor dispute        |
+| Protocol fees                    | Not implemented in the deployed contracts | None (no fee parameter exists)               |
 
 Do not expect an admin button for actions that have no frontend surface. Use
 the CLI runbooks below and confirm the result on the `/institutions` page and
@@ -203,7 +203,7 @@ was a mistake.
   the same key for both roles.
 - Record the reason for each decision off-chain (issue, ticket, email). The
   chain records only `DisputeResolved { grant_id, term_index, released,
-  amount }`.
+amount }`.
 - The `/admin` page shows only terms in `disputed` status and re-reads the
   admin from the contract. A stale page cannot let a non-admin sign.
 
@@ -218,13 +218,13 @@ runbook.
 
 The usable controls today are:
 
-| Control | Who can use it | Effect |
-|---|---|---|
-| Suspend an institution | Registry admin | Blocks new grants naming it; blocks payout, so `release_term` fails and `sweep` skips it |
-| Dispute an attested term | Sponsor, inside the window | Freezes the term until the escrow admin resolves it |
-| Cancel a grant | Sponsor, while the current term is `Pending` | Refunds all unsettled terms |
-| Take the frontend offline | Vercel operator | Stops the UI from accepting new signatures; does not change chain state |
-| Rotate an admin key | Current admin, two-step handover | Removes access from a compromised key |
+| Control                   | Who can use it                               | Effect                                                                                   |
+| ------------------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Suspend an institution    | Registry admin                               | Blocks new grants naming it; blocks payout, so `release_term` fails and `sweep` skips it |
+| Dispute an attested term  | Sponsor, inside the window                   | Freezes the term until the escrow admin resolves it                                      |
+| Cancel a grant            | Sponsor, while the current term is `Pending` | Refunds all unsettled terms                                                              |
+| Take the frontend offline | Vercel operator                              | Stops the UI from accepting new signatures; does not change chain state                  |
+| Rotate an admin key       | Current admin, two-step handover             | Removes access from a compromised key                                                    |
 
 ### Emergency runbook: suspected protocol incident
 

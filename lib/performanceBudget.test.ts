@@ -67,9 +67,7 @@ describe("evaluatePerformanceBudget", () => {
       bundle: { jsBytes: 2000, cssBytes: 400 },
     });
     expect(report.passed).toBe(false);
-    expect(report.failures).toEqual([
-      "Client JavaScript: 2.00 kB exceeds budget 1.00 kB",
-    ]);
+    expect(report.failures).toEqual(["Client JavaScript: 2.00 kB exceeds budget 1.00 kB"]);
   });
 
   it("fails when FCP or TTI exceeds its limit", () => {

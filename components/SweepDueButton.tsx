@@ -35,11 +35,7 @@ interface CompletedSweep extends SweepSummary {
  * @param props.initialDueGrantIds - Grant IDs known to be due; refreshed on mount.
  * @remarks Native buttons announce progress in text; explorer links use `rel="noreferrer"`.
  */
-export function SweepDueButton({
-  initialDueGrantIds = [],
-}: {
-  initialDueGrantIds?: number[];
-}) {
+export function SweepDueButton({ initialDueGrantIds = [] }: { initialDueGrantIds?: number[] }) {
   const { address, isFreighterInstalled, connect, connecting } = useWallet();
   const online = useOnlineStatus();
   const [dueIds, setDueIds] = useState<number[]>(initialDueGrantIds);
@@ -82,10 +78,7 @@ export function SweepDueButton({
     );
 
     try {
-      const client = await escrowClient(
-        address,
-        walletSigner(env.networkPassphrase, address),
-      );
+      const client = await escrowClient(address, walletSigner(env.networkPassphrase, address));
 
       for (let i = 0; i < batches.length; i++) {
         const batch = batches[i];
@@ -144,12 +137,12 @@ export function SweepDueButton({
         )}
 
         {!online && (
-        <span className="text-xs text-amber-300">
-          Offline — settlement is disabled until connectivity returns.
-        </span>
-      )}
+          <span className="text-xs text-amber-300">
+            Offline — settlement is disabled until connectivity returns.
+          </span>
+        )}
 
-      {count > MAX_SWEEP_BATCH && (
+        {count > MAX_SWEEP_BATCH && (
           <span className="text-xs text-neutral-400">
             {t("sweep.batched", { batches: batchesCount, size: MAX_SWEEP_BATCH })}
           </span>
@@ -160,9 +153,13 @@ export function SweepDueButton({
         <div className="space-y-2 rounded-md border border-neutral-800 bg-neutral-900/60 p-3 text-xs">
           <p className="text-neutral-200">
             {tRich("sweep.result", {
-              settled: <span className="font-mono font-medium text-emerald-400">{summary.settled}</span>,
+              settled: (
+                <span className="font-mono font-medium text-emerald-400">{summary.settled}</span>
+              ),
               terms: tPlural("sweep.term", summary.settled),
-              skipped: <span className="font-mono font-medium text-amber-300">{summary.skipped}</span>,
+              skipped: (
+                <span className="font-mono font-medium text-amber-300">{summary.skipped}</span>
+              ),
               requested: summary.requested,
             })}
           </p>
@@ -192,12 +189,12 @@ export function SweepDueButton({
         </div>
       )}
 
-      {error && <p role="alert" className="text-xs text-red-400">{error}</p>}
-      <TxStatusLive
-        message={
-          progress ?? (error ? `Sweep failed: ${error}` : null)
-        }
-      />
+      {error && (
+        <p role="alert" className="text-xs text-red-400">
+          {error}
+        </p>
+      )}
+      <TxStatusLive message={progress ?? (error ? `Sweep failed: ${error}` : null)} />
     </div>
   );
 }

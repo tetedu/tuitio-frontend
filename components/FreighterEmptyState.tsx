@@ -21,9 +21,7 @@ export function FreighterEmptyState() {
         >
           Install Freighter
         </a>
-        <div
-          className={`text-xs text-neutral-500 ${connecting ? "hidden" : ""}`}
-        >
+        <div className={`text-xs text-neutral-500 ${connecting ? "hidden" : ""}`}>
           Switch your wallet to the Stellar testnet after installation.
         </div>
       </div>

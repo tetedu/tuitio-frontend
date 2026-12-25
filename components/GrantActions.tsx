@@ -62,8 +62,7 @@ export function GrantActions({ grant, terms }: { grant: Grant; terms: Term[] }) 
   const canRelease = currentTerm.status === "attested" && nowSec >= currentTerm.release_after;
   const canCancel = isSponsor && currentTerm.status === "pending";
 
-  const button =
-    "rounded-md px-3 py-1.5 text-xs font-medium transition disabled:opacity-40";
+  const button = "rounded-md px-3 py-1.5 text-xs font-medium transition disabled:opacity-40";
 
   const attestArgs = {
     grant_id: grant.grant_id,
@@ -219,7 +218,9 @@ export function GrantActions({ grant, terms }: { grant: Grant; terms: Term[] }) 
             aria-busy={pending === "attest"}
             onClick={handleAttest}
           >
-            {pending === "attest" ? t("tx.signing") : t("grantActions.attest", { term: currentTerm.term_index })}
+            {pending === "attest"
+              ? t("tx.signing")
+              : t("grantActions.attest", { term: currentTerm.term_index })}
           </button>
         )}
         {canDispute && (
@@ -239,7 +240,9 @@ export function GrantActions({ grant, terms }: { grant: Grant; terms: Term[] }) 
             aria-busy={pending === "release"}
             onClick={handleRelease}
           >
-            {pending === "release" ? t("tx.sending") : t("grantActions.release", { term: currentTerm.term_index })}
+            {pending === "release"
+              ? t("tx.sending")
+              : t("grantActions.release", { term: currentTerm.term_index })}
           </button>
         )}
         {canCancel && (
@@ -254,11 +257,7 @@ export function GrantActions({ grant, terms }: { grant: Grant; terms: Term[] }) 
         )}
       </div>
 
-      {!address && (
-        <p className="text-xs text-neutral-500">
-          {t("grantActions.connect")}
-        </p>
-      )}
+      {!address && <p className="text-xs text-neutral-500">{t("grantActions.connect")}</p>}
       {!online && (
         <p className="text-xs text-amber-300">
           You are offline — cached grant data is read-only until connectivity returns.
@@ -286,8 +285,11 @@ export function GrantActions({ grant, terms }: { grant: Grant; terms: Term[] }) 
           }}
         />
       )}
-      {error &&
-        <p role="alert" className="text-xs text-red-400">{error}</p>}
+      {error && (
+        <p role="alert" className="text-xs text-red-400">
+          {error}
+        </p>
+      )}
       <TxStatusLive
         message={
           pending !== null

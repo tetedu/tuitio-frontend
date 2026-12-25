@@ -27,9 +27,7 @@ export function OfflineGrants() {
     };
   }, []);
 
-  const metadataByToken = useTokenMetadataMap(
-    (grants ?? []).map((g) => g.grant.token),
-  );
+  const metadataByToken = useTokenMetadataMap((grants ?? []).map((g) => g.grant.token));
   const fallback = fallbackTokenMetadata();
 
   if (grants === null) {
@@ -39,8 +37,8 @@ export function OfflineGrants() {
   if (grants.length === 0) {
     return (
       <div className="rounded-lg border border-neutral-800 bg-neutral-900/50 p-6 text-sm text-neutral-400">
-        No grants have been cached on this device yet. Visit a grant while
-        online and it will be available here offline.
+        No grants have been cached on this device yet. Visit a grant while online and it will be
+        available here offline.
       </div>
     );
   }

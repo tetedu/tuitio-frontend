@@ -31,11 +31,7 @@ export function Stepper({
           const active = i === current;
           const canJump = onSelect && i !== current && i <= reachable;
           const bar = done ? "bg-emerald-500" : active ? "bg-white" : "bg-neutral-800";
-          const text = active
-            ? "text-neutral-100"
-            : done
-              ? "text-emerald-300"
-              : "text-neutral-500";
+          const text = active ? "text-neutral-100" : done ? "text-emerald-300" : "text-neutral-500";
           const content = (
             <>
               <span className={`block h-1 rounded-full ${bar}`} />

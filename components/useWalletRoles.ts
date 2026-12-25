@@ -37,10 +37,7 @@ export function useWalletRoles(): ReadonlySet<Role> | null {
         grants: (filters) => api.grants(filters),
         institution: (a) => api.institution(a),
         isAdmin: async (a) => {
-          const client = await escrowClient(
-            a,
-            freighterSigner(env.networkPassphrase, a),
-          );
+          const client = await escrowClient(a, freighterSigner(env.networkPassphrase, a));
           // get_config is simulated, so this costs nothing and never prompts
           // Freighter to sign.
           const tx = await client.get_config();
@@ -57,7 +54,5 @@ export function useWalletRoles(): ReadonlySet<Role> | null {
   }, [address]);
 
   if (!address) return null;
-  return detectedFor && detectedFor.address === address
-    ? detectedFor.roles
-    : null;
+  return detectedFor && detectedFor.address === address ? detectedFor.roles : null;
 }

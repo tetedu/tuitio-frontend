@@ -2,15 +2,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
-const { registryClient, admin, verify, suspend, institutions, institution } =
-  vi.hoisted(() => ({
-    registryClient: vi.fn(),
-    admin: vi.fn(),
-    verify: vi.fn(),
-    suspend: vi.fn(),
-    institutions: vi.fn(),
-    institution: vi.fn(),
-  }));
+const { registryClient, admin, verify, suspend, institutions, institution } = vi.hoisted(() => ({
+  registryClient: vi.fn(),
+  admin: vi.fn(),
+  verify: vi.fn(),
+  suspend: vi.fn(),
+  institutions: vi.fn(),
+  institution: vi.fn(),
+}));
 
 let walletAddress: string | null = "GADMIN";
 
@@ -128,9 +127,7 @@ describe("RegistryAdminPanel (#13)", () => {
     expect(screen.getByText(/blocks new grants and stops tuition payouts/)).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Yes, suspend" }));
-    await waitFor(() =>
-      expect(suspend).toHaveBeenCalledWith({ institution: VERIFIED.address }),
-    );
+    await waitFor(() => expect(suspend).toHaveBeenCalledWith({ institution: VERIFIED.address }));
     expect(await screen.findByTestId("tx-result")).toHaveProperty("textContent", "suspend-hash");
   });
 });

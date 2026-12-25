@@ -19,9 +19,7 @@ if (process.env.NODE_ENV === "production" || appEnv === "staging") {
 // A new build ID per deployment gives every release a fresh URL namespace for
 // HTML/RSC payloads, so CDN entries from a previous deploy cannot be reused.
 const deploymentId = () =>
-  process.env.VERCEL_GIT_COMMIT_SHA?.trim() ||
-  process.env.GITHUB_SHA?.trim() ||
-  undefined;
+  process.env.VERCEL_GIT_COMMIT_SHA?.trim() || process.env.GITHUB_SHA?.trim() || undefined;
 
 const nextConfig: NextConfig = {
   images: {
@@ -69,9 +67,7 @@ const nextConfig: NextConfig = {
 // auth token are configured. Without credentials the build still succeeds and
 // source maps are not uploaded.
 const hasSentryUpload = Boolean(
-  process.env.SENTRY_ORG &&
-    process.env.SENTRY_PROJECT &&
-    process.env.SENTRY_AUTH_TOKEN,
+  process.env.SENTRY_ORG && process.env.SENTRY_PROJECT && process.env.SENTRY_AUTH_TOKEN,
 );
 
 export default withSentryConfig(nextConfig, {

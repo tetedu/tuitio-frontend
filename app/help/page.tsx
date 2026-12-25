@@ -27,9 +27,8 @@ export default function HelpPage() {
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Help centre</h1>
         <p className="mt-2 max-w-2xl text-sm text-neutral-400">
-          Plain-language guides for the two sides of a Tuitio grant. Every guide
-          includes screenshots, step-by-step instructions, and what to expect
-          on-chain.
+          Plain-language guides for the two sides of a Tuitio grant. Every guide includes
+          screenshots, step-by-step instructions, and what to expect on-chain.
         </p>
       </div>
 
@@ -42,9 +41,7 @@ export default function HelpPage() {
           >
             <h2 className="text-lg font-medium">{guide.title}</h2>
             <p className="mt-2 text-sm text-neutral-400">{guide.description}</p>
-            <span className="mt-4 inline-block text-xs text-sky-400">
-              Read the guide →
-            </span>
+            <span className="mt-4 inline-block text-xs text-sky-400">Read the guide →</span>
           </Link>
         ))}
       </div>

@@ -21,11 +21,7 @@ export function isTerminalPhase(phase: TxPhase): boolean {
  * stays "pending" until the deadline, after which the UI gives up with
  * "timeout".
  */
-export function nextTxPhase(
-  confirmed: boolean,
-  elapsedMs: number,
-  deadlineMs: number,
-): TxPhase {
+export function nextTxPhase(confirmed: boolean, elapsedMs: number, deadlineMs: number): TxPhase {
   if (confirmed) return "indexed";
   if (elapsedMs >= deadlineMs) return "timeout";
   return "pending";

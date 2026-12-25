@@ -6,13 +6,7 @@
 // preserving the scroll height. This keeps long grant/activity/institution
 // lists responsive without pulling in a virtualization dependency.
 
-import {
-  Fragment,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-  type UIEvent,
-} from "react";
+import { Fragment, useState, type CSSProperties, type ReactNode, type UIEvent } from "react";
 
 export const DEFAULT_VIRTUALIZE_THRESHOLD = 40;
 export const DEFAULT_VIRTUAL_OVERSCAN = 5;
@@ -46,10 +40,7 @@ export function computeVirtualRange({
   const viewport = Math.max(0, viewportHeight);
 
   const firstVisible = Math.floor(top / size);
-  const start = Math.min(
-    total,
-    Math.max(0, firstVisible - safeOverscan),
-  );
+  const start = Math.min(total, Math.max(0, firstVisible - safeOverscan));
   const visibleCount = Math.ceil(viewport / size) + safeOverscan * 2;
   const end = Math.min(total, Math.max(start, start + visibleCount));
 
@@ -93,9 +84,7 @@ export function VirtualList<T>({
     return (
       <Tag className={className} aria-label={ariaLabel}>
         {items.map((item, index) => (
-          <Fragment key={getKey ? getKey(item, index) : index}>
-            {renderItem(item, index)}
-          </Fragment>
+          <Fragment key={getKey ? getKey(item, index) : index}>{renderItem(item, index)}</Fragment>
         ))}
       </Tag>
     );
@@ -124,26 +113,28 @@ export function VirtualList<T>({
 
   const spacerStyle: CSSProperties = { marginTop: 0, marginBottom: 0 };
   const isList = as === "ul" || as === "ol";
-  const topSpacer = topHeight > 0 ? (
-    isList ? (
-      <li
-        aria-hidden="true"
-        style={{ ...spacerStyle, height: topHeight, padding: 0, border: 0 }}
-      />
-    ) : (
-      <div aria-hidden="true" style={{ ...spacerStyle, height: topHeight }} />
-    )
-  ) : null;
-  const bottomSpacer = bottomHeight > 0 ? (
-    isList ? (
-      <li
-        aria-hidden="true"
-        style={{ ...spacerStyle, height: bottomHeight, padding: 0, border: 0 }}
-      />
-    ) : (
-      <div aria-hidden="true" style={{ ...spacerStyle, height: bottomHeight }} />
-    )
-  ) : null;
+  const topSpacer =
+    topHeight > 0 ? (
+      isList ? (
+        <li
+          aria-hidden="true"
+          style={{ ...spacerStyle, height: topHeight, padding: 0, border: 0 }}
+        />
+      ) : (
+        <div aria-hidden="true" style={{ ...spacerStyle, height: topHeight }} />
+      )
+    ) : null;
+  const bottomSpacer =
+    bottomHeight > 0 ? (
+      isList ? (
+        <li
+          aria-hidden="true"
+          style={{ ...spacerStyle, height: bottomHeight, padding: 0, border: 0 }}
+        />
+      ) : (
+        <div aria-hidden="true" style={{ ...spacerStyle, height: bottomHeight }} />
+      )
+    ) : null;
 
   const visible = items.slice(start, end);
 
@@ -159,9 +150,7 @@ export function VirtualList<T>({
       {visible.map((item, offset) => {
         const index = start + offset;
         return (
-          <Fragment key={getKey ? getKey(item, index) : index}>
-            {renderItem(item, index)}
-          </Fragment>
+          <Fragment key={getKey ? getKey(item, index) : index}>{renderItem(item, index)}</Fragment>
         );
       })}
       {bottomSpacer}

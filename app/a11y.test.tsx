@@ -83,11 +83,7 @@ vi.mock("@/lib/api", async (importOriginal) => {
       institution: async () => institution,
       grants: async () => [grant],
       grant: async () => grant,
-      terms: async () => [
-        term(0, "pending"),
-        term(1, "attested"),
-        term(2, "disputed"),
-      ],
+      terms: async () => [term(0, "pending"), term(1, "attested"), term(2, "disputed")],
       activity: async () => [
         {
           ledger: 1,
@@ -188,7 +184,10 @@ const PAGES: Record<string, Scan> = {
   },
   "sponsor/page.tsx": {
     page: SponsorPage,
-    ready: { disconnected: "Connect a Stellar wallet to fund a grant", connected: "Example University" },
+    ready: {
+      disconnected: "Connect a Stellar wallet to fund a grant",
+      connected: "Example University",
+    },
   },
   "offline/page.tsx": { page: OfflinePage, ready: always("Offline — cached grants") },
   "not-found.tsx": { page: NotFound, ready: always("Page not found") },

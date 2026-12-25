@@ -28,9 +28,7 @@ import Link from "next/link";
 export function SponsorPortfolio() {
   const { address, connect, connecting } = useWallet();
   const { rows, error } = useRoleGrants("sponsor", address);
-  const metadataByToken = useTokenMetadataMap(
-    (rows ?? []).map((r) => r.grant.token),
-  );
+  const metadataByToken = useTokenMetadataMap((rows ?? []).map((r) => r.grant.token));
   const [query, setQuery] = useState("");
   const debouncedQuery = useDebouncedValue(query, 300);
   // Fixed for the life of the view: durations of active grants are measured
@@ -44,9 +42,7 @@ export function SponsorPortfolio() {
   if (!address) {
     return (
       <div className="rounded-lg border border-neutral-800 bg-neutral-900/50 p-6">
-        <p className="text-sm text-neutral-400">
-          Connect your wallet to see the grants you fund.
-        </p>
+        <p className="text-sm text-neutral-400">Connect your wallet to see the grants you fund.</p>
         <button
           onClick={connect}
           disabled={connecting}
@@ -84,9 +80,7 @@ export function SponsorPortfolio() {
 
   // A term the institution has claimed but that has not yet released is the
   // only thing a sponsor can still act on.
-  const openClaims = rows.filter(
-    (r) => r.terms[r.grant.next_term]?.status === "attested",
-  ).length;
+  const openClaims = rows.filter((r) => r.terms[r.grant.next_term]?.status === "attested").length;
   const fallback = fallbackTokenMetadata();
   const primaryMeta =
     (analytics.primaryToken && metadataByToken.get(analytics.primaryToken)) || fallback;
@@ -104,7 +98,7 @@ export function SponsorPortfolio() {
     // Find the current term (next_term) and its status.
     const currentTerm = terms[grant.next_term];
     const status = currentTerm
-      ? TERM_STATUS_LABEL[currentTerm.status] ?? currentTerm.status
+      ? (TERM_STATUS_LABEL[currentTerm.status] ?? currentTerm.status)
       : "—";
 
     // Timestamps come from the current term: when the institution attested it
@@ -143,9 +137,7 @@ export function SponsorPortfolio() {
       "Release window closes (ISO-8601)",
     ];
     const csvString = [header, ...csvRows]
-      .map((row) =>
-        row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(","),
-      )
+      .map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(","))
       .join("\n");
     // Trigger download
     const blob = new Blob([csvString], { type: "text/csv;charset=utf-8;" });
@@ -203,7 +195,11 @@ export function SponsorPortfolio() {
             label="Still in escrow"
             value={formatTokenTotals(analytics.escrowed, metadataByToken, fallback)}
           />
-          <Stat label="Open claims" value={String(openClaims)} detail="Attested terms you can still dispute" />
+          <Stat
+            label="Open claims"
+            value={String(openClaims)}
+            detail="Attested terms you can still dispute"
+          />
         </div>
         <div className="grid gap-3 md:grid-cols-2">
           <FundsBreakdownChart breakdown={analytics.primaryBreakdown} token={primaryMeta} />
@@ -212,8 +208,8 @@ export function SponsorPortfolio() {
         {analytics.otherTokenGrants > 0 && (
           <p className="text-[11px] text-neutral-500">
             Charts show grants in {primaryMeta.symbol}; {analytics.otherTokenGrants} grant
-            {analytics.otherTokenGrants === 1 ? "" : "s"} in other tokens are counted in the
-            totals above only.
+            {analytics.otherTokenGrants === 1 ? "" : "s"} in other tokens are counted in the totals
+            above only.
           </p>
         )}
       </section>

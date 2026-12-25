@@ -7,10 +7,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, type Grant, type Term } from "@/lib/api";
 import { GRANT_STATUS_LABEL, TERM_STATUS_LABEL } from "@/lib/format";
-import {
-  cacheRoleGrants,
-  getCachedRoleGrants,
-} from "@/lib/offlineCache";
+import { cacheRoleGrants, getCachedRoleGrants } from "@/lib/offlineCache";
 import { DisputeWindow } from "./DisputeWindow";
 import { GrantLink } from "./GrantLink";
 import { TokenAmount } from "./TokenAmount";
@@ -35,8 +32,7 @@ export function useRoleGrants(role: "sponsor" | "institution", address: string |
 
   const load = useCallback(async () => {
     if (!address) return;
-    const offline =
-      typeof navigator !== "undefined" && navigator.onLine === false;
+    const offline = typeof navigator !== "undefined" && navigator.onLine === false;
     if (offline) {
       const cached = getCachedRoleGrants(role, address);
       if (cached) {
@@ -126,9 +122,7 @@ export function GrantCard({
           Grant #{grant.grant_id}
         </GrantLink>
         <div className="flex items-center gap-2">
-          {current?.status === "attested" && (
-            <DisputeWindow releaseAfter={current.release_after} />
-          )}
+          {current?.status === "attested" && <DisputeWindow releaseAfter={current.release_after} />}
           <span className="rounded-full bg-neutral-800 px-2 py-0.5 text-xs text-neutral-300">
             {GRANT_STATUS_LABEL[grant.status] ?? grant.status}
           </span>
@@ -157,7 +151,7 @@ export function GrantCard({
         <div>
           <dt>{t("grant.nextTerm")}</dt>
           <dd className="text-neutral-200">
-            {current ? TERM_STATUS_LABEL[current.status] ?? current.status : "—"}
+            {current ? (TERM_STATUS_LABEL[current.status] ?? current.status) : "—"}
           </dd>
         </div>
       </dl>

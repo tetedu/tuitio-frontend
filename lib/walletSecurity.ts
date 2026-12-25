@@ -48,9 +48,7 @@ export function assertSigningRequest(
   try {
     decoded = TransactionBuilder.fromXDR(xdr, networkPassphrase);
   } catch {
-    throw new WalletSecurityError(
-      "Refusing to sign: the transaction could not be decoded.",
-    );
+    throw new WalletSecurityError("Refusing to sign: the transaction could not be decoded.");
   }
 
   const tx = decoded as {
@@ -94,9 +92,7 @@ export function assertSigningRequest(
         contractAddress as Parameters<typeof Address.fromScAddress>[0],
       ).toString();
     } catch {
-      throw new WalletSecurityError(
-        "Refusing to sign: the contract target could not be read.",
-      );
+      throw new WalletSecurityError("Refusing to sign: the contract target could not be read.");
     }
     if (!allowed.has(contractId)) {
       throw new WalletSecurityError(

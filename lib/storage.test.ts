@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  clearSensitiveStorage,
-  isSensitiveStorageKey,
-  type StorageLike,
-} from "./storage";
+import { clearSensitiveStorage, isSensitiveStorageKey, type StorageLike } from "./storage";
 
 function memoryStorage(entries: Record<string, string>): StorageLike {
   const data = new Map(Object.entries(entries));
@@ -32,12 +28,12 @@ describe("sensitive storage cleanup", () => {
   it("removes sensitive entries from both storages and keeps safe ones", () => {
     const local = memoryStorage({
       "tuitio.address": "GADDRESS",
-      "auth_token": "abc",
+      auth_token: "abc",
       "ui.theme": "dark",
     });
     const session = memoryStorage({
       "freighter.session": "1",
-      "secretKey": "S...",
+      secretKey: "S...",
       "preferred-layout": "grid",
     });
 

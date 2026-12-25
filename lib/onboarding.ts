@@ -54,10 +54,7 @@ export function validateRegistration(draft: RegistrationDraft): RegistrationErro
 }
 
 /// The step a returning user should land on, given what is already true.
-export function initialOnboardingStep(state: {
-  connected: boolean;
-  registered: boolean;
-}): number {
+export function initialOnboardingStep(state: { connected: boolean; registered: boolean }): number {
   if (!state.connected) return 0;
   if (!state.registered) return 1;
   return 2;

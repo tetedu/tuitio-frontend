@@ -169,7 +169,8 @@ const rabet: WalletAdapter = {
     const api = injected().rabet;
     if (!api) throw new Error("Rabet is not installed");
     const res = await api.sign(xdr, rabetNetwork(networkPassphrase));
-    if (res.error || !res.xdr) throw new Error(res.error || "Rabet declined to sign the transaction");
+    if (res.error || !res.xdr)
+      throw new Error(res.error || "Rabet declined to sign the transaction");
     return res.xdr;
   },
 };
@@ -231,7 +232,9 @@ export interface StoredWallet {
   address: string;
 }
 
-export function loadStoredWallet(storage: Pick<Storage, "getItem"> | undefined): StoredWallet | null {
+export function loadStoredWallet(
+  storage: Pick<Storage, "getItem"> | undefined,
+): StoredWallet | null {
   try {
     const raw = storage?.getItem(STORAGE_KEY);
     if (!raw) return null;

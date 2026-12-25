@@ -20,17 +20,13 @@ describe("buildCspHeader", () => {
     expect(directive(header, "form-action")).toBe("form-action 'self'");
     expect(directive(header, "script-src")).toBe("script-src 'self' 'unsafe-inline'");
     expect(header).not.toContain("'unsafe-eval'");
-    expect(directive(header, "upgrade-insecure-requests")).toBe(
-      "upgrade-insecure-requests",
-    );
+    expect(directive(header, "upgrade-insecure-requests")).toBe("upgrade-insecure-requests");
   });
 
   it("allows unsafe-eval only in development", () => {
     const header = buildCspHeader({ isDev: true, rpcUrl: "https://rpc.example.test" });
 
-    expect(directive(header, "script-src")).toBe(
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
-    );
+    expect(directive(header, "script-src")).toBe("script-src 'self' 'unsafe-inline' 'unsafe-eval'");
     expect(header).not.toContain("upgrade-insecure-requests");
   });
 

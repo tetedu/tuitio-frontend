@@ -32,8 +32,18 @@ function shortDate(key: string): string {
   // key is YYYY-MM-DD; render as "Jan 6" without constructing a local Date.
   const [, month, day] = key.split("-").map(Number);
   const months = [
-    "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec",
   ];
   return `${months[(month ?? 1) - 1]} ${day}`;
 }

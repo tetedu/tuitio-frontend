@@ -18,15 +18,15 @@ app/layout.tsx (server)
 Every page lives under `app/` and is a server component by default. It renders
 shared pieces from `components/` and passes plain data down.
 
-| Page | Route | Role |
-| --- | --- | --- |
-| Dashboard | `/` | Protocol stats, grants, settlement queue, live activity |
-| Institutions | `/institutions` | Registered schools and verification status |
-| Fund a grant | `/sponsor` | Sponsor creates a grant (`CreateGrantForm`) |
-| My grants | `/portfolio` | Sponsor's own grants (`SponsorPortfolio`) |
-| Institution | `/institution` | Registered school view (`InstitutionDashboard`) |
-| Disputes | `/admin` | Escrow-admin dispute resolution (`AdminPanel`) |
-| Grant detail | `/grants/[id]` | Per-term timeline and role-gated actions |
+| Page         | Route           | Role                                                    |
+| ------------ | --------------- | ------------------------------------------------------- |
+| Dashboard    | `/`             | Protocol stats, grants, settlement queue, live activity |
+| Institutions | `/institutions` | Registered schools and verification status              |
+| Fund a grant | `/sponsor`      | Sponsor creates a grant (`CreateGrantForm`)             |
+| My grants    | `/portfolio`    | Sponsor's own grants (`SponsorPortfolio`)               |
+| Institution  | `/institution`  | Registered school view (`InstitutionDashboard`)         |
+| Disputes     | `/admin`        | Escrow-admin dispute resolution (`AdminPanel`)          |
+| Grant detail | `/grants/[id]`  | Per-term timeline and role-gated actions                |
 
 Component groups:
 

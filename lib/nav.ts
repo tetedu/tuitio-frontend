@@ -41,9 +41,7 @@ export function visibleNavItems(
   items: readonly NavItem[] = NAV_ITEMS,
 ): NavItem[] {
   if (roles === null) return [...items];
-  return items.filter(
-    (item) => !item.roles || item.roles.some((r) => roles.has(r)),
-  );
+  return items.filter((item) => !item.roles || item.roles.some((r) => roles.has(r)));
 }
 
 export interface RoleSignals {

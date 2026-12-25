@@ -10,9 +10,7 @@ export default function SponsorPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">{t("sponsor.title")}</h1>
-          <p className="mt-2 max-w-2xl text-sm text-neutral-400">
-            {t("sponsor.intro")}
-          </p>
+          <p className="mt-2 max-w-2xl text-sm text-neutral-400">{t("sponsor.intro")}</p>
         </div>
         <div>
           <Link

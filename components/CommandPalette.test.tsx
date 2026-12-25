@@ -3,15 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { Grant, Institution } from "@/lib/api";
 
-const { grantsMock, institutionsMock, pushMock, refreshMock, connectMock } = vi.hoisted(
-  () => ({
-    grantsMock: vi.fn(),
-    institutionsMock: vi.fn(),
-    pushMock: vi.fn(),
-    refreshMock: vi.fn(),
-    connectMock: vi.fn(),
-  }),
-);
+const { grantsMock, institutionsMock, pushMock, refreshMock, connectMock } = vi.hoisted(() => ({
+  grantsMock: vi.fn(),
+  institutionsMock: vi.fn(),
+  pushMock: vi.fn(),
+  refreshMock: vi.fn(),
+  connectMock: vi.fn(),
+}));
 
 vi.mock("@/lib/api", () => ({
   api: { grants: grantsMock, institutions: institutionsMock },

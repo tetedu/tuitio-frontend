@@ -13,7 +13,11 @@ const PAYOUT = Keypair.random().publicKey();
 describe("normalizeRegistration", () => {
   it("trims, collapses spaces and upper-cases the country", () => {
     expect(
-      normalizeRegistration({ name: "  Example   University ", country: " ng ", payout: ` ${PAYOUT} ` }),
+      normalizeRegistration({
+        name: "  Example   University ",
+        country: " ng ",
+        payout: ` ${PAYOUT} `,
+      }),
     ).toEqual({ name: "Example University", country: "NG", payout: PAYOUT });
   });
 });

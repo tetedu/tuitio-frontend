@@ -19,13 +19,25 @@ const grant = (over: Partial<Grant> = {}): Grant => ({
 
 describe("compareRows", () => {
   it("marks only the rows whose values differ", () => {
-    const rows = compareRows([grant(), grant({ grant_id: 2, status: "completed", next_term: 4, locked_amount: "0" })]);
+    const rows = compareRows([
+      grant(),
+      grant({ grant_id: 2, status: "completed", next_term: 4, locked_amount: "0" }),
+    ]);
     const differs = Object.fromEntries(rows.map((r) => [r.key, r.differs]));
-    expect(differs).toMatchObject({ status: true, progress: true, locked_amount: true, term_amount: false, sponsor: false });
+    expect(differs).toMatchObject({
+      status: true,
+      progress: true,
+      locked_amount: true,
+      term_amount: false,
+      sponsor: false,
+    });
   });
 
   it("reports progress as a percentage and survives zero terms", () => {
-    const [a, b] = compareRows([grant({ next_term: 2, terms_total: 4 }), grant({ terms_total: 0 })]).find((r) => r.key === "progress")!.values;
+    const [a, b] = compareRows([
+      grant({ next_term: 2, terms_total: 4 }),
+      grant({ terms_total: 0 }),
+    ]).find((r) => r.key === "progress")!.values;
     expect(a).toBe("2/4 terms (50%)");
     expect(b).toBe("—");
   });

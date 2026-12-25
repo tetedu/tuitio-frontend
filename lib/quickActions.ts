@@ -37,7 +37,9 @@ export function rolesFor(facts: {
 }
 
 export function quickActionsFor(roles: readonly Role[]): QuickAction[] {
-  return ACTIONS.filter((a) => !a.role || roles.includes(a.role)).map(
-    ({ id, label, href }) => ({ id, label, href }),
-  );
+  return ACTIONS.filter((a) => !a.role || roles.includes(a.role)).map(({ id, label, href }) => ({
+    id,
+    label,
+    href,
+  }));
 }

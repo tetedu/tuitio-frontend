@@ -66,9 +66,7 @@ function Thread({ grant, address }: { grant: Grant; address: string }) {
 
   if (unavailable) {
     return (
-      <p className="text-sm text-neutral-400">
-        Messaging is not available on this backend yet.
-      </p>
+      <p className="text-sm text-neutral-400">Messaging is not available on this backend yet.</p>
     );
   }
 
@@ -84,8 +82,8 @@ function Thread({ grant, address }: { grant: Grant; address: string }) {
       )}
       {messages?.length === 0 && (
         <p className="text-sm text-neutral-400">
-          No messages yet. Use this thread to agree on milestones and what an
-          attestation needs to show.
+          No messages yet. Use this thread to agree on milestones and what an attestation needs to
+          show.
         </p>
       )}
       {messages !== null && messages.length > 0 && (
@@ -105,15 +103,7 @@ function Thread({ grant, address }: { grant: Grant; address: string }) {
   );
 }
 
-function Message({
-  message,
-  grant,
-  own,
-}: {
-  message: GrantMessage;
-  grant: Grant;
-  own: boolean;
-}) {
+function Message({ message, grant, own }: { message: GrantMessage; grant: Grant; own: boolean }) {
   const author =
     message.sender === grant.sponsor
       ? "Sponsor"
@@ -225,8 +215,8 @@ function Composer({
         </div>
       </div>
       <p className="text-xs text-neutral-500">
-        Signing is free and sends no transaction. Messages are stored off-chain and
-        are not encrypted, so leave out sensitive student details.
+        Signing is free and sends no transaction. Messages are stored off-chain and are not
+        encrypted, so leave out sensitive student details.
       </p>
       {error && (
         <p role="alert" className="text-xs text-red-400">

@@ -10,14 +10,14 @@ reverse proxy that honours `Cache-Control`). The cache policy lives in
 
 ## Cache classes
 
-| Content | Path | `Cache-Control` | Why |
-| --- | --- | --- | --- |
-| Hashed build assets | `/_next/static/*` | `public, max-age=31536000, immutable` | File names contain a content hash. A new deploy changes the URL. |
-| HTML pages | `/`, `/grants/*`, `/institutions`, `/portfolio`, `/institution`, `/admin`, `/sponsor`, `/help/*` | `public, max-age=0, s-maxage=30, stale-while-revalidate=60` | Shared CDN copy is fresh for 30 seconds and can serve stale for up to 60 seconds while it refreshes. Browsers always revalidate. |
-| REST API proxy | `/api/*` | `no-store, max-age=0, must-revalidate` | Read-only chain data changes each ledger, and error responses must not be cached. |
-| SSE stream proxy | `/api/stream/*` | `no-cache, no-transform` | Events must arrive as produced, with no buffering or compression transform. |
-| Icons and public SVG files | `/icons/*`, `/*.svg` | `public, max-age=86400, stale-while-revalidate=604800` | Stable file names. Cache for a day and refresh in the background for a week. |
-| Web manifest | `/manifest.webmanifest` | `public, max-age=3600, stale-while-revalidate=86400` | Rarely changes and is not content-hashed. |
+| Content                    | Path                                                                                             | `Cache-Control`                                             | Why                                                                                                                              |
+| -------------------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Hashed build assets        | `/_next/static/*`                                                                                | `public, max-age=31536000, immutable`                       | File names contain a content hash. A new deploy changes the URL.                                                                 |
+| HTML pages                 | `/`, `/grants/*`, `/institutions`, `/portfolio`, `/institution`, `/admin`, `/sponsor`, `/help/*` | `public, max-age=0, s-maxage=30, stale-while-revalidate=60` | Shared CDN copy is fresh for 30 seconds and can serve stale for up to 60 seconds while it refreshes. Browsers always revalidate. |
+| REST API proxy             | `/api/*`                                                                                         | `no-store, max-age=0, must-revalidate`                      | Read-only chain data changes each ledger, and error responses must not be cached.                                                |
+| SSE stream proxy           | `/api/stream/*`                                                                                  | `no-cache, no-transform`                                    | Events must arrive as produced, with no buffering or compression transform.                                                      |
+| Icons and public SVG files | `/icons/*`, `/*.svg`                                                                             | `public, max-age=86400, stale-while-revalidate=604800`      | Stable file names. Cache for a day and refresh in the background for a week.                                                     |
+| Web manifest               | `/manifest.webmanifest`                                                                          | `public, max-age=3600, stale-while-revalidate=86400`        | Rarely changes and is not content-hashed.                                                                                        |
 
 Rules are listed explicitly in `cacheHeaderRules()`: HTML routes, then
 `/api/stream`, `/api`, public assets and the manifest. There is deliberately

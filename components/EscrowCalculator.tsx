@@ -95,19 +95,27 @@ export function EscrowCalculator() {
       <div className="rounded-md border border-neutral-800 bg-neutral-950 p-4 space-y-2 text-sm">
         <div className="flex justify-between">
           <span className="text-neutral-400">Base Tuition:</span>
-          <span className="font-mono">{subtotal.toLocaleString()} {tokenSymbol}</span>
+          <span className="font-mono">
+            {subtotal.toLocaleString()} {tokenSymbol}
+          </span>
         </div>
         <div className="flex justify-between">
           <span className="text-neutral-400">Estimated Protocol Fee (0.5%):</span>
-          <span className="font-mono">{protocolFee.toLocaleString()} {tokenSymbol}</span>
+          <span className="font-mono">
+            {protocolFee.toLocaleString()} {tokenSymbol}
+          </span>
         </div>
         <div className="border-t border-neutral-800 pt-2 flex justify-between font-semibold">
           <span>Total Initial Lock-up:</span>
-          <span className="font-mono text-emerald-400">{totalLockup.toLocaleString()} {tokenSymbol}</span>
+          <span className="font-mono text-emerald-400">
+            {totalLockup.toLocaleString()} {tokenSymbol}
+          </span>
         </div>
         <div className="flex justify-between text-xs text-neutral-400 pt-1">
           <span>Total Estimated Duration:</span>
-          <span className="font-mono">{totalDurationDays} days (~{(totalDurationDays / 30).toFixed(1)} months)</span>
+          <span className="font-mono">
+            {totalDurationDays} days (~{(totalDurationDays / 30).toFixed(1)} months)
+          </span>
         </div>
       </div>
     </div>

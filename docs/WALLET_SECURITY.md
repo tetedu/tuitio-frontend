@@ -26,16 +26,16 @@ with `freighterSigner` from `components/WalletProvider.tsx`.
 
 ## Threats and mitigations
 
-| Threat | Mitigation |
-| --- | --- |
-| App asks for or stores a secret key | The app only calls `isConnected`, `getAddress`, `requestAccess`, `getNetworkDetails`, and `signTransaction`. It never imports or persists key material. |
-| Wrong network signs a transaction | `freighterSigner` calls `getNetworkDetails()` before every signature request. `assertNetworkMatches` rejects any passphrase other than `NEXT_PUBLIC_NETWORK_PASSPHRASE`. |
-| UI says one action, wallet signs another | Contract calls are built with the exact values shown on screen. Before the prompt opens, `assertSigningRequest` decodes the XDR, checks the transaction source equals the connected address, and allows only `invokeHostFunction` calls to the configured escrow or registry contract. |
-| Compromised page or dependency injects another contract call | The signer allowlist rejects any operation that targets an unknown contract or uses a non-contract operation type. |
-| Freighter returns a signature from a different account | `assertSignerResult` rejects a response whose `signerAddress` differs from the connected address, or whose `signedTxXdr` is missing. |
-| Stale session signs after timeout or disconnect | `freighterSigner` calls `isSessionActive(address)` on every request. Session timeout/disconnect clears the in-memory address and sensitive storage. See `docs/SESSION_TIMEOUT.md`. |
-| Network request leaks wallet data | Wallet calls stay inside the extension API; no key or signature is sent to the backend. |
-| Role-gated UI shows an action the contract will reject | Admin is read from the contract via `get_config()`; role checks only hide buttons, while the contract remains the authority. |
+| Threat                                                       | Mitigation                                                                                                                                                                                                                                                                             |
+| ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| App asks for or stores a secret key                          | The app only calls `isConnected`, `getAddress`, `requestAccess`, `getNetworkDetails`, and `signTransaction`. It never imports or persists key material.                                                                                                                                |
+| Wrong network signs a transaction                            | `freighterSigner` calls `getNetworkDetails()` before every signature request. `assertNetworkMatches` rejects any passphrase other than `NEXT_PUBLIC_NETWORK_PASSPHRASE`.                                                                                                               |
+| UI says one action, wallet signs another                     | Contract calls are built with the exact values shown on screen. Before the prompt opens, `assertSigningRequest` decodes the XDR, checks the transaction source equals the connected address, and allows only `invokeHostFunction` calls to the configured escrow or registry contract. |
+| Compromised page or dependency injects another contract call | The signer allowlist rejects any operation that targets an unknown contract or uses a non-contract operation type.                                                                                                                                                                     |
+| Freighter returns a signature from a different account       | `assertSignerResult` rejects a response whose `signerAddress` differs from the connected address, or whose `signedTxXdr` is missing.                                                                                                                                                   |
+| Stale session signs after timeout or disconnect              | `freighterSigner` calls `isSessionActive(address)` on every request. Session timeout/disconnect clears the in-memory address and sensitive storage. See `docs/SESSION_TIMEOUT.md`.                                                                                                     |
+| Network request leaks wallet data                            | Wallet calls stay inside the extension API; no key or signature is sent to the backend.                                                                                                                                                                                                |
+| Role-gated UI shows an action the contract will reject       | Admin is read from the contract via `get_config()`; role checks only hide buttons, while the contract remains the authority.                                                                                                                                                           |
 
 ## Explicit non-goals
 

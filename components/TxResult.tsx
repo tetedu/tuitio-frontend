@@ -106,12 +106,7 @@ export function TxResult({
         {phase === "pending" && <Spinner />}
         {phaseMessage(phase)}
       </p>
-      <div
-        aria-live="polite"
-        aria-atomic="true"
-        className="sr-only"
-        id={liveRegionId}
-      >
+      <div aria-live="polite" aria-atomic="true" className="sr-only" id={liveRegionId}>
         {phaseMessage(phase)}
       </div>
       <div className="flex items-center gap-2">

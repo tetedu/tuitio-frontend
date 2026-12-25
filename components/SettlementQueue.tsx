@@ -37,9 +37,7 @@ export async function SettlementQueue({ due }: { due: DueTerm[] }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-lg font-medium">{t("queue.title")}</h2>
-          <p className="mt-1 max-w-2xl text-sm text-neutral-400">
-            {t("queue.intro")}
-          </p>
+          <p className="mt-1 max-w-2xl text-sm text-neutral-400">{t("queue.intro")}</p>
         </div>
         <SweepDueButton initialDueGrantIds={dueGrantIds} />
       </div>
@@ -70,7 +68,9 @@ export async function SettlementQueue({ due }: { due: DueTerm[] }) {
                   {tRich("queue.to", {
                     institution: (
                       <>
-                        <span className="font-mono text-neutral-300">{shortAddress(d.institution)}</span>
+                        <span className="font-mono text-neutral-300">
+                          {shortAddress(d.institution)}
+                        </span>
                         <CopyButton value={d.institution} label="Copy institution address" />
                       </>
                     ),

@@ -12,8 +12,8 @@ export default function InstitutionOnboardPage() {
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Register your institution</h1>
         <p className="mt-2 max-w-2xl text-sm text-neutral-400">
-          Four short steps to receive tuition through Tuitio. You can leave and
-          come back at any time — progress is picked up from the registry.
+          Four short steps to receive tuition through Tuitio. You can leave and come back at any
+          time — progress is picked up from the registry.
         </p>
       </div>
       <InstitutionOnboarding />

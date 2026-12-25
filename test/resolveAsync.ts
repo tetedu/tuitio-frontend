@@ -32,11 +32,7 @@ export async function resolveAsync(
   const child = await resolveAsync(props.children);
   if (!child.changed) return { node, changed: false };
   return {
-    node: cloneElement(
-      node as ReactElement<{ children?: ReactNode }>,
-      undefined,
-      child.node,
-    ),
+    node: cloneElement(node as ReactElement<{ children?: ReactNode }>, undefined, child.node),
     changed: true,
   };
 }

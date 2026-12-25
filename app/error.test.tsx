@@ -28,9 +28,7 @@ describe("Error boundary fallback rendering", () => {
       <div>
         <h2>Something went wrong</h2>
         <p>This page hit an unexpected error while rendering.</p>
-        {testError.digest && (
-          <p>ref: {testError.digest}</p>
-        )}
+        {testError.digest && <p>ref: {testError.digest}</p>}
       </div>,
     );
 

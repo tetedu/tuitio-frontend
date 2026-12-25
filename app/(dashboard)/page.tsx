@@ -34,9 +34,7 @@ export default async function Dashboard() {
 
       <section>
         <h1 className="text-2xl font-semibold tracking-tight">{t("nav.dashboard")}</h1>
-        <p className="mt-2 max-w-2xl text-sm text-neutral-400">
-          {t("dashboard.intro")}
-        </p>
+        <p className="mt-2 max-w-2xl text-sm text-neutral-400">{t("dashboard.intro")}</p>
       </section>
 
       {statsUnavailable && (

@@ -50,7 +50,9 @@ export function InstitutionBadgeModal({ info }: { info: InstitutionInfo }) {
             <div className="space-y-2 text-sm border-t border-neutral-800 pt-3">
               <div className="flex justify-between">
                 <span className="text-neutral-400">Status:</span>
-                <span className={`capitalize font-medium ${isVerified ? "text-emerald-400" : "text-amber-400"}`}>
+                <span
+                  className={`capitalize font-medium ${isVerified ? "text-emerald-400" : "text-amber-400"}`}
+                >
                   {info.status}
                 </span>
               </div>

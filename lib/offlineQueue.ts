@@ -72,10 +72,7 @@ function writePending(actions: PendingAction[]): void {
 }
 
 /** Queue a GET path that failed offline; duplicate URLs are coalesced. */
-export function enqueuePendingAction(
-  url: string,
-  now: number = Date.now(),
-): PendingAction | null {
+export function enqueuePendingAction(url: string, now: number = Date.now()): PendingAction | null {
   const trimmed = url.trim();
   if (!trimmed) return null;
   const actions = getPendingActions();
@@ -122,9 +119,7 @@ export function clearPendingActions(): void {
  * Replays queued GET requests. Successful ones are removed; failures stay with
  * an incremented attempt counter for the next reconnect.
  */
-export async function flushPendingActions(
-  fetchImpl: typeof fetch = fetch,
-): Promise<FlushResult> {
+export async function flushPendingActions(fetchImpl: typeof fetch = fetch): Promise<FlushResult> {
   const actions = getPendingActions();
   if (actions.length === 0) return { synced: 0, failed: 0, remaining: 0 };
 

@@ -10,9 +10,7 @@ import { defineConfig, devices } from "@playwright/test";
  */
 const PORT = Number(process.env.E2E_PORT ?? 3000);
 const baseURL =
-  process.env.E2E_BASE_URL ??
-  process.env.PLAYWRIGHT_BASE_URL ??
-  `http://127.0.0.1:${PORT}`;
+  process.env.E2E_BASE_URL ?? process.env.PLAYWRIGHT_BASE_URL ?? `http://127.0.0.1:${PORT}`;
 const apiURL = process.env.E2E_API_URL ?? "http://127.0.0.1:8080";
 const externalServer = Boolean(process.env.E2E_BASE_URL || process.env.PLAYWRIGHT_BASE_URL);
 

@@ -39,10 +39,9 @@ export default function SponsorGuidePage() {
         </Link>
         <h1 className="text-2xl font-semibold tracking-tight">Sponsor guide</h1>
         <p className="max-w-3xl text-sm text-neutral-400">
-          Tuitio holds tuition money in a smart-contract escrow. You pay the
-          full amount up front. The school receives one term at a time, only
-          after it confirms that the student completed that term and your
-          chance to object has passed.
+          Tuitio holds tuition money in a smart-contract escrow. You pay the full amount up front.
+          The school receives one term at a time, only after it confirms that the student completed
+          that term and your chance to object has passed.
         </p>
         <nav aria-label="On this page" className="flex flex-wrap gap-2 text-xs">
           {[
@@ -66,8 +65,8 @@ export default function SponsorGuidePage() {
       <section id="connect" className="scroll-mt-8 space-y-4">
         <h2 className="text-xl font-medium">1. Connect a wallet</h2>
         <p className="text-sm text-neutral-400">
-          Tuitio uses Freighter, a browser wallet for Stellar. You need the
-          extension installed and switched to <strong className="text-neutral-200">Stellar testnet</strong>.
+          Tuitio uses Freighter, a browser wallet for Stellar. You need the extension installed and
+          switched to <strong className="text-neutral-200">Stellar testnet</strong>.
         </p>
         <ol className="space-y-5">
           <Step number={1} title="Install Freighter">
@@ -86,15 +85,15 @@ export default function SponsorGuidePage() {
           </Step>
           <Step number={2} title="Switch to testnet and fund the wallet">
             <p>
-              Open Freighter, choose <strong className="text-neutral-200">Stellar Testnet</strong>, and make sure the
-              wallet holds the tuition token shown in the app (XLM on the demo).
+              Open Freighter, choose <strong className="text-neutral-200">Stellar Testnet</strong>,
+              and make sure the wallet holds the tuition token shown in the app (XLM on the demo).
             </p>
           </Step>
           <Step number={3} title="Connect on Tuitio">
             <p>
               Click <strong className="text-neutral-200">Connect Freighter</strong> in the top-right
-              corner. Approve the request in Freighter. Your shortened address
-              appears next to the button when connected.
+              corner. Approve the request in Freighter. Your shortened address appears next to the
+              button when connected.
             </p>
           </Step>
         </ol>
@@ -110,8 +109,8 @@ export default function SponsorGuidePage() {
       <section id="create" className="scroll-mt-8 space-y-4">
         <h2 className="text-xl font-medium">2. Create a grant</h2>
         <p className="text-sm text-neutral-400">
-          A grant commits a fixed amount per term for a set number of terms.
-          The whole commitment moves into escrow when you submit.
+          A grant commits a fixed amount per term for a set number of terms. The whole commitment
+          moves into escrow when you submit.
         </p>
         <ol className="space-y-5">
           <Step number={1} title="Open Fund a grant">
@@ -132,21 +131,19 @@ export default function SponsorGuidePage() {
           </Step>
           <Step number={3} title="Name the student and set the terms">
             <p>
-              Enter the student&apos;s Stellar address. Enter the amount per term
-              and the number of terms (1 to 12). The form shows the total
-              commitment before you sign.
+              Enter the student&apos;s Stellar address. Enter the amount per term and the number of
+              terms (1 to 12). The form shows the total commitment before you sign.
             </p>
             <p>
-              The student can never withdraw money. Tuition always pays the
-              institution&apos;s registered payout address.
+              The student can never withdraw money. Tuition always pays the institution&apos;s
+              registered payout address.
             </p>
           </Step>
           <Step number={4} title="Sign the transaction">
             <p>
               Click <strong className="text-neutral-200">Fund grant</strong>, then approve the
-              transaction in Freighter. Tuitio shows the transaction hash and a
-              link to the block explorer. Wait a few seconds for the indexer to
-              show the new grant on the dashboard.
+              transaction in Freighter. Tuitio shows the transaction hash and a link to the block
+              explorer. Wait a few seconds for the indexer to show the new grant on the dashboard.
             </p>
           </Step>
         </ol>
@@ -172,8 +169,7 @@ export default function SponsorGuidePage() {
             <Link href="/portfolio" className="text-sky-400 underline decoration-dotted">
               My grants
             </Link>{" "}
-            shows only your portfolio: total committed, money still in escrow,
-            and open claims.
+            shows only your portfolio: total committed, money still in escrow, and open claims.
           </li>
           <li>
             Open any grant to see its timeline. Each term moves through{" "}
@@ -182,9 +178,8 @@ export default function SponsorGuidePage() {
           </li>
         </ul>
         <p className="text-sm text-neutral-400">
-          When the school attests a term, a countdown starts on the grant card
-          and on the grant page. This is the dispute window. It is your only
-          chance to object before the money moves.
+          When the school attests a term, a countdown starts on the grant card and on the grant
+          page. This is the dispute window. It is your only chance to object before the money moves.
         </p>
         <HelpScreenshot
           src="/help/sponsor-monitor.svg"
@@ -198,35 +193,31 @@ export default function SponsorGuidePage() {
       <section id="disputes" className="scroll-mt-8 space-y-4">
         <h2 className="text-xl font-medium">4. Handle disputes</h2>
         <p className="text-sm text-neutral-400">
-          Dispute a term only if the student did not complete it or the
-          attestation is wrong.
+          Dispute a term only if the student did not complete it or the attestation is wrong.
         </p>
         <ol className="space-y-5">
           <Step number={1} title="Check the attestation">
             <p>
-              Open the grant and check which term was attested. The timeline
-              shows the attestation time and when the dispute window closes.
+              Open the grant and check which term was attested. The timeline shows the attestation
+              time and when the dispute window closes.
             </p>
           </Step>
           <Step number={2} title="Dispute before the countdown ends">
             <p>
               While the window is open, click{" "}
-              <strong className="text-red-300">Dispute this term</strong> and sign in Freighter.
-              The term status becomes <strong className="text-neutral-200">disputed</strong> and the
-              funds freeze. The dispute button disappears once the window
-              closes.
+              <strong className="text-red-300">Dispute this term</strong> and sign in Freighter. The
+              term status becomes <strong className="text-neutral-200">disputed</strong> and the
+              funds freeze. The dispute button disappears once the window closes.
             </p>
           </Step>
           <Step number={3} title="Wait for the escrow admin">
             <p>
-              An admin who is separate from the registry reviews the dispute on
-              the{" "}
+              An admin who is separate from the registry reviews the dispute on the{" "}
               <Link href="/admin" className="text-sky-400 underline decoration-dotted">
                 Disputes
               </Link>{" "}
-              page. They either pay the institution or refund you. The decision
-              is final for that term, and the grant continues with the next
-              term if it is still active.
+              page. They either pay the institution or refund you. The decision is final for that
+              term, and the grant continues with the next term if it is still active.
             </p>
           </Step>
         </ol>
@@ -242,15 +233,14 @@ export default function SponsorGuidePage() {
       <section id="release" className="scroll-mt-8 space-y-4">
         <h2 className="text-xl font-medium">5. Release funds</h2>
         <p className="text-sm text-neutral-400">
-          Releasing a term pays the institution the per-term amount. Release is
-          permissionless: after the dispute window closes, anyone can submit
-          it, including the sponsor, the institution, or a dashboard operator.
+          Releasing a term pays the institution the per-term amount. Release is permissionless:
+          after the dispute window closes, anyone can submit it, including the sponsor, the
+          institution, or a dashboard operator.
         </p>
         <ul className="list-disc space-y-2 pl-5 text-sm text-neutral-400">
           <li>
-            On the grant page, click{" "}
-            <strong className="text-sky-300">Release term N</strong> once the window shows
-            &ldquo;closed — releasable&rdquo;.
+            On the grant page, click <strong className="text-sky-300">Release term N</strong> once
+            the window shows &ldquo;closed — releasable&rdquo;.
           </li>
           <li>
             On the{" "}
@@ -261,8 +251,7 @@ export default function SponsorGuidePage() {
             <strong className="text-sky-300">Release all due</strong> to settle them in batches.
           </li>
           <li>
-            If no one releases a due term, it stays in escrow for the school.
-            It is never lost.
+            If no one releases a due term, it stays in escrow for the school. It is never lost.
           </li>
         </ul>
         <HelpScreenshot
@@ -277,10 +266,9 @@ export default function SponsorGuidePage() {
       <section className="rounded-lg border border-neutral-800 bg-neutral-900/50 p-5 text-sm text-neutral-400">
         <h2 className="text-base font-medium text-neutral-100">Cancel a grant</h2>
         <p className="mt-2">
-          If the student drops out before the next term is attested, open the
-          grant and click <strong className="text-neutral-200">Cancel and refund</strong>. The
-          unspent terms return to your wallet. You can cancel only while the
-          current term is still pending.
+          If the student drops out before the next term is attested, open the grant and click{" "}
+          <strong className="text-neutral-200">Cancel and refund</strong>. The unspent terms return
+          to your wallet. You can cancel only while the current term is still pending.
         </p>
       </section>
 

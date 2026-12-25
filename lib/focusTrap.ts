@@ -19,11 +19,7 @@ export const FOCUSABLE_SELECTOR = [
 /// the container has no focusable elements. A negative `currentIndex` means
 /// focus is not inside the trap yet: forward Tab picks the first element and
 /// backward Tab picks the last.
-export function nextFocusIndex(
-  currentIndex: number,
-  count: number,
-  backwards: boolean,
-): number {
+export function nextFocusIndex(currentIndex: number, count: number, backwards: boolean): number {
   if (count <= 0) return -1;
   if (currentIndex < 0) return backwards ? count - 1 : 0;
   const delta = backwards ? -1 : 1;

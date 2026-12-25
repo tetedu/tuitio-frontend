@@ -23,11 +23,11 @@ export default function GlobalError({
       <body className="min-h-screen bg-neutral-950 text-neutral-100 antialiased">
         <div className="mx-auto max-w-lg space-y-4 px-6 py-16 text-center">
           <h2 className="text-xl font-semibold tracking-tight">{t("error.title")}</h2>
-          <p className="text-sm text-neutral-400">
-            {t("error.globalBody")}
-          </p>
+          <p className="text-sm text-neutral-400">{t("error.globalBody")}</p>
           {error.digest && (
-            <p className="font-mono text-xs text-neutral-600">{t("error.ref", { digest: error.digest })}</p>
+            <p className="font-mono text-xs text-neutral-600">
+              {t("error.ref", { digest: error.digest })}
+            </p>
           )}
           <button
             onClick={() => retry()}

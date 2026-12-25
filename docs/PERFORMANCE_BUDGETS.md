@@ -4,12 +4,12 @@ CI enforces three budgets on every pull request (see
 `performance-budget.json` and the `Lint and build` job in
 `.github/workflows/ci.yml`):
 
-| Budget | Where it applies | Current limit |
-| --- | --- | --- |
-| Client JavaScript | all built `.next/static/chunks/**/*.js` files (raw bytes) | 2.1 MB |
-| Client CSS | all built `.next/static/**/*.css` files (raw bytes) | 60 kB |
-| First Contentful Paint (FCP) | `/` and `/help`, production build | 2500 ms |
-| Time to Interactive (TTI) | `/` and `/help`, production build | 5000 ms |
+| Budget                       | Where it applies                                          | Current limit |
+| ---------------------------- | --------------------------------------------------------- | ------------- |
+| Client JavaScript            | all built `.next/static/chunks/**/*.js` files (raw bytes) | 2.1 MB        |
+| Client CSS                   | all built `.next/static/**/*.css` files (raw bytes)       | 60 kB         |
+| First Contentful Paint (FCP) | `/` and `/help`, production build                         | 2500 ms       |
+| Time to Interactive (TTI)    | `/` and `/help`, production build                         | 5000 ms       |
 
 Bundle size is enforced twice:
 

@@ -25,10 +25,7 @@ export function StatCardsSkeleton({ count = 4 }: { count?: number }) {
   return (
     <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
       {Array.from({ length: count }, (_, i) => (
-        <div
-          key={i}
-          className="rounded-lg border border-neutral-800 bg-neutral-900/50 p-4"
-        >
+        <div key={i} className="rounded-lg border border-neutral-800 bg-neutral-900/50 p-4">
           <Skeleton className="h-7 w-14" />
           <Skeleton className="mt-2 h-3 w-24" />
         </div>
@@ -97,12 +94,7 @@ export function InstitutionListSkeleton({ count = 3 }: { count?: number }) {
 
 export function DashboardSkeleton() {
   return (
-    <div
-      role="status"
-      aria-label="Loading dashboard"
-      aria-busy="true"
-      className="space-y-10"
-    >
+    <div role="status" aria-label="Loading dashboard" aria-busy="true" className="space-y-10">
       <span className="sr-only">Loading dashboard…</span>
       <section>
         <div className="space-y-3">

@@ -85,10 +85,7 @@ export function RegistryAdminPanel() {
     setTxHash(null);
     setTarget({ address: institution.address, expectedStatus, name: institution.name });
     try {
-      const client = await registryClient(
-        address,
-        freighterSigner(env.networkPassphrase, address),
-      );
+      const client = await registryClient(address, freighterSigner(env.networkPassphrase, address));
       const tx =
         action === "verify"
           ? await client.verify({ institution: institution.address })
@@ -97,9 +94,7 @@ export function RegistryAdminPanel() {
       const hash = sent.sendTransactionResponse?.hash;
       if (hash) setTxHash(hash);
     } catch (e) {
-      setActionError(
-        e instanceof Error ? e.message : "Transaction failed or was declined.",
-      );
+      setActionError(e instanceof Error ? e.message : "Transaction failed or was declined.");
     } finally {
       setPending(null);
       setConfirming(null);
@@ -125,9 +120,8 @@ export function RegistryAdminPanel() {
       <div>
         <h2 className="text-xl font-semibold tracking-tight">Registry administration</h2>
         <p className="mt-2 max-w-2xl text-sm text-neutral-400">
-          Verify institutions so they can receive grants, or suspend a verified
-          institution. This is the registry admin role — separate from the
-          escrow admin who resolves disputes.
+          Verify institutions so they can receive grants, or suspend a verified institution. This is
+          the registry admin role — separate from the escrow admin who resolves disputes.
         </p>
       </div>
 
@@ -137,10 +131,7 @@ export function RegistryAdminPanel() {
           <p className="text-sm text-neutral-400">No institutions are awaiting verification.</p>
         ) : (
           pendingRows.map((i) => (
-            <div
-              key={i.address}
-              className="rounded-lg border border-sky-500/30 bg-sky-500/5 p-4"
-            >
+            <div key={i.address} className="rounded-lg border border-sky-500/30 bg-sky-500/5 p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-medium">{i.name}</span>
                 <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-xs text-amber-300">
@@ -189,10 +180,7 @@ export function RegistryAdminPanel() {
           verifiedRows.map((i) => {
             const isConfirming = confirming === i.address;
             return (
-              <div
-                key={i.address}
-                className="rounded-lg border border-sky-500/30 bg-sky-500/5 p-4"
-              >
+              <div key={i.address} className="rounded-lg border border-sky-500/30 bg-sky-500/5 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-medium">{i.name}</span>
                   <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs text-emerald-300">
@@ -207,9 +195,8 @@ export function RegistryAdminPanel() {
                 {isConfirming ? (
                   <div className="mt-4 rounded-md bg-neutral-900 p-3 text-xs">
                     <p className="text-neutral-200">
-                      Suspend {i.name}? Suspension blocks new grants and stops
-                      tuition payouts to this institution. It does not claw back
-                      grants already in escrow.
+                      Suspend {i.name}? Suspension blocks new grants and stops tuition payouts to
+                      this institution. It does not claw back grants already in escrow.
                     </p>
                     <div className="mt-3 flex gap-2">
                       <button

@@ -78,12 +78,19 @@ export function saveDraft(
   now: number = Date.now(),
   storage: StorageLike | null = defaultStorage(),
 ): GrantDraft[] | null {
-  const draft: GrantDraft = { ...fields, id: `${now}-${Math.random().toString(36).slice(2, 8)}`, savedAt: now };
+  const draft: GrantDraft = {
+    ...fields,
+    id: `${now}-${Math.random().toString(36).slice(2, 8)}`,
+    savedAt: now,
+  };
   const next = [draft, ...loadDrafts(storage)].slice(0, MAX_GRANT_DRAFTS);
   return persist(next, storage) ? next : null;
 }
 
-export function deleteDraft(id: string, storage: StorageLike | null = defaultStorage()): GrantDraft[] {
+export function deleteDraft(
+  id: string,
+  storage: StorageLike | null = defaultStorage(),
+): GrantDraft[] {
   const next = loadDrafts(storage).filter((d) => d.id !== id);
   persist(next, storage);
   return next;

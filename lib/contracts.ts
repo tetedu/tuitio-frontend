@@ -15,9 +15,18 @@ export interface TuitioEscrow {
     term_amount: bigint;
     terms_total: number;
   }) => Promise<contract.AssembledTransaction<number>>;
-  attest_term: (args: { grant_id: number; term_index: number }) => Promise<contract.AssembledTransaction<void>>;
-  release_term: (args: { grant_id: number; term_index: number }) => Promise<contract.AssembledTransaction<void>>;
-  dispute_term: (args: { grant_id: number; term_index: number }) => Promise<contract.AssembledTransaction<void>>;
+  attest_term: (args: {
+    grant_id: number;
+    term_index: number;
+  }) => Promise<contract.AssembledTransaction<void>>;
+  release_term: (args: {
+    grant_id: number;
+    term_index: number;
+  }) => Promise<contract.AssembledTransaction<void>>;
+  dispute_term: (args: {
+    grant_id: number;
+    term_index: number;
+  }) => Promise<contract.AssembledTransaction<void>>;
   resolve_dispute: (args: {
     grant_id: number;
     term_index: number;
@@ -49,18 +58,12 @@ export interface TuitioRegistry {
     country: string;
   }) => Promise<contract.AssembledTransaction<void>>;
   /// Admin only: promote a pending (or suspended) institution to verified.
-  verify: (args: {
-    institution: string;
-  }) => Promise<contract.AssembledTransaction<void>>;
+  verify: (args: { institution: string }) => Promise<contract.AssembledTransaction<void>>;
   /// Admin only: suspend a verified institution, blocking new grants.
-  suspend: (args: {
-    institution: string;
-  }) => Promise<contract.AssembledTransaction<void>>;
+  suspend: (args: { institution: string }) => Promise<contract.AssembledTransaction<void>>;
   /// Read-only: the address the registry names as its admin, simulated from
   /// the contract rather than read from configuration.
-  admin: () => Promise<
-    contract.AssembledTransaction<contract.Result<string> | string>
-  >;
+  admin: () => Promise<contract.AssembledTransaction<contract.Result<string> | string>>;
   update_payout: (args: {
     institution: string;
     new_payout: string;

@@ -3,12 +3,7 @@
 // extension through different shapes (error codes, plain strings, or nested
 // error objects), so the raw message is not enough to tell them apart.
 
-export type WalletErrorKind =
-  | "not_installed"
-  | "locked"
-  | "rejected"
-  | "network"
-  | "unknown";
+export type WalletErrorKind = "not_installed" | "locked" | "rejected" | "network" | "unknown";
 
 export interface WalletErrorInfo {
   kind: WalletErrorKind;
@@ -19,8 +14,7 @@ const MESSAGES: Record<WalletErrorKind, string> = {
   not_installed:
     "Freighter is not installed. Install the Freighter extension, then reload this page.",
   locked: "Your Freighter wallet is locked. Unlock it, then try again.",
-  rejected:
-    "You rejected the signature request. No transaction was sent.",
+  rejected: "You rejected the signature request. No transaction was sent.",
   network:
     "Freighter is on the wrong network. Switch it to the network this app uses, then try again.",
   unknown: "The wallet request failed. Check Freighter and try again.",

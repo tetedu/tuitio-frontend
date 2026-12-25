@@ -32,8 +32,7 @@ export function Modal({
     const dialog = dialogRef.current;
     if (!dialog) return;
 
-    const previous =
-      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const focusables = () => getFocusableElements(dialog);
     (focusables()[0] ?? dialog).focus();
 

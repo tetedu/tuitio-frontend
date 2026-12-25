@@ -65,6 +65,37 @@ collapses behind a single button.
 Writes go through the stellar-sdk contract `Client` with Freighter as the
 signer; reads come from the [`tuitio-backend`](https://github.com/tetedu/tuitio-backend) REST API.
 
+## Component library (Storybook)
+
+Components can be developed and reviewed in isolation with Storybook. Stories
+live next to their components (`components/*.stories.tsx`) and cover key states
+such as empty lists, pending and disputed terms, transaction confirmation, and
+the backend-waking notice. The toolbar **Theme** menu switches the canvas
+between dark and light.
+
+```bash
+pnpm storybook          # local Storybook at http://localhost:6006
+pnpm build-storybook    # static build, checked in CI
+```
+
+## Checks
+
+CI runs these checks on every pull request:
+
+```bash
+pnpm format:check       # Prettier
+pnpm lint               # ESLint (with Prettier conflicts disabled)
+pnpm typecheck          # tsc --noEmit
+pnpm test               # Vitest
+pnpm build              # Next.js production build
+pnpm build-storybook    # Storybook static build
+pnpm lighthouse         # Lighthouse CI budgets for performance and accessibility
+```
+
+By default `pnpm lighthouse` starts the local production build (`pnpm start`)
+and checks `/` and `/institutions`. To run it against a preview deploy, set
+`LHCI_URL=https://your-preview-url` first.
+
 ## Verify in 3 minutes
 
 1. Open the **live demo**: <https://tuitio-frontend.vercel.app>. The dashboard
@@ -103,10 +134,10 @@ Messages are stored off-chain by the backend. The UI expects these endpoints
 and shows "Messaging is not available on this backend yet" when they answer
 404, 405 or 501:
 
-| Request | Answer |
-|---|---|
-| `GET /api/grants/{id}/messages` | `{ "items": [...] }`, holding the most recent messages, each with `id`, `grant_id`, `sender`, `term_index` (or `null`), `body` and `sent_at` (unix seconds) |
-| `POST /api/grants/{id}/messages` | any 2xx; the body has the same fields without `id`, plus `signature` |
+| Request                          | Answer                                                                                                                                                      |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/grants/{id}/messages`  | `{ "items": [...] }`, holding the most recent messages, each with `id`, `grant_id`, `sender`, `term_index` (or `null`), `body` and `sent_at` (unix seconds) |
+| `POST /api/grants/{id}/messages` | any 2xx; the body has the same fields without `id`, plus `signature`                                                                                        |
 
 `signature` is a base64 [SEP-53](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0053.md)
 signature by `sender` over the text built by `messageSigningText` in
@@ -245,8 +276,8 @@ described in [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Maintainers
 
-| Name | Role | Contact |
-|---|---|---|
+| Name                                                    | Role       | Contact              |
+| ------------------------------------------------------- | ---------- | -------------------- |
 | [temieehade-coder](https://github.com/temieehade-coder) | Maintainer | temieehade@gmail.com |
 
 ## Contributing

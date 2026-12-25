@@ -32,9 +32,7 @@ describe("A/B testing infrastructure (#152)", () => {
     const first = experiments.assignExperiment("grant_creation_flow", "user-a");
     expect(["control", "guided"]).toContain(first);
     expect(experiments.assignExperiment("grant_creation_flow", "user-a")).toBe(first);
-    expect(
-      window.localStorage.getItem("tuitio:experiment:grant_creation_flow"),
-    ).toBe(first);
+    expect(window.localStorage.getItem("tuitio:experiment:grant_creation_flow")).toBe(first);
   });
 
   it("tracks exposure once and conversion with experiment/variant props", async () => {

@@ -49,7 +49,7 @@ export function ExportGrantPdfButton({ row }: { row: GrantWithTerms }) {
         doc.text(
           `Term #${index + 1}: Status: ${term.status} | Amount: ${g.term_amount} | Release after: ${new Date(term.release_after * 1000).toLocaleDateString()}`,
           14,
-          y
+          y,
         );
         y += 8;
       });

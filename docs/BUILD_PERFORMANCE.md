@@ -6,13 +6,13 @@ Target: a CI build of lint + test + `next build` in under 2 minutes.
 
 On a clean Linux runner (Node 22, pnpm 12, Next.js 16.3.4 / Turbopack):
 
-| Step | Time |
-| --- | --- |
+| Step                             | Time                                        |
+| -------------------------------- | ------------------------------------------- |
 | `pnpm install --frozen-lockfile` | ~20s cold; ~3–5s warm with pnpm store cache |
-| `next build` compile (Turbopack) | ~37s cold |
-| TypeScript check during build | ~11s |
-| Static page generation | <1s |
-| Total cold `pnpm build` | ~75s wall clock |
+| `next build` compile (Turbopack) | ~37s cold                                   |
+| TypeScript check during build    | ~11s                                        |
+| Static page generation           | <1s                                         |
+| Total cold `pnpm build`          | ~75s wall clock                             |
 
 A cold build already meets the 2-minute target. CI was paying for cold
 installs and cold Turbopack builds on every run because neither the pnpm store

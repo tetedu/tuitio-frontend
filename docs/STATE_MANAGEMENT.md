@@ -7,18 +7,18 @@ request or local to one client component.
 
 ## 1. Where state lives
 
-| Kind of state | Location | Examples | Lifetime |
-|---|---|---|---|
-| **Server/read-model state** | Next.js server render (`app/*/page.tsx`) | Stats, grants, terms, institutions, activity, settlement queue | One request (`force-dynamic`, `cache: "no-store"`) |
-| **Wallet connection** | React context (`components/WalletProvider.tsx`) | Connected Freighter `address`, `connecting`, `error` | Becomes the browser session; restored on mount from Freighter, not localStorage |
-| **Form and filter state** | Local `useState` | Search text, status/order selects, grant form fields, pending transaction key | Lives until the component unmounts |
-| **Derived/debounced state** | Local hooks | `useDebouncedValue(value, 300)`, filtered rows | Recomputes from local state |
-| **Transaction progress** | Local state + timers | `TxResult` phase (`pending`/`indexed`/`timeout`), `SweepDueButton` progress and summary | Until the component unmounts |
-| **Live activity feed** | Local state seeded by the server, updated by SSE | `useActivityStream` list (max 50) and status | Until unmount; reconnects with backoff |
-| **Token metadata** | Module-level `Map<string, Promise<TokenMetadata>>` in `lib/token.ts` + React `cache` on the server | Symbol, decimals, name per token contract | Process lifetime; falls back to env defaults on failure |
-| **Environment/config** | `lib/env.ts` (public values) and server `process.env` | API URL, RPC URL, network passphrase, contract IDs, token config | Build/runtime process lifetime |
-| **URL state** | Route path only | `/grants/[id]` | Does not store filters, searches, or wallet state in query strings |
-| **LocalStorage / sessionStorage** | **Not used** | — | — |
+| Kind of state                     | Location                                                                                           | Examples                                                                                | Lifetime                                                                        |
+| --------------------------------- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| **Server/read-model state**       | Next.js server render (`app/*/page.tsx`)                                                           | Stats, grants, terms, institutions, activity, settlement queue                          | One request (`force-dynamic`, `cache: "no-store"`)                              |
+| **Wallet connection**             | React context (`components/WalletProvider.tsx`)                                                    | Connected Freighter `address`, `connecting`, `error`                                    | Becomes the browser session; restored on mount from Freighter, not localStorage |
+| **Form and filter state**         | Local `useState`                                                                                   | Search text, status/order selects, grant form fields, pending transaction key           | Lives until the component unmounts                                              |
+| **Derived/debounced state**       | Local hooks                                                                                        | `useDebouncedValue(value, 300)`, filtered rows                                          | Recomputes from local state                                                     |
+| **Transaction progress**          | Local state + timers                                                                               | `TxResult` phase (`pending`/`indexed`/`timeout`), `SweepDueButton` progress and summary | Until the component unmounts                                                    |
+| **Live activity feed**            | Local state seeded by the server, updated by SSE                                                   | `useActivityStream` list (max 50) and status                                            | Until unmount; reconnects with backoff                                          |
+| **Token metadata**                | Module-level `Map<string, Promise<TokenMetadata>>` in `lib/token.ts` + React `cache` on the server | Symbol, decimals, name per token contract                                               | Process lifetime; falls back to env defaults on failure                         |
+| **Environment/config**            | `lib/env.ts` (public values) and server `process.env`                                              | API URL, RPC URL, network passphrase, contract IDs, token config                        | Build/runtime process lifetime                                                  |
+| **URL state**                     | Route path only                                                                                    | `/grants/[id]`                                                                          | Does not store filters, searches, or wallet state in query strings              |
+| **LocalStorage / sessionStorage** | **Not used**                                                                                       | —                                                                                       | —                                                                               |
 
 Important consequences:
 
@@ -127,16 +127,16 @@ replace degraded empty states with real data.
 
 ## 3. Caching and revalidation
 
-| Layer | Policy | Reason |
-|---|---|---|
-| Server API fetches (`lib/api.ts`) | `cache: "no-store"`, single attempt, timeout 8s (`API_TIMEOUT_MS`) | Write-then-poll UI must not read stale data; a cold backend must fail fast instead of causing a 504 |
-| Server pages | `export const dynamic = "force-dynamic"` on dashboard, grant detail, institutions, and sponsor pages | Data changes on-chain and through the indexer; no static caching |
-| Browser API fetches | `cache: "no-store"`, up to 3 retries with exponential backoff (`NEXT_PUBLIC_API_RETRIES`, `NEXT_PUBLIC_API_RETRY_BASE_MS`) on network errors and 5xx/408/429; 404 and other 4xx are never retried | Recovers from cold starts and transient blips without hiding permanent errors |
-| REST proxy and SSE proxy | `cache: "no-store"` at request time; target resolved from env per request; browser sees only same-origin paths | The backend URL can move without rebuilding the frontend |
-| Token metadata | In-memory `Map` of promises per token contract; React `cache` per server request | Avoids repeated RPC reads for the same token; failure caches the env fallback for the process |
-| Transaction confirmation | Poll `confirm()` with backoff (2s base, 1.5x, 8s cap) until indexed or 45s deadline | Indexer lags chain writes; timeout means the UI stopped waiting, not that the write failed |
-| Activity stream | Append/merge in memory, max 50, jittered reconnect (1s base, 2x, 30s cap) | Bounded memory and no duplicate rows across reconnect replays |
-| Next.js router cache | Refreshed explicitly with `router.refresh()` after backend wake-up and after a completed sweep; server page refresh syncs client props | Re-runs server components in place without a full reload |
+| Layer                             | Policy                                                                                                                                                                                            | Reason                                                                                              |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Server API fetches (`lib/api.ts`) | `cache: "no-store"`, single attempt, timeout 8s (`API_TIMEOUT_MS`)                                                                                                                                | Write-then-poll UI must not read stale data; a cold backend must fail fast instead of causing a 504 |
+| Server pages                      | `export const dynamic = "force-dynamic"` on dashboard, grant detail, institutions, and sponsor pages                                                                                              | Data changes on-chain and through the indexer; no static caching                                    |
+| Browser API fetches               | `cache: "no-store"`, up to 3 retries with exponential backoff (`NEXT_PUBLIC_API_RETRIES`, `NEXT_PUBLIC_API_RETRY_BASE_MS`) on network errors and 5xx/408/429; 404 and other 4xx are never retried | Recovers from cold starts and transient blips without hiding permanent errors                       |
+| REST proxy and SSE proxy          | `cache: "no-store"` at request time; target resolved from env per request; browser sees only same-origin paths                                                                                    | The backend URL can move without rebuilding the frontend                                            |
+| Token metadata                    | In-memory `Map` of promises per token contract; React `cache` per server request                                                                                                                  | Avoids repeated RPC reads for the same token; failure caches the env fallback for the process       |
+| Transaction confirmation          | Poll `confirm()` with backoff (2s base, 1.5x, 8s cap) until indexed or 45s deadline                                                                                                               | Indexer lags chain writes; timeout means the UI stopped waiting, not that the write failed          |
+| Activity stream                   | Append/merge in memory, max 50, jittered reconnect (1s base, 2x, 30s cap)                                                                                                                         | Bounded memory and no duplicate rows across reconnect replays                                       |
+| Next.js router cache              | Refreshed explicitly with `router.refresh()` after backend wake-up and after a completed sweep; server page refresh syncs client props                                                            | Re-runs server components in place without a full reload                                            |
 
 There is no service-worker caching of API responses and no persisted cache.
 The PWA manifest makes the app installable but the app is not offline-first.

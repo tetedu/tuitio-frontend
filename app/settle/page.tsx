@@ -32,17 +32,15 @@ export default async function SettlePage({
       <section>
         <h1 className="text-2xl font-semibold tracking-tight">Ready to settle</h1>
         <p className="mt-2 max-w-2xl text-sm text-neutral-400">
-          These terms have been attested and their dispute windows have closed,
-          so the escrowed funds are owed to the institution. Anyone can release
-          them — settling is permissionless.
+          These terms have been attested and their dispute windows have closed, so the escrowed
+          funds are owed to the institution. Anyone can release them — settling is permissionless.
         </p>
       </section>
 
       {due.length > PAGE_SIZE && (
         <div className="flex flex-col items-center gap-2 sm:flex-row">
           <span className="text-sm text-neutral-500">
-            Showing {pagedDue.length} of {due.length} terms due · page {page} of{" "}
-            {totalPages}
+            Showing {pagedDue.length} of {due.length} terms due · page {page} of {totalPages}
           </span>
           {page > 1 && (
             <Link href={`/settle?page=${page - 1}`} className={linkClass}>
@@ -61,8 +59,7 @@ export default async function SettlePage({
 
       {due.length === 0 ? (
         <p className="text-sm text-neutral-500">
-          No terms are due right now. Attested terms appear here once their
-          dispute window closes.
+          No terms are due right now. Attested terms appear here once their dispute window closes.
         </p>
       ) : null}
     </div>

@@ -1,11 +1,5 @@
 import { describe, it, expect } from "vitest";
-import {
-  ANALYTICS_SERIES,
-  buildDailySeries,
-  seriesPeak,
-  sumSeries,
-  toDateKey,
-} from "./analytics";
+import { ANALYTICS_SERIES, buildDailySeries, seriesPeak, sumSeries, toDateKey } from "./analytics";
 import type { Activity } from "./api";
 
 /** Minimal activity event fixture. */

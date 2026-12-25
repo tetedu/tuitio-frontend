@@ -91,9 +91,7 @@ export function loadEnvFiles({
       : appEnv === "development"
         ? [".env.example", ".env", ".env.development", ".env.local", ".env.development.local"]
         : [".env", `.env.${appEnv}`, ".env.local", `.env.${appEnv}.local`];
-  const hadKey = new Set(
-    Object.keys(env).filter((key) => env[key] !== undefined),
-  );
+  const hadKey = new Set(Object.keys(env).filter((key) => env[key] !== undefined));
   const loaded = [];
 
   for (const name of files) {

@@ -110,9 +110,7 @@ describe("XSS prevention audit", () => {
       registered_at: 1_760_000_000,
     };
 
-    const html = renderToStaticMarkup(
-      <InstitutionsList institutions={[institution]} />,
-    );
+    const html = renderToStaticMarkup(<InstitutionsList institutions={[institution]} />);
 
     expect(html).not.toContain("<svg");
     expect(html).not.toContain("<img");

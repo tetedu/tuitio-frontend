@@ -97,9 +97,7 @@ export function InstitutionOnboarding() {
   // Land on the right step once the wallet and registry state are known; a
   // returning institution skips what it has already done.
   const known = address !== null && me !== undefined;
-  const start = known
-    ? initialOnboardingStep({ connected: true, registered: me !== null })
-    : 0;
+  const start = known ? initialOnboardingStep({ connected: true, registered: me !== null }) : 0;
   const step = address ? (chosenStep ?? start) : 0;
   const reachable = address
     ? Math.max(visited, start, me ? ONBOARDING_STEPS.length - 1 : 0, txHash ? 2 : 0)
@@ -177,14 +175,17 @@ export function InstitutionOnboarding() {
               </div>
             ) : (
               <p className="text-sm text-neutral-400">
-                Start by connecting the Stellar wallet that will act for your
-                institution.
+                Start by connecting the Stellar wallet that will act for your institution.
               </p>
             )}
             <Nav>
               <span />
               {address ? (
-                <button onClick={() => goTo(me ? 2 : 1)} className={primary} disabled={me === undefined}>
+                <button
+                  onClick={() => goTo(me ? 2 : 1)}
+                  className={primary}
+                  disabled={me === undefined}
+                >
                   Continue
                 </button>
               ) : (
@@ -273,10 +274,14 @@ export function InstitutionOnboarding() {
                   />
                 </Field>
                 {submitError && (
-                  <p role="alert" className="text-sm text-red-400">{submitError}</p>
+                  <p role="alert" className="text-sm text-red-400">
+                    {submitError}
+                  </p>
                 )}
                 <Nav>
-                  <button type="button" onClick={() => goTo(0)} className={secondary}>Back</button>
+                  <button type="button" onClick={() => goTo(0)} className={secondary}>
+                    Back
+                  </button>
                   <button type="submit" disabled={pending} className={primary}>
                     {pending ? "Confirm in your wallet…" : "Register institution"}
                   </button>
@@ -285,8 +290,12 @@ export function InstitutionOnboarding() {
             )}
             {registered && (
               <Nav>
-                <button onClick={() => goTo(0)} className={secondary}>Back</button>
-                <button onClick={() => goTo(2)} className={primary}>Continue</button>
+                <button onClick={() => goTo(0)} className={secondary}>
+                  Back
+                </button>
+                <button onClick={() => goTo(2)} className={primary}>
+                  Continue
+                </button>
               </Nav>
             )}
           </StepBody>
@@ -295,8 +304,8 @@ export function InstitutionOnboarding() {
         {stepId === "role" && (
           <StepBody title="Your role in the escrow lifecycle">
             <p className="text-sm text-neutral-400">
-              Tuitio holds a sponsor&apos;s money and releases it one term at a
-              time. Here is where you come in.
+              Tuitio holds a sponsor&apos;s money and releases it one term at a time. Here is where
+              you come in.
             </p>
             <ol className="relative space-y-4 border-l border-neutral-800 pl-6">
               {ESCROW_LIFECYCLE.map((stage, i) => {
@@ -315,7 +324,9 @@ export function InstitutionOnboarding() {
                       <h3 className="text-sm font-medium">{stage.title}</h3>
                       <span
                         className={`rounded-full px-2 py-0.5 text-[10px] ${
-                          yours ? "bg-emerald-500/15 text-emerald-300" : "bg-neutral-800 text-neutral-400"
+                          yours
+                            ? "bg-emerald-500/15 text-emerald-300"
+                            : "bg-neutral-800 text-neutral-400"
                         }`}
                       >
                         {stage.who}
@@ -327,8 +338,12 @@ export function InstitutionOnboarding() {
               })}
             </ol>
             <Nav>
-              <button onClick={() => goTo(1)} className={secondary}>Back</button>
-              <button onClick={() => goTo(3)} className={primary}>I understand</button>
+              <button onClick={() => goTo(1)} className={secondary}>
+                Back
+              </button>
+              <button onClick={() => goTo(3)} className={primary}>
+                I understand
+              </button>
             </Nav>
           </StepBody>
         )}
@@ -337,7 +352,9 @@ export function InstitutionOnboarding() {
           <StepBody title="Verification & next steps">
             <VerificationStatus me={me} submitted={Boolean(txHash)} />
             <Nav>
-              <button onClick={() => goTo(2)} className={secondary}>Back</button>
+              <button onClick={() => goTo(2)} className={secondary}>
+                Back
+              </button>
               <Link href="/institution" className={primary}>
                 Go to institution dashboard
               </Link>
@@ -441,8 +458,8 @@ function VerificationStatus({
   if (me.status === "verified") {
     return (
       <p className="rounded-md border border-emerald-500/30 bg-emerald-500/5 p-3 text-sm text-emerald-300">
-        ✓ {me.name} is verified. Sponsors can now name you in grants, and you
-        can attest terms from your dashboard.
+        ✓ {me.name} is verified. Sponsors can now name you in grants, and you can attest terms from
+        your dashboard.
       </p>
     );
   }
@@ -455,12 +472,10 @@ function VerificationStatus({
   }
   return (
     <div className="space-y-2 rounded-md border border-amber-500/30 bg-amber-500/5 p-3 text-sm">
-      <p className="text-amber-300">
-        {me.name} is registered and awaiting verification.
-      </p>
+      <p className="text-amber-300">{me.name} is registered and awaiting verification.</p>
       <p className="text-neutral-400">
-        Contact the registry admin with proof of accreditation. Your dashboard
-        will show the new status as soon as you are verified.
+        Contact the registry admin with proof of accreditation. Your dashboard will show the new
+        status as soon as you are verified.
       </p>
     </div>
   );
