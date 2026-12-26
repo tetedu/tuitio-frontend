@@ -208,6 +208,25 @@ export default async function GrantDetail({ params }: Props) {
         <GrantActions grant={grant} terms={terms} />
       </section>
 
+      {/* Amendment request for sponsors */}
+      {grant.status === "active" && (
+        <section className="space-y-3">
+          <h2 className="text-lg font-medium">{t("amendment.requestAmendment")}</h2>
+          <p className="text-sm text-neutral-400">
+            {t("amendment.subtitle", {
+              grant: grant.grant_id,
+              student: grant.beneficiary,
+            })}
+          </p>
+          <Link
+            href={`/sponsor/amendment/${grant.grant_id}`}
+            className="rounded-md bg-neutral-800 px-4 py-2 text-sm font-medium text-neutral-200 hover:bg-neutral-700 transition"
+          >
+            {t("amendment.requestAmendmentCta")}
+          </Link>
+        </section>
+      )}
+
       <section className="space-y-3">
         <h2 className="text-lg font-medium">Messages</h2>
         <GrantMessages grant={grant} />

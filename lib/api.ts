@@ -13,6 +13,7 @@ export interface Institution {
   country: string;
   status: string;
   registered_at: number;
+  registration_body?: string;
 }
 
 export interface GrantFilters {
