@@ -67,8 +67,16 @@ jobs:
             exit 1
           fi
 
+      # A pull_request event raised from a fork gets a read-only GITHUB_TOKEN
+      # whatever this workflow's `permissions:` block asks for, so the comment
+      # API answers "Resource not accessible by integration". The size budget
+      # is enforced by the step above; posting the report is a convenience, so
+      # skip it for forks and never let it redden an otherwise green job.
       - name: Comment bundle size report on PR
-        if: github.event_name == 'pull_request' && always()
+        if: >-
+          always() && github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
