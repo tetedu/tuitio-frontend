@@ -124,6 +124,19 @@ For an instant local demo without provisioning anything, run the backend's
 devstack first (`go run ./cmd/devstack` in tuitio-backend), then this app with
 `NEXT_PUBLIC_API_URL=http://localhost:8080`.
 
+To work on the frontend without the backend, enable the local MSW fixtures:
+
+```bash
+NEXT_PUBLIC_API_MOCKS=true pnpm dev
+```
+
+They provide sample grants, terms, institutions, activity, stats, indexer
+health, due terms, grant messages and the activity stream. The same handlers
+are exercised by Vitest. Mocking runs in the Next.js Node server so it covers
+server-rendered fetches and requests forwarded by the app's API proxy without
+replacing the existing offline service worker. It is disabled outside local
+development; omit the flag to use the configured backend.
+
 Wallet actions need the [Freighter](https://freighter.app) extension on
 Stellar testnet. The wallet must hold the tuition token (wrapped XLM via the
 SAC on testnet).

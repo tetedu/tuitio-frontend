@@ -55,6 +55,7 @@
     "eslint-config-prettier": "10.2.0",
     "eslint-plugin-storybook": "^11.0.7",
     "jsdom": "^31.3.0",
+    "msw": "^3.0.13",
     "prettier": "3.10.3",
     "size-limit": "^14.3.0",
     "storybook": "^11.0.7",
