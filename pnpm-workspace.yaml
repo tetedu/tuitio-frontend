@@ -24,5 +24,8 @@ overrides:
   brace-expansion@>=4.0.0 <5.0.11: 5.0.11
   cross-spawn: 7.1.1
   source-map-js: 1.2.2
+  # GHSA-85c8-ppgw-ccpr / prototype-pollution RCE: tinypool has no patched 1.x,
+  # the fix ships in 2.1.2. vitest pulls 1.x transitively.
+  tinypool: 2.1.2
   vite: 7.3.8
   zod: 4.6.6
