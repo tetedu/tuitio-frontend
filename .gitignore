@@ -47,3 +47,7 @@ storybook-static
 # playwright
 /test-results/
 /playwright-report/
+
+# This project uses pnpm; an npm lockfile here would shadow pnpm-lock.yaml
+# for scanners and reviewers without ever being installed from.
+package-lock.json

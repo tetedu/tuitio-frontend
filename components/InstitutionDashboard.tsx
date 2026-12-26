@@ -4,6 +4,7 @@
 // attest right now, and what is waiting on the sponsor or the admin.
 import { FreighterEmptyState } from "./FreighterEmptyState";
 import { ConfirmModal } from "./ConfirmModal";
+import { BatchAttestation } from "./BatchAttestation";
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -304,6 +305,16 @@ export function InstitutionDashboard() {
             );
           })}
         </section>
+      )}
+
+      {/* Batch attestation module */}
+      {attestable.length > 0 && (
+        <BatchAttestation
+          rows={rows}
+          onBatchComplete={(successful, total) => {
+            // Informational: UI refreshes on next render
+          }}
+        />
       )}
 
       {txHash && (
