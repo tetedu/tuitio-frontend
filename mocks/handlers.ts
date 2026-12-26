@@ -11,8 +11,6 @@ import {
   mockTerms,
 } from "./data";
 
-const byPath = (path: string) => new RegExp(`${path}(?:\\?.*)?$`);
-
 function isSignedMessage(value: unknown): value is SignedMessage {
   if (typeof value !== "object" || value === null) return false;
   const message = value as Record<string, unknown>;
@@ -43,15 +41,15 @@ function createStreamBody() {
 }
 
 export const handlers = [
-  http.get(byPath("/api/stats"), () => HttpResponse.json(mockStats)),
+  http.get("*/api/stats", () => HttpResponse.json(mockStats)),
 
-  http.get(byPath("/api/indexer"), () => HttpResponse.json(mockIndexerStatus)),
+  http.get("*/api/indexer", () => HttpResponse.json(mockIndexerStatus)),
 
-  http.get(byPath("/api/institutions"), () =>
+  http.get("*/api/institutions", () =>
     HttpResponse.json({ items: mockInstitutions, next_cursor: null }),
   ),
 
-  http.get(byPath("/api/institutions/[^/]+"), ({ request }) => {
+  http.get("*/api/institutions/:address", ({ request }) => {
     const address = decodeURIComponent(new URL(request.url).pathname.split("/").at(-1) ?? "");
     const institution = mockInstitutions.find((item) => item.address === address);
     if (!institution) {
@@ -60,7 +58,7 @@ export const handlers = [
     return HttpResponse.json(institution);
   }),
 
-  http.get(byPath("/api/grants/due"), ({ request }) => {
+  http.get("*/api/grants/due", ({ request }) => {
     const asOf = new URL(request.url).searchParams.get("as_of");
     const due =
       asOf === null
@@ -73,7 +71,7 @@ export const handlers = [
     });
   }),
 
-  http.get(byPath("/api/grants"), ({ request }) => {
+  http.get("*/api/grants", ({ request }) => {
     const query = new URL(request.url).searchParams;
     let grants = mockGrants.filter(
       (grant) =>
@@ -100,14 +98,14 @@ export const handlers = [
     return HttpResponse.json({ items: grants, next_cursor: null });
   }),
 
-  http.get(byPath("/api/grants/\\d+/terms"), ({ request }) => {
+  http.get("*/api/grants/:grantId/terms", ({ request }) => {
     const grantId = Number(new URL(request.url).pathname.split("/").at(-2));
     const terms = mockTerms[grantId];
     if (!terms) return HttpResponse.json({ error: "grant not found" }, { status: 404 });
     return HttpResponse.json(terms);
   }),
 
-  http.get(byPath("/api/grants/\\d+/messages"), ({ request }) => {
+  http.get("*/api/grants/:grantId/messages", ({ request }) => {
     const grantId = Number(new URL(request.url).pathname.split("/").at(-2));
     if (!mockGrants.some((grant) => grant.grant_id === grantId)) {
       return HttpResponse.json({ error: "grant not found" }, { status: 404 });
@@ -115,7 +113,7 @@ export const handlers = [
     return HttpResponse.json({ items: mockMessages.get(grantId) ?? [], next_cursor: null });
   }),
 
-  http.post(byPath("/api/grants/\\d+/messages"), async ({ request }) => {
+  http.post("*/api/grants/:grantId/messages", async ({ request }) => {
     const grantId = Number(new URL(request.url).pathname.split("/").at(-2));
     const grant = mockGrants.find((item) => item.grant_id === grantId);
     if (!grant) return HttpResponse.json({ error: "grant not found" }, { status: 404 });
@@ -140,20 +138,20 @@ export const handlers = [
     return new HttpResponse(null, { status: 201 });
   }),
 
-  http.get(byPath("/api/grants/\\d+"), ({ request }) => {
+  http.get("*/api/grants/:grantId", ({ request }) => {
     const grantId = Number(new URL(request.url).pathname.split("/").at(-1));
     const grant = mockGrants.find((item) => item.grant_id === grantId);
     if (!grant) return HttpResponse.json({ error: "grant not found" }, { status: 404 });
     return HttpResponse.json(grant);
   }),
 
-  http.get(byPath("/api/activity"), ({ request }) => {
+  http.get("*/api/activity", ({ request }) => {
     const limit = Number(new URL(request.url).searchParams.get("limit") ?? mockActivity.length);
     return HttpResponse.json({ items: mockActivity.slice(0, limit), next_cursor: null });
   }),
 
   http.get(
-    byPath("/api/stream/activity"),
+    "*/api/stream/activity",
     () =>
       new HttpResponse(createStreamBody(), { headers: { "Content-Type": "text/event-stream" } }),
   ),

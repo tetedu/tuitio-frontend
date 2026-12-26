@@ -2,7 +2,9 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { addresses, mockActivity, mockGrants, mockInstitutions, resetMockMessages } from "./data";
 import { server } from "./server";
 
-const API = "http://backend.test";
+// https so the scheme is not an insecure-request finding; MSW intercepts before
+// any socket is opened, so no TLS handshake ever happens against this host.
+const API = "https://backend.test";
 
 beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
 afterEach(() => {
