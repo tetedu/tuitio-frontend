@@ -6,12 +6,7 @@ const VIEWPORTS = [
   { name: "desktop", width: 1280, height: 720 },
 ] as const;
 
-const PAGES = [
-  "/",
-  "/institutions",
-  "/grants",
-  "/help",
-] as const;
+const PAGES = ["/", "/institutions", "/grants", "/help"] as const;
 
 function getMobileTag() {
   return test.describe;
@@ -44,9 +39,7 @@ for (const viewport of VIEWPORTS) {
       });
     }
 
-    test(`navigation collapses appropriately at ${name} viewport`, async ({
-      page,
-    }) => {
+    test(`navigation collapses appropriately at ${name} viewport`, async ({ page }) => {
       await page.goto("/");
       await waitForSettle(page);
 
@@ -70,9 +63,7 @@ for (const viewport of VIEWPORTS) {
       }
     });
 
-    test(`key interactive elements are reachable at ${name} viewport`, async ({
-      page,
-    }) => {
+    test(`key interactive elements are reachable at ${name} viewport`, async ({ page }) => {
       await page.goto("/");
       await waitForSettle(page);
 

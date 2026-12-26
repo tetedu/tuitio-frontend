@@ -11,7 +11,7 @@ import { CopyButton } from "@/components/CopyButton";
 import { TokenAmount } from "@/components/TokenAmount";
 import { fallbackTokenMetadata } from "@/lib/token";
 
-"use client";
+("use client");
 
 export const dynamic = "force-dynamic";
 
@@ -33,7 +33,9 @@ export default function InstitutionProfileEdit() {
       if (!cancelled) setLoading(false);
     }
     load();
-    return () => { cancelled = true };
+    return () => {
+      cancelled = true;
+    };
   }, [address]);
 
   if (loading) {
@@ -139,7 +141,7 @@ export default function InstitutionProfileEdit() {
                       : institution.status === "suspended"
                         ? "bg-red-500/15 text-red-300"
                         : "bg-amber-500/15 text-amber-300"
-                      }`}
+                  }`}
                 >
                   {tCode("institutionStatus", institution.status)}
                 </span>
@@ -178,9 +180,7 @@ export default function InstitutionProfileEdit() {
                 {t("institution.profileSave")}
               </button>
             </div>
-            <p className="mt-2 text-xs text-neutral-500">
-              {t("institution.profilePayoutHint")}
-            </p>
+            <p className="mt-2 text-xs text-neutral-500">{t("institution.profilePayoutHint")}</p>
           </form>
         </div>
 
@@ -189,9 +189,7 @@ export default function InstitutionProfileEdit() {
           <h2 className="font-medium text-sm text-neutral-400 mb-3">
             {t("institution.profileAccreditation")}
           </h2>
-          <p className="text-sm text-neutral-400">
-            {t("institution.profileAccreditationHint")}
-          </p>
+          <p className="text-sm text-neutral-400">{t("institution.profileAccreditationHint")}</p>
           <dl className="grid grid-cols-2 gap-2 text-sm text-neutral-400">
             <div>
               <dt>{t("institution.profileAccreditationBody")}</dt>
@@ -239,13 +237,9 @@ export default function InstitutionProfileEdit() {
 
       {/* Grants naming this institution section */}
       <section className="rounded-lg border border-neutral-800 bg-neutral-900/50 p-4">
-        <h2 className="text-lg font-medium mb-3">
-          {t("institution.grantsNamingYou")}
-        </h2>
+        <h2 className="text-lg font-medium mb-3">{t("institution.grantsNamingYou")}</h2>
         {grants.length === 0 ? (
-          <p className="text-sm text-neutral-400">
-            {t("institution.noGrantsNamingYou")}
-          </p>
+          <p className="text-sm text-neutral-400">{t("institution.noGrantsNamingYou")}</p>
         ) : (
           <div className="space-y-3">
             {grants.map((grant) => {
@@ -258,8 +252,7 @@ export default function InstitutionProfileEdit() {
                   <div className="text-sm">
                     <div className="font-medium">Grant #{grant.grant_id}</div>
                     <div className="text-xs text-neutral-400">
-                      {grant.terms_total} terms · {token.symbol} ·
-                      {grant.status}
+                      {grant.terms_total} terms · {token.symbol} ·{grant.status}
                     </div>
                   </div>
                   <span className="text-xs text-neutral-500">Active</span>

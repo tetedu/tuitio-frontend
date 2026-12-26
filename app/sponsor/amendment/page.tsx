@@ -10,7 +10,7 @@ import { t } from "@/lib/i18n";
 import { TokenAmount } from "@/components/TokenAmount";
 import { fallbackTokenMetadata } from "@/lib/token";
 
-"use client";
+("use client");
 
 export const dynamic = "force-dynamic";
 
@@ -48,7 +48,9 @@ export default function AmendmentPage() {
       if (!cancelled) setLoading(false);
     }
     load();
-    return () => { cancelled = true };
+    return () => {
+      cancelled = true;
+    };
   }, [grantId]);
 
   if (loading) {
@@ -110,7 +112,9 @@ export default function AmendmentPage() {
                 <Link href={`/institutions/${institution.address}`} className="hover:underline">
                   {institution.name}
                 </Link>
-              ) : grant.institution}
+              ) : (
+                grant.institution
+              )}
             </span>
           </div>
           <div>
@@ -144,9 +148,7 @@ export default function AmendmentPage() {
       <section className="rounded-lg border border-neutral-800 bg-neutral-900/50 p-4">
         <h2 className="text-lg font-medium mb-4">{t("amendment.requestAmendment")}</h2>
 
-        <p className="text-sm text-neutral-400 mb-4">
-          {t("amendment.description")}
-        </p>
+        <p className="text-sm text-neutral-400 mb-4">{t("amendment.description")}</p>
 
         <form
           className="space-y-4"

@@ -34,11 +34,10 @@ export function BatchAttestation({ rows, onBatchComplete }: BatchAttestationProp
   const [selected, setSelected] = useState<Set<number>>(
     // seed with all currently pending next terms
     new Set(
-      rows
-        .flatMap((r) => {
-          const current = r.terms[r.grant.next_term];
-          return current && current.status === "pending" ? [current.term_index] : [];
-        })
+      rows.flatMap((r) => {
+        const current = r.terms[r.grant.next_term];
+        return current && current.status === "pending" ? [current.term_index] : [];
+      }),
     ),
   );
   const [pending, setPending] = useState<string | null>(null);
@@ -50,11 +49,10 @@ export function BatchAttestation({ rows, onBatchComplete }: BatchAttestationProp
   useCallback(() => {
     setSelected(
       new Set(
-        rows
-          .flatMap((r) => {
-            const current = r.terms[r.grant.next_term];
-            return current && current.status === "pending" ? [current.term_index] : [];
-          }),
+        rows.flatMap((r) => {
+          const current = r.terms[r.grant.next_term];
+          return current && current.status === "pending" ? [current.term_index] : [];
+        }),
       ),
     );
   }, [rows]);
@@ -78,26 +76,26 @@ export function BatchAttestation({ rows, onBatchComplete }: BatchAttestationProp
   );
 
   // Handle select-all toggle
-  const handleSelectAll = useCallback((select: boolean) => {
-    const all = pendingTermIndices();
-    setSelected(select ? new Set([...all]) : new Set());
-  }, [pendingTermIndices]);
+  const handleSelectAll = useCallback(
+    (select: boolean) => {
+      const all = pendingTermIndices();
+      setSelected(select ? new Set([...all]) : new Set());
+    },
+    [pendingTermIndices],
+  );
 
   // Handle individual term toggle
-  const handleTermToggle = useCallback(
-    (termIndex: number) => {
-      setSelected((prev) => {
-        const next = new Set(prev);
-        if (next.has(termIndex)) {
-          next.delete(termIndex);
-        } else {
-          next.add(termIndex);
-        }
-        return next;
-      });
-    },
-    [],
-  );
+  const handleTermToggle = useCallback((termIndex: number) => {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(termIndex)) {
+        next.delete(termIndex);
+      } else {
+        next.add(termIndex);
+      }
+      return next;
+    });
+  }, []);
 
   // Batch attest handler
   async function handleBatchAttest() {
@@ -110,10 +108,7 @@ export function BatchAttestation({ rows, onBatchComplete }: BatchAttestationProp
     setTxHash(null);
 
     try {
-      const client = await escrowClient(
-        address,
-        freighterSigner(env.networkPassphrase, address),
-      );
+      const client = await escrowClient(address, freighterSigner(env.networkPassphrase, address));
 
       // Submit each attestation sequentially, collecting outcomes
       const outcomes: { termIndex: number; success: boolean; hash?: string }[] = [];
@@ -193,13 +188,13 @@ export function BatchAttestation({ rows, onBatchComplete }: BatchAttestationProp
         {/* Term checklist */}
         <div className="space-y-1 max-h-80 overflow-y-auto">
           {allPending.size === 0 ? (
-            <p className="text-xs text-neutral-500">
-              No terms are currently pending attestation.
-            </p>
+            <p className="text-xs text-neutral-500">No terms are currently pending attestation.</p>
           ) : (
             <div className="space-y-1">
               {Array.from(allPending).map((termIndex) => {
-                const termRef = rows.flatMap((r) => r.terms).find((t) => t.term_index === termIndex);
+                const termRef = rows
+                  .flatMap((r) => r.terms)
+                  .find((t) => t.term_index === termIndex);
                 const grantRef = rows.find((r) => r.terms.some((t) => t.term_index === termIndex));
                 if (!termRef || !grantRef) return null;
 
@@ -216,8 +211,11 @@ export function BatchAttestation({ rows, onBatchComplete }: BatchAttestationProp
                       className="rounded-md accent-color-emerald-600"
                       aria-label={t("institution.toggleTerm", { term: termIndex })}
                     />
-                    <span className={isSelected ? "font-medium text-emerald-400" : "text-neutral-300"}>
-                      {t("grant.term", { grant: grant.grant_id, term: termIndex })} {t("timeline.attested", {
+                    <span
+                      className={isSelected ? "font-medium text-emerald-400" : "text-neutral-300"}
+                    >
+                      {t("grant.term", { grant: grant.grant_id, term: termIndex })}{" "}
+                      {t("timeline.attested", {
                         time: formatTimestamp(current.attested_at > 0 ? current.attested_at : 0),
                       })}
                     </span>
@@ -256,9 +254,7 @@ export function BatchAttestation({ rows, onBatchComplete }: BatchAttestationProp
             {error}
           </p>
         )}
-        {txHash && (
-          <TxResult hash={txHash} confirm={() => Promise.resolve(true)} />
-        )}
+        {txHash && <TxResult hash={txHash} confirm={() => Promise.resolve(true)} />}
         <TxStatusLive
           message={
             pending !== null
