@@ -1,3 +1,5 @@
+"use client";
+
 import { useParams } from "next/navigation";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -9,8 +11,6 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { t } from "@/lib/i18n";
 import { TokenAmount } from "@/components/TokenAmount";
 import { fallbackTokenMetadata } from "@/lib/token";
-
-("use client");
 
 export const dynamic = "force-dynamic";
 

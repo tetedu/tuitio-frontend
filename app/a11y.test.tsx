@@ -21,6 +21,9 @@ vi.mock("next/font/google", () => ({
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: vi.fn() }),
   usePathname: () => "/",
+  // Both keys are returned together: each client page below reads only the
+  // segment its own route declares.
+  useParams: () => ({ address: ME, grantId: "7" }),
   notFound: () => {
     throw new Error("notFound");
   },
@@ -124,6 +127,8 @@ import InstitutionGuide from "./help/institutions/page";
 import SponsorGuide from "./help/sponsors/page";
 import InstitutionOnboard from "./institution/onboard/page";
 import InstitutionProfile from "./institutions/[address]/page";
+import InstitutionProfileEdit from "./institution/profile/[address]/page";
+import AmendmentPage from "./sponsor/amendment/[grantId]/page";
 import SettlePage from "./settle/page";
 import OfflinePage from "./offline/page";
 import NotFound from "./not-found";
@@ -156,6 +161,16 @@ const PAGES: Record<string, Scan> = {
   "settle/page.tsx": {
     page: () => SettlePage({ searchParams: Promise.resolve({}) }),
     ready: always("Ready to settle"),
+  },
+  // Both are client components, so they are rendered as elements rather than
+  // called: invoking one directly runs its hooks outside a render.
+  "institution/profile/[address]/page.tsx": {
+    page: () => <InstitutionProfileEdit />,
+    ready: always("Example University"),
+  },
+  "sponsor/amendment/[grantId]/page.tsx": {
+    page: () => <AmendmentPage />,
+    ready: always("Grant #7"),
   },
   "sponsor/calculator/page.tsx": {
     page: CalculatorPage,
@@ -210,7 +225,13 @@ describe("accessibility scan", () => {
     const routes = readdirSync(import.meta.dirname, {
       recursive: true,
       encoding: "utf8",
-    }).filter((f) => /(^|\/)page\.tsx$/.test(f));
+    })
+      // readdirSync reports backslash-separated paths on Windows, where this
+      // filter would then match nothing and the scan would silently cover no
+      // pages at all. Normalise before matching so a page added without an
+      // entry below fails here rather than only in CI.
+      .map((f) => f.replaceAll("\\", "/"))
+      .filter((f) => /(^|\/)page\.tsx$/.test(f));
     expect(Object.keys(PAGES)).toEqual(expect.arrayContaining(routes));
   });
 
