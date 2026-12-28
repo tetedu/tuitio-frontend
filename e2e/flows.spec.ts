@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test } from "@playwright/test";
 
 test("critical user flows: connect, create grant, attest, sweep", async ({ page }) => {
   await page.goto("/");

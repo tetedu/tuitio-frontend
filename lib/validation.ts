@@ -15,7 +15,6 @@ export const MAX_COUNTRY_LENGTH = 56;
 /// Stellar ed25519 public keys (accounts and contract-derived addresses in the
 /// UI) are `G` followed by 55 base32 characters.
 const STELLAR_ADDRESS_RE = /^G[A-Z2-7]{55}$/;
-// eslint-disable-next-line no-control-regex
 const CONTROL_CHARS_RE = /[\u0000-\u001F\u007F]/;
 
 export type FieldErrors = Record<string, string>;
@@ -262,7 +261,6 @@ export function validateAdminAction(input: AdminActionInput): AdminValidation {
 // Soroban contract. They complement the submit-time validators above.
 
 /// C0 control characters, DEL, and C1 control characters.
-// eslint-disable-next-line no-control-regex
 const CONTROL_CHARS = /[\u0000-\u001F\u007F-\u009F]/g;
 
 /// Stellar contract / C-address (Soroban): 56 characters, `C` + base32.
