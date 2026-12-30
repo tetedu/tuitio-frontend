@@ -123,7 +123,11 @@ export function BatchAttestation({ rows, onBatchComplete }: BatchAttestationProp
         if (grantId === undefined) continue;
 
         try {
-          const tx = await client.attest_term({ grant_id: grantId, term_index: termIndex });
+          const tx = await client.attest_term({
+            grant_id: grantId,
+            term_index: termIndex,
+            evidence_hash: undefined,
+          });
           const sent = await tx.signAndSend();
           const hash = sent.sendTransactionResponse?.hash;
           outcomes.push({ termIndex, success: true, hash });

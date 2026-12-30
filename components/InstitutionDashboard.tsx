@@ -142,7 +142,11 @@ export function InstitutionDashboard() {
             address,
             freighterSigner(env.networkPassphrase, address),
           );
-          const tx = await client.attest_term({ grant_id: grantId, term_index: termIndex });
+          const tx = await client.attest_term({
+            grant_id: grantId,
+            term_index: termIndex,
+            evidence_hash: undefined,
+          });
           const sent = await tx.signAndSend();
           const hash = sent.sendTransactionResponse?.hash;
           if (hash) setTxHash(hash);

@@ -141,6 +141,8 @@ export function CreateGrantForm() {
         token_id: env.tokenContract,
         term_amount: toSmallestUnit(draft.termAmount, token),
         terms_total: Number(draft.termsTotal),
+        // None: the grant uses the escrow's configured dispute window.
+        dispute_window: undefined,
       });
       const sent = await tx.signAndSend();
       const hash = sent.sendTransactionResponse?.hash;
