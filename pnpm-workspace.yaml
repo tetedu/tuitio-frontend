@@ -23,6 +23,9 @@ overrides:
   brace-expansion@<1.1.20: 1.1.20
   brace-expansion@>=4.0.0 <5.0.11: 5.0.11
   cross-spawn: 7.1.1
+  # GHSA-2xrw-5p2q-h55j: uncontrolled resource consumption, fixed in 4.3.3.
+  # Reached through eslint's @eslint/eslintrc (dev only).
+  js-yaml@>=4.0.0 <4.3.3: 4.3.3
   source-map-js: 1.2.2
   # GHSA-85c8-ppgw-ccpr / prototype-pollution RCE: tinypool has no patched 1.x,
   # the fix ships in 2.1.2. vitest pulls 1.x transitively.
