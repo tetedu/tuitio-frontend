@@ -14,10 +14,16 @@ export interface TuitioEscrow {
     token_id: string;
     term_amount: bigint;
     terms_total: number;
+    /// Per-grant dispute window in seconds; `undefined` (None) uses the
+    /// escrow's. The key must be present: the SDK rejects a missing Option arg.
+    dispute_window: bigint | undefined;
   }) => Promise<contract.AssembledTransaction<number>>;
   attest_term: (args: {
     grant_id: number;
     term_index: number;
+    /// Hash of the off-chain enrolment evidence, recorded in the TermAttested
+    /// event; `undefined` is None. The key must be present, as above.
+    evidence_hash: string | undefined;
   }) => Promise<contract.AssembledTransaction<void>>;
   release_term: (args: {
     grant_id: number;

@@ -67,6 +67,7 @@ export function GrantActions({ grant, terms }: { grant: Grant; terms: Term[] }) 
   const attestArgs = {
     grant_id: grant.grant_id,
     term_index: currentTerm.term_index,
+    evidence_hash: undefined,
   };
   const disputeArgs = {
     grant_id: grant.grant_id,

@@ -8,10 +8,6 @@ const VIEWPORTS = [
 
 const PAGES = ["/", "/institutions", "/grants", "/help"] as const;
 
-function getMobileTag() {
-  return test.describe;
-}
-
 // Helper: wait for page to settle (animations, etc.)
 async function waitForSettle(page: Page) {
   await page.waitForLoadState("networkidle");
